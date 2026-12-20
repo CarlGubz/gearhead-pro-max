@@ -250,6 +250,9 @@ once after a clone or a package change, and harmlessly on every build. Use the M
 "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" PrePoMax.sln -restore -p:Configuration=Debug -p:Platform=x64 -m
 ```
 
+Every build and publish command, including a self-contained release that runs without .NET installed and working
+in VS Code, is in [BUILD_AND_PUBLISH.md](BUILD_AND_PUBLISH.md).
+
 Use `-p:Configuration=Release` for a release build. A Release build also compiles the assemblies ahead of time
 (ReadyToRun; turn it off with `-p:PrePoMaxReadyToRun=false`). Settings shared by all projects are in
 [Directory.Build.props](Directory.Build.props).
