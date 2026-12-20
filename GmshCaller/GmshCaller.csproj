@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ProjectGuid>{BBD81130-CB98-4B1A-AF72-1833BB292761}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <!-- The assemblies it loads use Windows Forms, so it runs on the Windows Desktop runtime -->
+  <PropertyGroup>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CaeGlobals\CaeGlobals.csproj" />
+    <ProjectReference Include="..\CaeMesh\CaeMesh.csproj" />
+    <ProjectReference Include="..\GmshCommon\GmshCommon.csproj" />
+  </ItemGroup>
+</Project>

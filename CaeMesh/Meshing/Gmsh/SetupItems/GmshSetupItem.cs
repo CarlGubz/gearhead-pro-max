@@ -1,0 +1,240 @@
+﻿// PrePoMax - Copyright (C) 2016-2026 Matej Borovinšek
+//
+// Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
+//
+// Source code: https://github.com/PrePoMax/PrePoMax
+//
+// Author: Matej Borovinšek
+// Contributors:
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.Serialization;
+using System.Text;
+using System.Threading.Tasks;
+using CaeGlobals;
+using DynamicTypeDescriptor;
+using GmshCommon;
+
+namespace CaeMesh
+{
+    [PmxType(2117)]
+    public class GmshSetupItem : MeshSetupItem
+    {
+        // Variables                                                                                                                
+        [PmxKey(0)] private GmshAlgorithmMesh2DEnum _algorithmMesh2D;                   // ISerializable
+        [PmxKey(1)] private GmshAlgorithmMesh3DEnum _algorithmMesh3D;                   // ISerializable
+        [PmxKey(2)] private GmshAlgorithmRecombineEnum _algorithmRecombine;             // ISerializable
+        [PmxKey(3)] private double _recombineMinQuality;                                // ISerializable
+        [PmxKey(4)] private TransfiniteThreeSidedEnum _transfiniteThreeSided;           // ISerializable
+        [PmxKey(5)] private bool _transfiniteFourSided;                                 // ISerializable
+        [PmxKey(6)] private double _transfiniteAngleDeg;                                // ISerializable
+        [PmxKey(7)] private GmshOptimizeFirstOrderShellEnum _optimizeFirstOrderShell;   // ISerializable
+        [PmxKey(8)] private GmshOptimizeFirstOrderSolidEnum _optimizeFirstOrderSolid;   // ISerializable
+        [PmxKey(9)] private GmshOptimizeHighOrderEnum _optimizeHighOrder;               // ISerializable
+        [PmxKey(10)] private ElementSizeTypeEnum _elementSizeType;                       // ISerializable
+        [PmxKey(11)] private double _elementScaleFactor;                                 // ISerializable
+        [PmxKey(12)] private int _numberOfElements;                                      // ISerializable
+        [PmxKey(13)] private double[] _layerSizes;                                       // ISerializable
+        [PmxKey(14)] private int[] _numOfElementsPerLayer;                               // ISerializable
+        [PmxKey(15)] private int _numberOfThreads;                                       // ISerializable
+        [PmxKey(16)] private bool _transfiniteSubmapped;
+
+
+        // Properties                                                                                                               
+        public override MesherTypeEnum MesherType { get { return MesherTypeEnum.Gmsh; } }
+        public GmshAlgorithmMesh2DEnum AlgorithmMesh2D { get { return _algorithmMesh2D; } set { _algorithmMesh2D = value; } }
+        public GmshAlgorithmMesh3DEnum AlgorithmMesh3D { get { return _algorithmMesh3D; } set { _algorithmMesh3D = value; } }
+        public GmshAlgorithmRecombineEnum AlgorithmRecombine
+        {
+            get { return _algorithmRecombine; }
+            set { _algorithmRecombine = value; }
+        }
+        public double RecombineMinQuality { get { return _recombineMinQuality; } set { _recombineMinQuality = value; } }
+        public TransfiniteThreeSidedEnum TransfiniteThreeSided
+        {
+            get { return _transfiniteThreeSided; }
+            set { _transfiniteThreeSided = value; }
+        }
+        public bool IsTransfiniteThreeSided { get { return _transfiniteThreeSided != TransfiniteThreeSidedEnum.No; } }
+        public bool TransfiniteFourSided { get { return _transfiniteFourSided; } set { _transfiniteFourSided = value; } }
+        public bool TransfiniteSubmapped { get { return _transfiniteSubmapped; } set { _transfiniteSubmapped = value; } }
+        public double TransfiniteAngleDeg { get { return _transfiniteAngleDeg; } set { _transfiniteAngleDeg = value; } }
+        public double TransfiniteAngleRad { get { return _transfiniteAngleDeg * Math.PI / 180; } }
+        public double TransfiniteMinAngleDeg
+        {
+            get { return 180 - _transfiniteAngleDeg; }
+            set { _transfiniteAngleDeg = 180 - value; }
+        }
+        public GmshOptimizeFirstOrderShellEnum OptimizeFirstOrderShell
+        {
+            get { return _optimizeFirstOrderShell; }
+            set { _optimizeFirstOrderShell = value; }
+        }
+        public GmshOptimizeFirstOrderSolidEnum OptimizeFirstOrderSolid
+        {
+            get { return _optimizeFirstOrderSolid; }
+            set { _optimizeFirstOrderSolid = value; }
+        }
+        public GmshOptimizeHighOrderEnum OptimizeHighOrder
+        {
+            get { return _optimizeHighOrder; }
+            set { _optimizeHighOrder = value; }
+        }
+        public ElementSizeTypeEnum ElementSizeType
+        {
+            get { return _elementSizeType; }
+            set { _elementSizeType = value; }
+        }
+        public double ElementScaleFactor
+        {
+            get { return _elementScaleFactor; }
+            set
+            {
+                _elementScaleFactor = value;
+                if (_elementScaleFactor < 0) _elementScaleFactor = 1;
+            }
+        }
+        public int NumberOfElements
+        {
+            get { return _numberOfElements; }
+            set
+            {
+                _numberOfElements = value;
+                if (_numberOfElements < 1) _numberOfElements = 1;
+            }
+        }
+        public double[] LayerSizes
+        {
+            get { return _layerSizes; }
+            set { _layerSizes = value; }
+        }
+        public int[] NumOfElementsPerLayer
+        {
+            get { return _numOfElementsPerLayer; }
+            set { _numOfElementsPerLayer = value; }
+        }
+        public int NumberOfThreads
+        {
+            get { return _numberOfThreads; }
+            set
+            {
+                _numberOfThreads = value;
+                if (_numberOfThreads < 1) _numberOfThreads = 1;
+            }
+        }
+
+
+        // Constructors                                                                                                             
+        public GmshSetupItem(string name)
+            : base(name)
+        {
+            Reset();
+        }
+        public GmshSetupItem(SerializationInfo info, StreamingContext context)
+            : base(info, context)
+        {
+            foreach (SerializationEntry entry in info)
+            {
+                switch (entry.Name)
+                {
+                    case "_algorithmMesh2D":
+                        _algorithmMesh2D = (GmshAlgorithmMesh2DEnum)entry.Value; break;
+                    case "_algorithmMesh3D":
+                        _algorithmMesh3D = (GmshAlgorithmMesh3DEnum)entry.Value; break;
+                    case "_algorithmRecombine":
+                        _algorithmRecombine = (GmshAlgorithmRecombineEnum)entry.Value; break;
+                    case "_recombineMinQuality":
+                        _recombineMinQuality = (double)entry.Value; break;
+                    case "_transfiniteThreeSided":
+                        // Compatibility for version v2.6.4: a switch, on for the polar grid gmsh made then
+                        if (entry.Value is bool threeSided)
+                            _transfiniteThreeSided = threeSided ? TransfiniteThreeSidedEnum.Polar :
+                                                                  TransfiniteThreeSidedEnum.No;
+                        else _transfiniteThreeSided = (TransfiniteThreeSidedEnum)entry.Value;
+                        break;
+                    case "_transfinite":
+                    case "_transfiniteFourSided":
+                        _transfiniteFourSided = (bool)entry.Value; break;
+                    case "_transfiniteAngleDeg":
+                        _transfiniteAngleDeg = (double)entry.Value; break;
+                    case "_optimizeFirstOrderShell":
+                        _optimizeFirstOrderShell = (GmshOptimizeFirstOrderShellEnum)entry.Value; break;
+                    case "_optimizeFirstOrderSolid":
+                        _optimizeFirstOrderSolid = (GmshOptimizeFirstOrderSolidEnum)entry.Value; break;
+                    case "_optimizeHighOrder":
+                        _optimizeHighOrder = (GmshOptimizeHighOrderEnum)entry.Value; break;
+                    case "_elementSizeType":
+                        _elementSizeType = (ElementSizeTypeEnum)entry.Value; break;
+                    case "_elementScaleFactor":
+                        _elementScaleFactor = (double)entry.Value; break;
+                    case "_numberOfLayers":     // Compatibility for version v1.5.7
+                    case "_numberOfElements":
+                        _numberOfElements = (int)entry.Value; break;
+                    case "_normalizedLayerSizes":   // Compatibility for version v2.0.7
+                    case "_layerSizes":
+                        _layerSizes = (double[])entry.Value; break;
+                    case "_numOfElementsPerLayer":
+                        _numOfElementsPerLayer = (int[])entry.Value; break;
+                    case "_numberOfThreads":
+                        _numberOfThreads = (int)entry.Value; break;
+                    default:
+                        break;
+                }
+            }
+            // Compatibility for version v1.5.7
+            if (_layerSizes == null) _layerSizes = new double[] { 1 };
+            if (_numOfElementsPerLayer == null) _numOfElementsPerLayer = new int[] { 1 };
+        }
+
+
+        // Methods                                                                                                                  
+        public override void Reset()
+        {
+            base.Reset();
+            //
+            _algorithmMesh2D = GmshAlgorithmMesh2DEnum.FrontalDelaunay;
+            _algorithmMesh3D = GmshAlgorithmMesh3DEnum.Delaunay;
+            _algorithmRecombine = GmshAlgorithmRecombineEnum.None;
+            _recombineMinQuality = 0.01;
+            _transfiniteThreeSided = TransfiniteThreeSidedEnum.Mapped;
+            _transfiniteFourSided = true;
+            _transfiniteSubmapped = true;
+            _transfiniteAngleDeg = 150;
+            _optimizeFirstOrderShell = GmshOptimizeFirstOrderShellEnum.None;
+            _optimizeFirstOrderSolid = GmshOptimizeFirstOrderSolidEnum.None;
+            _optimizeHighOrder = GmshOptimizeHighOrderEnum.None;
+            _elementSizeType = ElementSizeTypeEnum.ScaleFactor;
+            _elementScaleFactor = 1;
+            _numberOfElements = 1;
+            _layerSizes = new double[] { 1 };
+            _numOfElementsPerLayer = new int[] { 1 };
+            _numberOfThreads = 1;
+        }
+        public void CopyFrom(GmshSetupItem gmshSetupItem)
+        {
+            base.CopyFrom(gmshSetupItem);
+            //
+            _algorithmMesh2D = gmshSetupItem._algorithmMesh2D;
+            _algorithmMesh3D = gmshSetupItem._algorithmMesh3D;
+            _algorithmRecombine = gmshSetupItem._algorithmRecombine;
+            _recombineMinQuality = gmshSetupItem._recombineMinQuality;
+            _transfiniteThreeSided = gmshSetupItem._transfiniteThreeSided;
+            _transfiniteFourSided = gmshSetupItem._transfiniteFourSided;
+            _transfiniteSubmapped = gmshSetupItem._transfiniteSubmapped;
+            _transfiniteAngleDeg = gmshSetupItem._transfiniteAngleDeg;
+            _optimizeFirstOrderShell = gmshSetupItem.OptimizeFirstOrderShell;
+            _optimizeFirstOrderSolid = gmshSetupItem.OptimizeFirstOrderSolid;
+            _optimizeHighOrder = gmshSetupItem.OptimizeHighOrder;
+            _elementSizeType = gmshSetupItem._elementSizeType;
+            _elementScaleFactor = gmshSetupItem._elementScaleFactor;
+            _numberOfElements = gmshSetupItem._numberOfElements;
+            if (gmshSetupItem._layerSizes != null) _layerSizes = gmshSetupItem._layerSizes.ToArray();
+            else _layerSizes = null;
+            if (gmshSetupItem._numOfElementsPerLayer != null) _numOfElementsPerLayer = gmshSetupItem._numOfElementsPerLayer.ToArray();
+            else _numOfElementsPerLayer = null;
+            _numberOfThreads = gmshSetupItem._numberOfThreads;
+        }
+    }
+}

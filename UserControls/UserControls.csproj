@@ -1,0 +1,324 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ProjectGuid>{74EA83FB-2743-49EE-85A8-5B42CBCE19B3}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <Platforms>AnyCPU</Platforms>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="FCTB" Version="2.16.24" NoWarn="NU1701" />
+    <PackageReference Include="ZedGraph" Version="5.2.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CaeGlobals\CaeGlobals.csproj" />
+    <ProjectReference Include="..\CaeJob\CaeJob.csproj" />
+    <ProjectReference Include="..\CaeMesh\CaeMesh.csproj" />
+    <ProjectReference Include="..\CaeModel\CaeModel.csproj" />
+    <ProjectReference Include="..\CaeResults\CaeResults.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="AnalysisProgressView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="AnalysisProgressView.Designer.cs">
+      <DependentUpon>AnalysisProgressView.cs</DependentUpon>
+    </Compile>
+    <Compile Update="AutocompleteMenu\AutocompleteListView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="AutocompleteMenu\AutocompleteMenu.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="AutocompleteMenu\AutocompleteMenuHost.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Buttons\MenuStyleButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Forms\FrmPropertyDataListView.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="GroupBoxes\CollapsableGroupBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="DataGridView\DataGridViewCopyPaste.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="DiagramView\DiagramView.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="DiagramView\DiagramView.Designer.cs">
+      <DependentUpon>DiagramView.cs</DependentUpon>
+    </Compile>
+    <Compile Update="DiagramView\FrmHyperelasticPlot.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="DiagramView\FrmHyperelasticPlot.Designer.cs">
+      <DependentUpon>FrmHyperelasticPlot.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\ChildMouseWheelManagedForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\FrmProperties.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\FrmProperties.Designer.cs">
+      <DependentUpon>FrmProperties.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\FrmPropertyListView.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\FrmPropertyListView.Designer.cs">
+      <DependentUpon>FrmPropertyListView.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\MainMouseWheelManagedForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\PrePoMaxChildForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="ListView\ListViewWithSelection.Designer.cs">
+      <DependentUpon>ListViewWithSelection.cs</DependentUpon>
+    </Compile>
+    <Compile Update="ListView\MyListView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="SidePanel\XYPlot\FrmXYPlotSettings.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="SidePanel\XYPlot\XYPlot.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="SidePanel\XYPlot\XYPlot.Designer.cs">
+      <DependentUpon>XYPlot.cs</DependentUpon>
+    </Compile>
+    <Compile Update="SidePanel\XYPlot\XYPlotPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="SidePanel\XYPlot\XYPlotPanel.Designer.cs">
+      <DependentUpon>XYPlotPanel.cs</DependentUpon>
+    </Compile>
+    <Compile Update="SidePanel\PythonPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="SidePanel\PythonPanel.Designer.cs">
+      <DependentUpon>PythonPanel.cs</DependentUpon>
+    </Compile>
+    <Compile Update="SidePanel\SidePanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="Panels\BorderColoredPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\CalculixKeywordTextBox\CalculixInpTextBox.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\PythonConsoleTextBox\PythonConsoleFastTextBox.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\PythonConsoleTextBox\PythonConsoleTextBox.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\PythonEditorTextBox\PythonEditorFastTextBox.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\PythonEditorTextBox\PythonEditorTextBox.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\OutputTextBox.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\AutoScrollTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\AutoScrollTextBox.Designer.cs">
+      <DependentUpon>AutoScrollTextBox.cs</DependentUpon>
+    </Compile>
+    <Compile Update="TextBoxes\ViewportEditorRichTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\MultiIntegerTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\MultiIntegerTextBox.Designer.cs">
+      <DependentUpon>MultiIntegerTextBox.cs</DependentUpon>
+    </Compile>
+    <Compile Update="TextBoxes\UnitAwareToolStripTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\UnitAwareToolStripTextBox.Designer.cs">
+      <DependentUpon>UnitAwareToolStripTextBox.cs</DependentUpon>
+    </Compile>
+    <Compile Update="TextBoxes\NumericToolStripTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\NumericToolStripTextBox.Designer.cs">
+      <DependentUpon>NumericToolStripTextBox.cs</DependentUpon>
+    </Compile>
+    <Compile Update="TextBoxes\ResizableTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\SearchTextBox.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\SearchTextBox.Designer.cs">
+      <DependentUpon>SearchTextBox.cs</DependentUpon>
+    </Compile>
+    <Compile Update="TextBoxes\UnitAwareTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\UnitAwareTextBox.Designer.cs">
+      <DependentUpon>UnitAwareTextBox.cs</DependentUpon>
+    </Compile>
+    <Compile Update="MenuStrip\MenuStripFocus.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="MenuStrip\MenuStripFocus.Designer.cs">
+      <DependentUpon>MenuStripFocus.cs</DependentUpon>
+    </Compile>
+    <Compile Update="ModelTree.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="ModelTree.Designer.cs">
+      <DependentUpon>ModelTree.cs</DependentUpon>
+    </Compile>
+    <Compile Update="TextBoxes\NumericTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="TextBoxes\NumericTextBox.Designer.cs">
+      <DependentUpon>NumericTextBox.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="ProperyGrid\TabEnabledPropertyGrid.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Trees\CodersLabTreeView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="ToolStrip\ToolStripFocus.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="ToolStrip\ToolStripFocus.Designer.cs">
+      <DependentUpon>ToolStripFocus.cs</DependentUpon>
+    </Compile>
+    <Compile Update="UITypeEditors\FrmGetDampingRatios.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="UITypeEditors\FrmGetDampingRatios.Designer.cs">
+      <DependentUpon>FrmGetDampingRatios.cs</DependentUpon>
+    </Compile>
+    <Compile Update="SidePanel\DoubleBufferedPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="SidePanel\AdvisorPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="SidePanel\AdvisorPanel.Designer.cs">
+      <DependentUpon>AdvisorPanel.cs</DependentUpon>
+    </Compile>
+    <Compile Update="ViewportTextEditor.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="ViewportTextEditor.Designer.cs">
+      <DependentUpon>ViewportTextEditor.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="AnalysisProgressView.resx">
+      <DependentUpon>AnalysisProgressView.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="AutocompleteMenu\AutocompleteMenu.resx">
+      <DependentUpon>AutocompleteMenu.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DataGridView\DataGridViewCopyPaste.resx">
+      <DependentUpon>DataGridViewCopyPaste.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DiagramView\DiagramView.resx">
+      <DependentUpon>DiagramView.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Forms\FrmProperties.resx">
+      <DependentUpon>FrmProperties.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Forms\FrmPropertyDataListView.resx">
+      <DependentUpon>FrmPropertyDataListView.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Forms\FrmPropertyListView.resx">
+      <DependentUpon>FrmPropertyListView.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Forms\PrePoMaxChildForm.resx">
+      <DependentUpon>PrePoMaxChildForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="ListView\ListViewWithSelection.resx">
+      <DependentUpon>ListViewWithSelection.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="ListView\MyListView.resx">
+      <DependentUpon>MyListView.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="MenuStrip\MenuStripFocus.resx">
+      <DependentUpon>MenuStripFocus.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="ModelTree.resx">
+      <DependentUpon>ModelTree.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Update="SidePanel\PythonPanel.resx">
+      <DependentUpon>PythonPanel.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="SidePanel\XYPlot\XYPlotPanel.resx">
+      <DependentUpon>XYPlotPanel.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="TextBoxes\AutoScrollTextBox.resx">
+      <DependentUpon>AutoScrollTextBox.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="TextBoxes\MultiIntegerTextBox.resx">
+      <DependentUpon>MultiIntegerTextBox.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="TextBoxes\UnitAwareToolStripTextBox.resx">
+      <DependentUpon>UnitAwareToolStripTextBox.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="TextBoxes\NumericToolStripTextBox.resx">
+      <DependentUpon>NumericToolStripTextBox.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="TextBoxes\SearchTextBox.resx">
+      <DependentUpon>SearchTextBox.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="TextBoxes\UnitAwareTextBox.resx">
+      <DependentUpon>UnitAwareTextBox.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="TextBoxes\NumericTextBox.resx">
+      <DependentUpon>NumericTextBox.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Update="ProperyGrid\TabEnabledPropertyGrid.resx">
+      <DependentUpon>TabEnabledPropertyGrid.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Trees\CodersLabTreeView.resx">
+      <DependentUpon>CodersLabTreeView.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="SidePanel\AdvisorPanel.resx">
+      <DependentUpon>AdvisorPanel.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UITypeEditors\FrmGetDampingRatios.resx">
+      <DependentUpon>FrmGetDampingRatios.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="ViewportTextEditor.resx">
+      <DependentUpon>ViewportTextEditor.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

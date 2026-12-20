@@ -1,0 +1,99 @@
+// PrePoMax - Copyright (C) 2016-2026 Matej Borovinšek
+//
+// Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
+//
+// Source code: https://github.com/PrePoMax/PrePoMax
+//
+// Author: Matej Borovinšek
+// Contributors:
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Runtime.Serialization;
+using CaeGlobals;
+
+
+namespace CaeModel
+{
+    [PmxType(3282)]
+    public class UncoupledTempDispStep : HeatTransferStep
+    {
+        // Variables                                                                                                                
+
+
+        // Properties                                                                                                               
+
+
+        // Constructors                                                                                                             
+        public UncoupledTempDispStep(string name)
+            :base(name, false)
+        {
+            AddFieldOutput(new NodalFieldOutput("NF-Output-1", NodalFieldVariable.U | NodalFieldVariable.RF |
+                                                NodalFieldVariable.NT | NodalFieldVariable.RFL));
+            AddFieldOutput(new ElementFieldOutput("EF-Output-1", ElementFieldVariable.E | ElementFieldVariable.S | 
+                                                  ElementFieldVariable.HFL));
+        }
+        //ISerializable
+        public UncoupledTempDispStep(SerializationInfo info, StreamingContext context)
+            : base(info, context)
+        {
+            foreach (SerializationEntry entry in info)
+            {
+                switch (entry.Name)
+                {
+                    default:
+                        break;
+                }
+            }
+        }
+
+
+        // Methods                                                                                                                  
+        public override bool IsPerturbationSupported()
+        {
+            return false;
+        }
+        public override bool IsBoundaryConditionSupported(BoundaryCondition boundaryCondition)
+        {
+            if (boundaryCondition is FixedBC ||
+                boundaryCondition is DisplacementRotation ||
+                boundaryCondition is SubmodelBC ||
+                boundaryCondition is TemperatureBC)
+                return true;
+            else throw new NotSupportedException();
+        }
+        public override bool IsLoadTypeSupported(Type loadType)
+        {
+            if (loadType == typeof(CLoad) ||
+                loadType == typeof(MomentLoad) ||
+                loadType == typeof(DLoad) ||
+                loadType == typeof(HydrostaticPressure) ||
+                loadType == typeof(ImportedPressure) ||
+                loadType == typeof(STLoad) ||
+                loadType == typeof(EdgeLoad) ||
+                loadType == typeof(ImportedSTLoad) ||
+                loadType == typeof(ShellEdgeLoad) ||
+                loadType == typeof(GravityLoad) ||
+                loadType == typeof(CentrifLoad) ||
+                loadType == typeof(BodyForce) ||
+                loadType == typeof(PreTensionLoad) ||
+                loadType == typeof(CFlux) ||
+                loadType == typeof(DFlux) ||
+                loadType == typeof(BodyFlux) ||
+                loadType == typeof(FilmHeatTransfer) ||
+                loadType == typeof(RadiationHeatTransfer))
+            {
+                return true;
+            }
+            else throw new NotSupportedException();
+        }
+        public override bool IsDefinedFieldSupported(DefinedField definedField)
+        {
+            if (definedField is DefinedTemperature) return false;
+            else throw new NotSupportedException();
+        }
+    }
+}

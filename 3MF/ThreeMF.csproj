@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ProjectGuid>{31B90DB3-03CA-4CD5-92A9-8AEA71A21C5A}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>ThreeMF</RootNamespace>
+    <AssemblyName>ThreeMF</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GmshCommon\GmshCommon.csproj" />
+    <ProjectReference Include="..\vtkControl\vtkControl.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,139 @@
+// PrePoMax - Copyright (C) 2016-2026 Matej Borovinšek
+//
+// Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
+//
+// Source code: https://github.com/PrePoMax/PrePoMax
+//
+// Author: Matej Borovinšek
+// Contributors:
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using CaeMesh;
+using CaeGlobals;
+using System.Drawing;
+using System.Runtime.Serialization;
+
+
+namespace CaeModel
+{
+    [PmxType(3004)]
+    public abstract class Constraint : NamedClass, IMasterSlaveMultiRegion, IContainsEquations
+    {
+        // Variables                                                                                                                
+        [PmxKey(0)] private string _masterRegionName;               //ISerializable
+        [PmxKey(1)] private RegionTypeEnum _masterRegionType;       //ISerializable
+        [PmxKey(2)] private string _slaveRegionName;                //ISerializable
+        [PmxKey(3)] private RegionTypeEnum _slaveRegionType;        //ISerializable
+        //
+        [PmxKey(4)] private int[] _masterCreationIds;               //ISerializable
+        [PmxKey(5)] private Selection _masterCreationData;          //ISerializable
+        [PmxKey(6)] private int[] _slaveCreationIds;                //ISerializable
+        [PmxKey(7)] private Selection _slaveCreationData;           //ISerializable
+        //
+        [PmxKey(8)] protected Color _masterColor;                   //ISerializable
+        [PmxKey(9)] protected Color _slaveColor;                    //ISerializable
+        //
+        [PmxKey(10)] private bool _twoD;                             //ISerializable
+
+
+        // Properties                                                                                                               
+        public static Color DefaultColor { get { return Color.Gold; } }
+        public string MasterRegionName { get { return _masterRegionName; } set { _masterRegionName = value; } }
+        public RegionTypeEnum MasterRegionType { get { return _masterRegionType; } set { _masterRegionType = value; } }
+        public string SlaveRegionName { get { return _slaveRegionName; } set { _slaveRegionName = value; } }
+        public RegionTypeEnum SlaveRegionType { get { return _slaveRegionType; } set { _slaveRegionType = value; } }
+        //
+        public int[] MasterCreationIds { get { return _masterCreationIds; } set { _masterCreationIds = value; } }
+        public Selection MasterCreationData { get { return _masterCreationData; } set { _masterCreationData = value; } }
+        public int[] SlaveCreationIds { get { return _slaveCreationIds; } set { _slaveCreationIds = value; } }
+        public Selection SlaveCreationData { get { return _slaveCreationData; } set { _slaveCreationData = value; } }
+        //
+        public Color MasterColor { get { return _masterColor; } set { _masterColor = value; } }
+        public Color SlaveColor { get { return _slaveColor; } set { _slaveColor = value; } }
+        //
+        public bool TwoD { get { return _twoD; } }
+
+
+        // Constructors                                                                                                             
+        public Constraint(string name, string masterRegionName, RegionTypeEnum masterRegionType,
+                          string slaveRegionName, RegionTypeEnum slaveRegionType, bool twoD)
+            : base(name) 
+        {
+            _masterRegionName = masterRegionName;
+            _masterRegionType = masterRegionType;
+            _slaveRegionName = slaveRegionName;
+            _slaveRegionType = slaveRegionType;
+            //
+            _masterCreationIds = null;
+            _masterCreationData = null;
+            _slaveCreationIds = null;
+            _slaveCreationData = null;
+            //
+            _masterColor = DefaultColor;
+            _slaveColor = DefaultColor;
+            //
+            _twoD = twoD;
+        }
+        public Constraint(SerializationInfo info, StreamingContext context)
+            : base (info, context)
+        {
+            foreach (SerializationEntry entry in info)
+            {
+                switch (entry.Name)
+                {
+                    case "_masterRegionName":
+                        _masterRegionName = (string)entry.Value; break;
+                    case "_masterRegionType":
+                        _masterRegionType = (RegionTypeEnum)entry.Value; break;
+                    case "_slaveRegionName":
+                        _slaveRegionName = (string)entry.Value; break;
+                    case "_slaveRegionType":
+                        _slaveRegionType = (RegionTypeEnum)entry.Value; break;
+                    //
+                    case "_masterCreationIds":
+                        _masterCreationIds = (int[])entry.Value; break;
+                    case "_masterCreationData":
+                        _masterCreationData = (Selection)entry.Value; break;
+                    case "_slaveCreationIds":
+                        _slaveCreationIds = (int[])entry.Value; break;
+                    case "_slaveCreationData":
+                        _slaveCreationData = (Selection)entry.Value; break;
+                    //
+                    case "_masterColor":
+                        _masterColor = (Color)entry.Value; break;
+                    case "_slaveColor":
+                        _slaveColor = (Color)entry.Value; break;
+                    //
+                    case "_twoD":
+                        _twoD = (bool)entry.Value; break;
+                    //
+                    default:
+                        break;
+                }
+            }
+        }
+
+
+        // Methods                                                                                                                  
+
+        // IContainsEquations
+        public virtual void CheckEquations()
+        {
+            // this must be virtual
+        }
+        public virtual bool TryCheckEquations()
+        {
+            try
+            {
+                CheckEquations();
+                return true;
+            }
+            catch (Exception ex) { return false; }
+        }
+
+    }
+}

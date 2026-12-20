@@ -1,0 +1,55 @@
+<Project>
+  <!-- Shared by every SDK style project of PrePoMax.sln. A project file holds only what is its own. -->
+  <PropertyGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true'">
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <!-- SYSLIB0050/0051: the ISerializable constructors that LegacyImport reads old files through. WFO1000: the designer
+         serializes public control properties -->
+    <NoWarn>$(NoWarn);SYSLIB0050;SYSLIB0051;WFO1000</NoWarn>
+  </PropertyGroup>
+  <!-- .NET compares and sorts strings with ICU, which ignores characters NLS weighs - the zero width spaces that order the
+       categories of the property grid among them. The executables use NLS -->
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true'">
+    <RuntimeHostConfigurationOption Include="System.Globalization.UseNls" Value="true" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true'">
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>bin\x64\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EmbeddedResourceUseDependentUponConvention>true</EmbeddedResourceUseDependentUponConvention>
+    <DisableImplicitConfigurationDefines>true</DisableImplicitConfigurationDefines>
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+    <Deterministic>false</Deterministic>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+  <!-- The SDK appends TRACE to DefineConstants after this file -->
+  <PropertyGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' And '$(Configuration)' == 'Debug'">
+    <DefineConstants>DEBUG</DefineConstants>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' And '$(Configuration)' == 'Release'">
+    <DefineConstants></DefineConstants>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <!-- MessagePack brings its source generator and analyzers with it; the packages.config build never ran them -->
+  <Target Name="RemoveMessagePackAnalyzers" AfterTargets="ResolveLockFileAnalyzers" Condition="'$(UsingMicrosoftNETSdk)' == 'true'">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Analyzer.NuGetPackageId)' == 'MessagePackAnalyzer'" />
+    </ItemGroup>
+  </Target>
+  <!-- The documentation and symbol files beside a package assembly are copied with it, as the packages.config build did -->
+  <Target Name="CopyRelatedFilesOfPackageAssemblies" AfterTargets="ResolveLockFileCopyLocalFiles"
+          Condition="'$(UsingMicrosoftNETSdk)' == 'true' And '$(CopyLocalLockFileAssemblies)' != 'false'">
+    <ItemGroup>
+      <_PackageAssemblyRelatedFile Include="@(RuntimeCopyLocalItems->'%(RootDir)%(Directory)%(Filename).xml')" />
+      <_PackageAssemblyRelatedFile Include="@(RuntimeCopyLocalItems->'%(RootDir)%(Directory)%(Filename).pdb')" />
+      <ReferenceCopyLocalPaths Include="@(_PackageAssemblyRelatedFile)" Condition="Exists('%(Identity)')" />
+    </ItemGroup>
+  </Target>
+</Project>

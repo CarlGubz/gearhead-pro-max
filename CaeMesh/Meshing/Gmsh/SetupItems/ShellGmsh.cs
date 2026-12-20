@@ -1,0 +1,74 @@
+﻿// PrePoMax - Copyright (C) 2016-2026 Matej Borovinšek
+//
+// Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
+//
+// Source code: https://github.com/PrePoMax/PrePoMax
+//
+// Author: Matej Borovinšek
+// Contributors:
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.Serialization;
+using System.Text;
+using System.Threading.Tasks;
+using CaeGlobals;
+using DynamicTypeDescriptor;
+using GmshCommon;
+
+namespace CaeMesh
+{
+    [PmxType(2119)]
+    public class ShellGmsh : GmshSetupItem
+    {
+        // Variables                                                                                                                
+        [PmxKey(0)] private GmshBoundaryLayerEnum _boundaryLayer;                   // ISerializable
+
+
+        // Properties                                                                                                               
+        public GmshBoundaryLayerEnum BoundaryLayer { get { return _boundaryLayer; } set { _boundaryLayer = value; } }
+
+
+        // Constructors                                                                                                             
+        public ShellGmsh(string name)
+            : base(name)
+        {
+            Reset();
+        }
+        public ShellGmsh(ShellGmsh shellGmsh)
+            : base("tmpName")
+        {
+            CopyFrom(shellGmsh);
+        }
+        public ShellGmsh(SerializationInfo info, StreamingContext context)
+            : base(info, context)
+        {
+            _boundaryLayer = GmshBoundaryLayerEnum.None;
+            foreach (SerializationEntry entry in info)
+            {
+                switch (entry.Name)
+                {
+                    case "_boundaryLayer":
+                        _boundaryLayer = (GmshBoundaryLayerEnum)entry.Value; break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+
+        // Methods                                                                                                                  
+        public override void Reset()
+        {
+            base.Reset();
+            AlgorithmRecombine = GmshAlgorithmRecombineEnum.QuadDominant;
+            _boundaryLayer = GmshBoundaryLayerEnum.Irregular;
+        }
+        public void CopyFrom(ShellGmsh shellGmsh)
+        {
+            base.CopyFrom(shellGmsh);
+            _boundaryLayer = shellGmsh._boundaryLayer;
+        }
+    }
+}

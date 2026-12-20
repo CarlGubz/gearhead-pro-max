@@ -1,0 +1,77 @@
+// PrePoMax - Copyright (C) 2016-2026 Matej Borovinšek
+//
+// Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
+//
+// Source code: https://github.com/PrePoMax/PrePoMax
+//
+// Author: Matej Borovinšek
+// Contributors:
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.Serialization;
+using System.Text;
+using System.Threading.Tasks;
+using CaeGlobals;
+
+namespace CaeModel
+{
+    [PmxType(3201)]
+    public class MembraneSection : Section
+    {
+        // Variables                                                                                                                
+        [PmxKey(0)] private EquationContainer _offset;         //ISerializable
+
+
+        // Properties                                                                                                               
+        public EquationContainer Offset { get { return _offset; } set { SetOffset(value); } }
+
+
+        // Constructors                                                                                                             
+        public MembraneSection(string name, string materialName, string regionName, RegionTypeEnum regionType, double thickness,
+                               bool twoD)
+            : base(name, materialName, regionName, regionType, thickness, twoD)
+        {
+            Offset = new EquationContainer(typeof(StringDoubleConverter), 0);
+        }
+        public MembraneSection(SerializationInfo info, StreamingContext context)
+            : base(info, context)
+        {
+            foreach (SerializationEntry entry in info)
+            {
+                switch (entry.Name)
+                {
+                    case "_offset":
+                        // Compatibility for version v1.4.0
+                        if (entry.Value is double value)
+                            Offset = new EquationContainer(typeof(StringDoubleConverter), value);
+                        else
+                            SetOffset((EquationContainer)entry.Value, false);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+
+        // Methods                                                                                                                  
+        [OnDeserialized]
+        private void RestoreEquationCallbacks(StreamingContext context)
+        {
+            SetOffset(_offset, false);
+        }
+        private void SetOffset(EquationContainer value, bool checkEquation = true)
+        {
+            EquationContainer.SetAndCheck(ref _offset, value, null, checkEquation);
+        }
+        // IContainsEquations
+        public override void CheckEquations()
+        {
+            base.CheckEquations();
+            //
+            _offset.CheckEquation();
+        }
+    }
+}
