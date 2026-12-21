@@ -1,8 +1,8 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
-// Contributors: Gearhead Pro Max fork
+// Contributors: Gearhead Mech Pro fork
 
 using System;
 using System.Collections.Generic;
@@ -118,7 +118,7 @@ namespace UserControls
         public List<RibbonWorkspace> Workspaces { get { return _workspaces; } }
         // The drop downs that stay open after a click, as their items are switched one after another
         public HashSet<ToolStripMenuItem> KeepOpenDropDowns { get { return _keepOpen; } }
-        public string ProductTitle { get; set; } = "Gearhead Pro Max";
+        public string ProductTitle { get; set; } = "Gearhead Mech Pro";
         public Image Logo { get; set; }
         public ToolStripMenuItem FileMenu { get; set; }
         public ToolStripMenuItem[] HeaderCommands { get; set; } = new ToolStripMenuItem[0];

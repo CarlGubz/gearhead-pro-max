@@ -1,7 +1,7 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Generates submap_plates.brep, submap_folded.brep and submap_curved.brep through GmshCommon (OCC kernel).
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Submap_Plates.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Submap_Plates.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

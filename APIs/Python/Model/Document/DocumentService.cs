@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -61,7 +61,7 @@ namespace APIs.Python.Model
                 throw new PythonAPIException("The file '" + fileName + "' is a result file, which pmx.results.open " +
                                              "opens beside the current model.");
             if (!ModelFileFormat.IsModelOrHistoryExtension(extension))
-                throw new PythonAPIException("The argument 'file_name' must name a .ghpm, .pmx or .pmh file.");
+                throw new PythonAPIException("The argument 'file_name' must name a .ghp, .ghpm, .pmx or .pmh file.");
             //
             EnsureCommandsAvailable();
             EnsureModelCanBeReplaced("Opening a file", discardChanges);

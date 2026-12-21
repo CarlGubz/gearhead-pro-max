@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the mesh setup item replacements and the mesher settings: a replacement keeps the region and
 #every value it is not told about.
@@ -9,7 +9,7 @@
 #transfinite and sweep items need and a quarter cylinder; the two
 #STL parts are imported for the shell items and the tetrahedral one.
 #
-#  GearheadProMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_Coverage.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_Coverage.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

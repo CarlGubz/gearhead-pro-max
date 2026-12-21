@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks opposite-side node spacing on structured shell faces. Split plates and strips cover pinned counts, shared
 #edges, differently sized sides, and the grid and free-mesh choices. A cylinder, ring sector and cone test curved
@@ -19,7 +19,7 @@
 #The plates are meshed with the corner range of 45 to 135 degrees they were drawn for: at the default of 30 to 150 the
 #joints of 143 degrees beside the notch of the different shape are corners, not points of its side.
 #
-#  GearheadProMax.com -f side_spacing.brep -u MM_TON_S_C --script Test_Model_Meshing_Side_Spacing.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f side_spacing.brep -u MM_TON_S_C --script Test_Model_Meshing_Side_Spacing.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

@@ -1,8 +1,8 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes submap_holes.brep (shell faces side by side, one part each) and submap_holes_sweep.brep (extruded solids) for
 # Test_Model_Meshing_Submap_Holes.py, through GmshCommon (OCC kernel).
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Submap_Holes.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Submap_Holes.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

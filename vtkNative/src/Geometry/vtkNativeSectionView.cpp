@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The section view of a view: the parts are clipped by the section plane and each part with a volume grid gets a
 // section actor, the cut of its volume grid or the cap of its closed surface, with the cut element edges, the

@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The object behind a vtkn_scalar_bar handle: a scalar bar widget owned by its view, with the id its events carry.
 #pragma once

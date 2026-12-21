@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks that the patches of a plane shell face (PatchPartition) do not depend on how the face is listed: on the vertex
 #its loops start at, on the way round they run, and on the face being turned or mirrored in its plane. The lattice of a
@@ -23,7 +23,7 @@
 #    vertices, and at the size 2.25 its hole 18 and 26 elements on its two edges instead of 22 and 22.
 #  The model is written by Models/Generators/Make_Patch_Listings.py.
 #
-#  GearheadProMax.com -f patch_listings.brep -u MM_TON_S_C --script Test_Model_Meshing_Patch_Listings.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f patch_listings.brep -u MM_TON_S_C --script Test_Model_Meshing_Patch_Listings.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

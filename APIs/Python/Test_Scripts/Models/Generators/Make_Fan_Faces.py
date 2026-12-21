@@ -1,8 +1,8 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes fan_faces.brep for Test_Model_Meshing_Fan_Faces.py through GmshCommon (OCC kernel): plane shell faces of five
 # and six sides side by side, one part each, 150 mm apart along x.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Fan_Faces.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Fan_Faces.py -g No -x Yes -w <work folder>
 #  The file goes to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 #
 #   0  a regular pentagon of the radius 40

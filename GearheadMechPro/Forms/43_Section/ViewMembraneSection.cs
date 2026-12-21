@@ -1,0 +1,63 @@
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+//
+// Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
+//
+// Source code: https://github.com/CarlGubz/gearhead-pro-max
+//
+// Contributors:
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.ComponentModel;
+using CaeGlobals;
+using DynamicTypeDescriptor;
+
+namespace GearheadMechPro
+{
+    [PmxType(10384)]
+    public class ViewMembraneSection : ViewSection
+    {
+        // Variables                                                                                                                
+        [PmxKey(0)] protected CaeModel.MembraneSection _membraneSection;
+
+
+        // Properties                                                                                                               
+        [CategoryAttribute("Data")]
+        [OrderedDisplayName(2, 10, "Thickness")]
+        [DescriptionAttribute("Set the membrane thickness.")]
+        [TypeConverter(typeof(EquationLengthConverter))]
+        public EquationString Thickness
+        {
+            get { return _membraneSection.Thickness.Equation; }
+            set { _membraneSection.Thickness.Equation = value; }
+        }
+        //
+        [CategoryAttribute("Data")]
+        [OrderedDisplayName(3, 10, "Offset")]
+        [DescriptionAttribute("Set the offset of the membrane mid-surface in regard to the selected geometry. "
+                              + "The unit is the membrane thickness.")]
+        [TypeConverter(typeof(EquationDoubleConverter))]
+        public EquationString Offset
+        {
+            get { return _membraneSection.Offset.Equation; }
+            set { _membraneSection.Offset.Equation = value; }
+        }
+
+
+        // Constructors                                                                                                             
+        public ViewMembraneSection(CaeModel.MembraneSection membraneSection)
+        {
+            _membraneSection = membraneSection;
+            SetBase(_membraneSection);
+        }
+
+
+        // Methods                                                                                                                  
+
+
+    }
+
+}

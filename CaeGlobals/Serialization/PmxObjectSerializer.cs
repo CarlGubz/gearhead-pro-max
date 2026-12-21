@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -52,9 +52,9 @@ namespace CaeGlobals
         }
         public object DeserializeFromBytes(byte[] bytes, int offset, int count)
         {
-            if (!IsPayload(bytes, offset, count)) throw new PmxStorageException("The data is not a Gearhead Pro Max storage payload.");
+            if (!IsPayload(bytes, offset, count)) throw new PmxStorageException("The data is not a Gearhead Mech Pro storage payload.");
             if (bytes[offset + _magic.Length - 1] > FormatVersion)
-                throw new PmxStorageException("The data was written by a newer version of Gearhead Pro Max.");
+                throw new PmxStorageException("The data was written by a newer version of Gearhead Mech Pro.");
             //
             MessagePackReader reader = new MessagePackReader(new ReadOnlyMemory<byte>(bytes, offset + _magic.Length,
                                                                                       count - _magic.Length));
@@ -85,7 +85,7 @@ namespace CaeGlobals
             if (!IsPayload(bytes, 0, bytes.Length))
             {
                 if (ObjectSerializer.LegacyReader == null)
-                    throw new PmxStorageException("The data was written by an older version of Gearhead Pro Max, which this build " +
+                    throw new PmxStorageException("The data was written by an older version of Gearhead Mech Pro, which this build " +
                                                   "cannot read.");
                 using (MemoryStream legacy = new MemoryStream(bytes)) return ObjectSerializer.LegacyReader(legacy);
             }

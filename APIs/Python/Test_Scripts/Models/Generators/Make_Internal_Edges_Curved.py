@@ -1,8 +1,8 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes internal_edges_curved.brep for Test_Model_Meshing_Internal_Edges.py through GmshCommon (OCC kernel): curved
 # shell faces and a disc side by side, one part each, 150 mm apart along x, every one with an edge lying inside it.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Internal_Edges_Curved.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Internal_Edges_Curved.py -g No -x Yes -w <work folder>
 #  The file goes to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 #
 #   0  a quarter of a cylinder of r 50, 60 high, with an edge 12 long that leaves its lower rim along the axis

@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks group_split_cells, which puts cells of a compound part made by split_solid under one sub-part
 #without changing the geometry. sweep_side2.brep is two boxes standing side by side and sharing a wall;
@@ -15,7 +15,7 @@
 #  - Without a name and without a whole sub-part, a new sub-part is created.
 #  - A new sub-part is listed after the sub-parts the compound already has.
 #
-#  GearheadProMax.com -f sweep_side2.brep -u MM_TON_S_C --script Test_Model_Split_Cells_Group.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f sweep_side2.brep -u MM_TON_S_C --script Test_Model_Split_Cells_Group.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

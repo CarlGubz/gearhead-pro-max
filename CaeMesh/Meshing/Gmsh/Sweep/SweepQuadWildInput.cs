@@ -1,4 +1,4 @@
-﻿// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+﻿// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -261,7 +261,7 @@ namespace CaeMesh.Sweep
                                        .ToArray();
             // Triangulation
             StringBuilder obj = new StringBuilder();
-            obj.AppendLine("# Gearhead Pro Max sweep source triangulation for QuadWild");
+            obj.AppendLine("# Gearhead Mech Pro sweep source triangulation for QuadWild");
             foreach (var coorText in coorTexts) obj.Append("v ").AppendLine(coorText);
             foreach (var triangle in _triangles)
                 obj.Append("f ").Append(triangle[0] + 1).Append(" ").Append(triangle[1] + 1).Append(" ")
@@ -306,7 +306,7 @@ namespace CaeMesh.Sweep
             foreach (var line in sharpLines) sharp.AppendLine(line);
             // Prescribed nodes
             StringBuilder nodes = new StringBuilder();
-            nodes.AppendLine("# Gearhead Pro Max fixed edges of the sweep source, one polyline per edge");
+            nodes.AppendLine("# Gearhead Mech Pro fixed edges of the sweep source, one polyline per edge");
             foreach (var entry in _edgeIdPolyline)
             {
                 if (!fixedEdgeIds.Contains(entry.Key)) continue;
@@ -314,7 +314,7 @@ namespace CaeMesh.Sweep
                 foreach (var node in entry.Value) nodes.Append(" ").Append(coorTexts[node]);
                 nodes.AppendLine();
             }
-            nodes.AppendLine("# Gearhead Pro Max vertices of the sweep source, one prescribed node per line");
+            nodes.AppendLine("# Gearhead Mech Pro vertices of the sweep source, one prescribed node per line");
             foreach (var node in _vertexIdNode.Values) nodes.Append("1 ").AppendLine(coorTexts[node]);
             //
             UTF8Encoding utf8WithoutBom = new UTF8Encoding(false);

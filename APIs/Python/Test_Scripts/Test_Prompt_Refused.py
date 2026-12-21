@@ -1,11 +1,11 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the strict prompt mode of the batch contract. Running an analysis on a model whose elements
 #have no section assignment makes the application ask the user whether to continue, and in strict
 #mode a question that needs an answer is refused instead of being guessed.
 #
-#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Prompt_Refused.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f cube.inp -u MM_TON_S_C --script Test_Prompt_Refused.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 5, PromptRefused. The script must NOT print TEST PASSED, because the
 #refusal is raised inside the run and terminates the script. The report must show the question that

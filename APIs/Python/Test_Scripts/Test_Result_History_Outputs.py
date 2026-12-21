@@ -1,12 +1,12 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the result history output definitions: from field, by equation, by integration, merged,
 #extracted, XY and from table, with their filters and the CSV export. A result must be open before
 #the script runs, so it is run after Test_Analysis.py, which solves the cube and writes
 #PyTest_Job.frd into the work directory.
 #
-#  GearheadProMax.com -f PyTest_Job.frd --script Test_Result_History_Outputs.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f PyTest_Job.frd --script Test_Result_History_Outputs.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

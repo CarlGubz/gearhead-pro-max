@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the hyperelastic material property: every model reads back under the pmx.create arguments, the
 #refusals of a wrong row, order and value, the exclusion of another elastic and of a plastic property, the
@@ -14,7 +14,7 @@
 #of a compressible one, and with the cube in the uniaxial, equibiaxial and pure shear test solved by CalculiX for a
 #compressible material and for zero compressibilities, which the solver replaces.
 #
-#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Materials_Hyperelastic.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f cube.inp -u MM_TON_S_C --script Test_Model_Materials_Hyperelastic.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

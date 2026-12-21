@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -69,7 +69,7 @@ namespace APIs.Python
                     names.Add(fieldData.Name);
                 }
             }
-            // Gearhead Pro Max exposes a synthetic zero increment for the first static step.
+            // Gearhead Mech Pro exposes a synthetic zero increment for the first static step.
             if (stepId == 1 && incrementId == 0 && names.Count == 0)
             {
                 foreach (string name in result.GetStepFieldNames(stepId))

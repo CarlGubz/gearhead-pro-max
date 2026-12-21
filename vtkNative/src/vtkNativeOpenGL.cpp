@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // VTK 9.7 asks the driver for an OpenGL 3.2 core context and, on a driver without one, such as the Microsoft GDI
 // renderer of a remote desktop or a virtual machine, crashes in the driver instead of reporting it. The same

@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the analysis settings contract: an explicit value survives the application settings, a
 #replacement keeps what it is not told about, an inherit switch restores the application default,
@@ -38,7 +38,7 @@
 #full revolution and its contact stress as their average, a line and a volume integral of the 2D result are given for
 #the full revolution unless the cross section None is asked for, and a surface integral of its edges is refused.
 #
-#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Job_Correctness.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f cube.inp -u MM_TON_S_C --script Test_Job_Correctness.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 import math

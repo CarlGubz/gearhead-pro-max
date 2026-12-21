@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks split_periodic_faces. A CAD file is imported with its periodic faces as they are - the wall of a bore is one
 #face closing on itself along a single seam - and only Split Periodic Faces divides them, into the number of faces
@@ -17,7 +17,7 @@
 #split_periodic_mirrored.brep is the mirrored copy of a part with six periodic faces, as a CAD system wrote it, with
 #the vertices of its small bores 2e-9 rad past the seam.
 #
-#  GearheadProMax.com -f blind_holes.brep -u MM_TON_S_C --script Test_Model_Split_Periodic_Faces.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f blind_holes.brep -u MM_TON_S_C --script Test_Model_Split_Periodic_Faces.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

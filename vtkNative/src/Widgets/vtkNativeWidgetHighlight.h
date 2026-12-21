@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Port of vtkMaxWidgetHighlight: the blue frame and light fill drawn over the widget part under the mouse.
 #pragma once

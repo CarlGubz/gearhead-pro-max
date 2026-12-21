@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // One mapper for the actors that look the same. vtkControl draws every surface of a constraint, an interaction or a
 // load as an actor of its own, and VTK sets up a shader, its uniforms and a draw call for each one: the 2688 surfaces

@@ -1,7 +1,7 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
-#Checks the structured faces QuadWild meshes. Gearhead Pro Max finds them by the one definition all its meshers follow and
+#Checks the structured faces QuadWild meshes. Gearhead Mech Pro finds them by the one definition all its meshers follow and
 #hands them to quad_from_patches in <input>.tfaces, which replaces QuadWild's own detection: every given face is one
 #patch with the given corners, its opposite sides get the lower of their counts, a 3-sided face is placed as three
 #blocks of quads around one inner node by the mapping all meshers share, and none is left out for the quality of the
@@ -16,7 +16,7 @@
 #  - The open quarter cylinder with transfinite_three_sided="Polar": each quarter circle is the grid collapsed at its
 #    centre, quadrilaterals and a fan of triangles around the centre.
 #
-#  GearheadProMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_QuadWild_Transfinite.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_QuadWild_Transfinite.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

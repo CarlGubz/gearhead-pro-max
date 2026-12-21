@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the default mesh of CAD shells. A CAD shell without a mesh setup item is meshed by gmsh the way a
 #sweep meshes its source: a structured grid on the three and four sided faces, a free mesh on the others,
@@ -33,7 +33,7 @@
 #    element is longer than the maximum size by more than a tenth, and every edge keeps the elements that hold it within
 #    the maximum size.
 #
-#  GearheadProMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_Shell_Types.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_Shell_Types.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

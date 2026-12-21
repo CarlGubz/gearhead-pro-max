@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The symbol sources of vtkControl: the shapes the AddOriented* methods and AddSphereActor glyph onto the points of
 // a symbol actor, each in glyph space (the x axis along the point normal) with the scale factor of its glyph.

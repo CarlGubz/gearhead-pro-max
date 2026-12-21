@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks that the thickness of a thin cell is no size the transfinite mesh of a compound is graded from. The edge
 #through a cell thinner than the maximum size is meshed with a single element, shorter than the maximum, and graded
@@ -10,7 +10,7 @@
 #    one layer of 10 x 5 elements.
 #  The model is written by Models/Generators/Make_Transfinite_Thin_Layer.py.
 #
-#  GearheadProMax.com -f transfinite_thin_layer.brep -u MM_TON_S_C --script Test_Model_Meshing_Transfinite_Thin_Layer.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f transfinite_thin_layer.brep -u MM_TON_S_C --script Test_Model_Meshing_Transfinite_Thin_Layer.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

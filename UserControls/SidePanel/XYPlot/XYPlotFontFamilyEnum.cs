@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -15,7 +15,7 @@ namespace UserControls
     [PmxType(6212)]
     public enum XYPlotFontFamilyEnum
     {
-        [StandardValue("Segoe UI", "The user interface font of Gearhead Pro Max.")]
+        [StandardValue("Segoe UI", "The user interface font of Gearhead Mech Pro.")]
         SegoeUI,
         //
         [StandardValue("Arial", "A widely available sans serif font.")]

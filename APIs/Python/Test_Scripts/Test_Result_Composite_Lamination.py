@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Compares the composite shell results with classical lamination theory evaluated here, on an unsymmetric and unbalanced
 #5 ply carbon/epoxy laminate, so that A16, A26, B, D16 and D26 all couple. composite_lamination_plates.inp holds three free
@@ -12,7 +12,7 @@
 #material axes and of the shell in-plane state at every layer node, and the four failure criteria with their mode against
 #the textbook formulas. A CalculiX executable must be configured.
 #
-#  GearheadProMax.com -f composite_lamination_plates.inp -u MM_TON_S_C --script Test_Result_Composite_Lamination.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f composite_lamination_plates.inp -u MM_TON_S_C --script Test_Result_Composite_Lamination.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

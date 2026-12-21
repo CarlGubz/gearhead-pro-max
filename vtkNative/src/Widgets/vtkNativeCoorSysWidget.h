@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Port of vtkMaxCoorSysWidget: the triad of the global axes in a corner of the view. The cones, the negative ends
 // and the origin are click targets for the standard views and a shaft turns its axis to the vertical; the negative

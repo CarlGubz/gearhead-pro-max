@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks how the mesh of a compound part made by split_solid is divided into mesh parts. sweep_side2.brep
 #is two boxes standing side by side and sharing a wall; both are cut in two by a horizontal plane, so the
@@ -16,7 +16,7 @@
 #    parts of the sub-parts and of the merged compound come back with the ids they had. Meshing parameters
 #    and an automatic sweep defined on one sub-part follow it onto its new cells.
 #
-#  GearheadProMax.com -f sweep_side2.brep -u MM_TON_S_C --script Test_Model_Meshing_Split_Cells.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f sweep_side2.brep -u MM_TON_S_C --script Test_Model_Meshing_Split_Cells.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

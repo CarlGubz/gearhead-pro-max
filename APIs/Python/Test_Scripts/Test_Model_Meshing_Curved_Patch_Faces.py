@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the curved shell faces that no single grid covers and that are split into patches in a flat chart of the face:
 #the triangulation of the face is flattened conformally (least squares), the face is split by straight cuts in the
@@ -22,7 +22,7 @@
 #    sine as recorded and no message.
 #  The model is written by Models/Generators/Make_Curved_Patch_Faces.py.
 #
-#  GearheadProMax.com -f curved_patch_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Curved_Patch_Faces.py -g No -x Yes
+#  GearheadMechPro.com -f curved_patch_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Curved_Patch_Faces.py -g No -x Yes
 #               -w <dir>
 #
 #Expected process exit code 0.

@@ -1,8 +1,8 @@
-# Building and publishing Gearhead Pro Max
+# Building and publishing Gearhead Mech Pro
 
-This guide covers every way to build Gearhead Pro Max and to publish a release that runs on other computers: from
+This guide covers every way to build Gearhead Mech Pro and to publish a release that runs on other computers: from
 Visual Studio, from VS Code, or from any terminal. All commands are PowerShell commands, run from the repository root
-(the folder that holds `GearheadProMax.sln`) unless a step says otherwise.
+(the folder that holds `GearheadMechPro.sln`) unless a step says otherwise.
 
 ## Contents
 
@@ -33,11 +33,11 @@ $msbuild = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Curren
 
 | Goal | Command |
 |---|---|
-| Debug build | `& $msbuild GearheadProMax.sln -restore -p:Configuration=Debug -p:Platform=x64 -m` |
-| Release build (needs .NET 10 installed to run) | `& $msbuild GearheadProMax.sln -restore -p:Configuration=Release -p:Platform=x64 -m` |
-| Self-contained release (runs anywhere) | `& $msbuild GearheadProMax.sln -restore -p:Configuration=Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:SelfContained=true` |
+| Debug build | `& $msbuild GearheadMechPro.sln -restore -p:Configuration=Debug -p:Platform=x64 -m` |
+| Release build (needs .NET 10 installed to run) | `& $msbuild GearheadMechPro.sln -restore -p:Configuration=Release -p:Platform=x64 -m` |
+| Self-contained release (runs anywhere) | `& $msbuild GearheadMechPro.sln -restore -p:Configuration=Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:SelfContained=true` |
 | Package the release as a zip | see [6.3](#63-step-3-package-the-folder-and-zip-it) |
-| Run the build | `.\GearheadProMax\bin\x64\<Configuration>\GearheadProMax.exe` |
+| Run the build | `.\GearheadMechPro\bin\x64\<Configuration>\GearheadMechPro.exe` |
 
 > The self-contained build has no `-m`. See [Troubleshooting](#a-file-is-being-used-by-another-process-depsjson).
 
@@ -92,7 +92,7 @@ git clone https://github.com/CarlGubz/gearhead-pro-max.git
 cd gearhead-pro-max
 
 $msbuild = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
-& $msbuild GearheadProMax.sln -restore -p:Configuration=Debug -p:Platform=x64 -m
+& $msbuild GearheadMechPro.sln -restore -p:Configuration=Debug -p:Platform=x64 -m
 ```
 
 The first build:
@@ -105,10 +105,10 @@ The first build:
 Later builds skip the downloads and only rebuild what changed.
 
 Then copy the `Models`, `Solver`, `Python`, `Tools` and `Help` folders from a released 3.x base folder
-(https://prepomax.fs.um.si/) into `GearheadProMax\bin\x64\Debug`, and start the application:
+(https://prepomax.fs.um.si/) into `GearheadMechPro\bin\x64\Debug`, and start the application:
 
 ```powershell
-.\GearheadProMax\bin\x64\Debug\GearheadProMax.exe
+.\GearheadMechPro\bin\x64\Debug\GearheadMechPro.exe
 ```
 
 ---
@@ -116,10 +116,10 @@ Then copy the `Models`, `Solver`, `Python`, `Tools` and `Help` folders from a re
 ## 4. Debug build
 
 ```powershell
-& $msbuild GearheadProMax.sln -restore -p:Configuration=Debug -p:Platform=x64 -m
+& $msbuild GearheadMechPro.sln -restore -p:Configuration=Debug -p:Platform=x64 -m
 ```
 
-* Output: `GearheadProMax\bin\x64\Debug`
+* Output: `GearheadMechPro\bin\x64\Debug`
 * Assemblies stay IL (no ReadyToRun), so the edit-build loop is fast.
 * Needs the .NET 10 Windows Desktop runtime on the computer that runs it.
 
@@ -129,18 +129,18 @@ Building one project and what it depends on, for example only `UserControls`:
 & $msbuild UserControls\UserControls.csproj -restore -p:Configuration=Debug -p:Platform=x64
 ```
 
-Build the whole solution, not `GearheadProMax.csproj` alone, before you run the application: `PmxTool` and `GmshCaller` are
-built by the solution and copied by the post-build step of `GearheadProMax`.
+Build the whole solution, not `GearheadMechPro.csproj` alone, before you run the application: `PmxTool` and `GmshCaller` are
+built by the solution and copied by the post-build step of `GearheadMechPro`.
 
 ### Output layout
 
 ```
-GearheadProMax\bin\x64\<Configuration>\
-  GearheadProMax.exe          window application            <- start this
-  GearheadProMax.com          console host for batch runs
+GearheadMechPro\bin\x64\<Configuration>\
+  GearheadMechPro.exe          window application            <- start this
+  GearheadMechPro.com          console host for batch runs
   Register-GearheadFileTypes.ps1
   LICENSE
-  lib\                        GearheadProMax.dll, every other assembly, VTK, Gmsh, HiGHS, PmxTool, GmshCaller
+  lib\                        GearheadMechPro.dll, every other assembly, VTK, Gmsh, HiGHS, PmxTool, GmshCaller
   Meshers\                    Netgen, Mmg, QuadWild
   Help\                       Python API help and the agent skill
 ```
@@ -150,12 +150,12 @@ GearheadProMax\bin\x64\<Configuration>\
 ## 5. Release build
 
 ```powershell
-& $msbuild GearheadProMax.sln -restore -p:Configuration=Release -p:Platform=x64 -m
+& $msbuild GearheadMechPro.sln -restore -p:Configuration=Release -p:Platform=x64 -m
 ```
 
-* Output: `GearheadProMax\bin\x64\Release`
+* Output: `GearheadMechPro\bin\x64\Release`
 * The assemblies are compiled ahead of time (ReadyToRun) for a faster start. Turn it off with
-  `-p:GearheadProMaxReadyToRun=false`.
+  `-p:GearheadMechProReadyToRun=false`.
 * This build is **framework-dependent**: it runs only where the **.NET 10 Windows Desktop runtime (x64)** is
   installed. To give it to other people, publish a self-contained release instead (section 6).
 
@@ -166,25 +166,25 @@ GearheadProMax\bin\x64\<Configuration>\
 A **self-contained** release carries its own copy of the .NET 10 runtime in `lib`, so the other computer needs nothing
 installed. It is about 330 MB unpacked and about 130 MB as a zip.
 
-Why not the **Publish** command of Visual Studio? The application starts `lib\GearheadProMax.dll` from the apphost in the
+Why not the **Publish** command of Visual Studio? The application starts `lib\GearheadMechPro.dll` from the apphost in the
 output folder and loads VTK and the meshers by path. A single-file publish cannot keep that layout. A plain
 self-contained build of the whole solution can, so a release is a build, then a copy and a zip.
 
 ### 6.1 Step 1: clean the Release output
 
-The self-contained build and the framework-dependent build write to the same `GearheadProMax\bin\x64\Release` folder.
+The self-contained build and the framework-dependent build write to the same `GearheadMechPro\bin\x64\Release` folder.
 Runtime files left from one kind of build break the other (see
 [Troubleshooting](#pmxtool-exits-with-code--2147450730-0x80008096)), so empty the folder first:
 
 ```powershell
-$release = "GearheadProMax\bin\x64\Release"
+$release = "GearheadMechPro\bin\x64\Release"
 if (Test-Path $release) { Get-ChildItem $release -Force | Remove-Item -Recurse -Force }
 ```
 
 ### 6.2 Step 2: build self-contained
 
 ```powershell
-& $msbuild GearheadProMax.sln -restore -p:Configuration=Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:SelfContained=true
+& $msbuild GearheadMechPro.sln -restore -p:Configuration=Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:SelfContained=true
 ```
 
 * Takes 6 to 10 minutes. The first run downloads the runtime packs from NuGet.
@@ -197,10 +197,10 @@ if (Test-Path $release) { Get-ChildItem $release -Force | Remove-Item -Recurse -
 ### 6.3 Step 3: package the folder and zip it
 
 ```powershell
-$release = "GearheadProMax\bin\x64\Release"
+$release = "GearheadMechPro\bin\x64\Release"
 $publish = "$release\publish"
 $folder  = "$publish\win-x64"
-$zip     = "$publish\GearheadProMax-win-x64.zip"
+$zip     = "$publish\GearheadMechPro-win-x64.zip"
 
 # Start from an empty publish folder
 if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
@@ -224,8 +224,8 @@ Get-Item $zip | Select-Object Name, @{ n = "MB"; e = { [math]::Round($_.Length /
 
 The result:
 
-* `GearheadProMax\bin\x64\Release\publish\win-x64\`: the release folder
-* `GearheadProMax\bin\x64\Release\publish\GearheadProMax-win-x64.zip`: the same folder as a zip
+* `GearheadMechPro\bin\x64\Release\publish\win-x64\`: the release folder
+* `GearheadMechPro\bin\x64\Release\publish\GearheadMechPro-win-x64.zip`: the same folder as a zip
 
 > robocopy returns exit code 1 when it copied files. That is success: only codes 8 and higher are errors.
 
@@ -241,10 +241,10 @@ foreach ($name in "Models", "Solver", "Python", "Tools") {
 
 ### 6.4 Using the release on another computer
 
-1. Copy `GearheadProMax-win-x64.zip` to the computer and unzip it into any folder, for example
-   `C:\Programs\GearheadProMax`. Keep the folder structure: `GearheadProMax.exe` needs `lib` beside it.
-2. Start `GearheadProMax.exe`.
-3. Optional: run `Register-GearheadFileTypes.ps1` to open `.ghpm` files with the application.
+1. Copy `GearheadMechPro-win-x64.zip` to the computer and unzip it into any folder, for example
+   `C:\Programs\GearheadMechPro`. Keep the folder structure: `GearheadMechPro.exe` needs `lib` beside it.
+2. Start `GearheadMechPro.exe`.
+3. Optional: run `Register-GearheadFileTypes.ps1` to open `.ghp` (and `.ghpm`) files with the application.
 4. Set the CalculiX executable in **Tools → Settings → Solver**.
 
 The computer needs Windows 10 or 11 (x64) with OpenGL 3.2 or newer. It does not need .NET.
@@ -256,8 +256,8 @@ The computer needs Windows 10 or 11 (x64) with OpenGL 3.2 or newer. It does not 
 ### The application starts
 
 ```powershell
-$folder = "GearheadProMax\bin\x64\Release\publish\win-x64"
-& "$folder\GearheadProMax.com" --help
+$folder = "GearheadMechPro\bin\x64\Release\publish\win-x64"
+& "$folder\GearheadMechPro.com" --help
 $LASTEXITCODE    # 0
 ```
 
@@ -266,13 +266,13 @@ $LASTEXITCODE    # 0
 The .NET host writes its decisions to a trace file when `COREHOST_TRACE` is set:
 
 ```powershell
-Remove-Item "$env:TEMP\ghpm-trace.txt" -ErrorAction SilentlyContinue   # the host appends to the file
+Remove-Item "$env:TEMP\gearhead-trace.txt" -ErrorAction SilentlyContinue   # the host appends to the file
 $env:COREHOST_TRACE = "1"
-$env:COREHOST_TRACEFILE = "$env:TEMP\ghpm-trace.txt"
-& "$folder\GearheadProMax.com" --help *> $null
+$env:COREHOST_TRACEFILE = "$env:TEMP\gearhead-trace.txt"
+& "$folder\GearheadMechPro.com" --help *> $null
 Remove-Item Env:COREHOST_TRACE, Env:COREHOST_TRACEFILE
 
-Select-String "$env:TEMP\ghpm-trace.txt" -Pattern "self-contained|CoreCLR path =" | ForEach-Object { $_.Line.Trim() }
+Select-String "$env:TEMP\gearhead-trace.txt" -Pattern "self-contained|CoreCLR path =" | ForEach-Object { $_.Line.Trim() }
 ```
 
 A self-contained release prints `Executing as a self-contained app` and a `CoreCLR path` inside the release's `lib`
@@ -281,7 +281,7 @@ folder. If it shows `C:\Program Files\dotnet\shared\...`, the build was framewor
 ### Every program in lib is self-contained
 
 ```powershell
-foreach ($name in "GearheadProMax", "PmxTool", "GmshCaller") {
+foreach ($name in "GearheadMechPro", "PmxTool", "GmshCaller") {
     $config = Get-Content "$folder\lib\$name.runtimeconfig.json" -Raw | ConvertFrom-Json
     "{0,-11} {1}" -f $name, $(if ($config.runtimeOptions.includedFrameworks) { "self-contained" } else { "NEEDS .NET INSTALLED" })
 }
@@ -299,7 +299,7 @@ The build is the same MSBuild command, so everything in sections 4 to 7 works in
 ### Extensions
 
 * **C# Dev Kit** (`ms-dotnettools.csdevkit`): IntelliSense, the Solution Explorer and the debugger. Open the
-  repository folder; it finds `GearheadProMax.sln`.
+  repository folder; it finds `GearheadMechPro.sln`.
 * Optional: **CMake Tools** if you edit `vtkNative`.
 
 The WinForms designer exists only in Visual Studio. Edit forms in code in VS Code, or open Visual Studio for designer
@@ -317,7 +317,7 @@ To run the builds from **Terminal → Run Task**, create `.vscode\tasks.json`:
       "label": "Build (Debug)",
       "type": "process",
       "command": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe",
-      "args": ["GearheadProMax.sln", "-restore", "-p:Configuration=Debug", "-p:Platform=x64", "-m", "-v:m"],
+      "args": ["GearheadMechPro.sln", "-restore", "-p:Configuration=Debug", "-p:Platform=x64", "-m", "-v:m"],
       "problemMatcher": "$msCompile",
       "group": { "kind": "build", "isDefault": true }
     },
@@ -325,7 +325,7 @@ To run the builds from **Terminal → Run Task**, create `.vscode\tasks.json`:
       "label": "Build (Release)",
       "type": "process",
       "command": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe",
-      "args": ["GearheadProMax.sln", "-restore", "-p:Configuration=Release", "-p:Platform=x64", "-m", "-v:m"],
+      "args": ["GearheadMechPro.sln", "-restore", "-p:Configuration=Release", "-p:Platform=x64", "-m", "-v:m"],
       "problemMatcher": "$msCompile",
       "group": "build"
     },
@@ -333,7 +333,7 @@ To run the builds from **Terminal → Run Task**, create `.vscode\tasks.json`:
       "label": "Build (Release, self-contained)",
       "type": "process",
       "command": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe",
-      "args": ["GearheadProMax.sln", "-restore", "-p:Configuration=Release", "-p:Platform=x64",
+      "args": ["GearheadMechPro.sln", "-restore", "-p:Configuration=Release", "-p:Platform=x64",
                "-p:RuntimeIdentifier=win-x64", "-p:SelfContained=true", "-v:m"],
       "problemMatcher": "$msCompile",
       "group": "build"
@@ -355,12 +355,12 @@ To start the Debug build under the debugger with **F5**, create `.vscode\launch.
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Gearhead Pro Max (Debug)",
+      "name": "Gearhead Mech Pro (Debug)",
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "Build (Debug)",
-      "program": "${workspaceFolder}\\GearheadProMax\\bin\\x64\\Debug\\GearheadProMax.exe",
-      "cwd": "${workspaceFolder}\\GearheadProMax\\bin\\x64\\Debug",
+      "program": "${workspaceFolder}\\GearheadMechPro\\bin\\x64\\Debug\\GearheadMechPro.exe",
+      "cwd": "${workspaceFolder}\\GearheadMechPro\\bin\\x64\\Debug",
       "console": "internalConsole",
       "justMyCode": true
     }
@@ -368,22 +368,22 @@ To start the Debug build under the debugger with **F5**, create `.vscode\launch.
 }
 ```
 
-To debug a running instance instead, start `GearheadProMax.exe` and use **Run → Attach to .NET process** (C# Dev Kit).
+To debug a running instance instead, start `GearheadMechPro.exe` and use **Run → Attach to .NET process** (C# Dev Kit).
 
 ---
 
 ## 9. Working in Visual Studio
 
-1. Open `GearheadProMax.sln`.
+1. Open `GearheadMechPro.sln`.
 2. **Build → Configuration Manager**: *Active solution platform* = **x64**; configuration **Debug** or **Release**.
 3. **Build → Build Solution** (Ctrl+Shift+B) to build, or **Start** (F5) to build and run.
 
-The output is the same as from the command line: `GearheadProMax\bin\x64\<Configuration>`.
+The output is the same as from the command line: `GearheadMechPro\bin\x64\<Configuration>`.
 
-**Do not use Build → Publish** (the profile `GearheadProMax\Properties\PublishProfiles\FolderProfile.pubxml`). It asks
+**Do not use Build → Publish** (the profile `GearheadMechPro\Properties\PublishProfiles\FolderProfile.pubxml`). It asks
 for a single-file, self-contained publish, which does not fit the layout of the application. It fails with
 *"Publish has encountered an error. We were unable to determine the cause of the error"*, and it leaves runtime files
-in `GearheadProMax\bin\x64\Release` that break the next Release build. To publish, follow section 6 in the Developer
+in `GearheadMechPro\bin\x64\Release` that break the next Release build. To publish, follow section 6 in the Developer
 PowerShell (**Tools → Command Line → Developer PowerShell**).
 
 ---
@@ -399,10 +399,10 @@ properties that Visual Studio otherwise provides:
 ```powershell
 $cmake = "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
 
-dotnet build GearheadProMax.sln -c Release -p:Platform=x64 "-p:VtkNativeCMake=$cmake"
+dotnet build GearheadMechPro.sln -c Release -p:Platform=x64 "-p:VtkNativeCMake=$cmake"
 ```
 
-When you build `GearheadProMax.csproj` instead of the solution, also pass `"-p:SolutionDir=$PWD\"`. The C++ build of
+When you build `GearheadMechPro.csproj` instead of the solution, also pass `"-p:SolutionDir=$PWD\"`. The C++ build of
 `vtkNative` still needs Visual Studio or Build Tools installed.
 
 ---
@@ -416,7 +416,7 @@ Pass any of these as `-p:Name=Value` to MSBuild or `dotnet`.
 | `Configuration` | `Debug` | `Debug` or `Release` |
 | `Platform` | `x64` | Only `x64` is supported |
 | `RuntimeIdentifier` + `SelfContained` | not set | `win-x64` + `true` makes a self-contained build (section 6) |
-| `GearheadProMaxReadyToRun` | `true` in Release | `false` leaves the assemblies as IL |
+| `GearheadMechProReadyToRun` | `true` in Release | `false` leaves the assemblies as IL |
 | `VtkNativeSkipBuild` | `false` | `true` skips the CMake build of `vtkNative` (uses what is in `vtkNative\build`) |
 | `VtkNativeCMake` | CMake of Visual Studio | Path of another `cmake.exe` |
 | `VtkNativeVtkDir` | the downloaded VTK SDK | Folder of `vtk-config.cmake` of a local VTK build |
@@ -439,7 +439,7 @@ Useful MSBuild switches:
 
 ```powershell
 # Clean one configuration through MSBuild
-& $msbuild GearheadProMax.sln -t:Clean -p:Configuration=Release -p:Platform=x64
+& $msbuild GearheadMechPro.sln -t:Clean -p:Configuration=Release -p:Platform=x64
 
 # Remove every bin and obj folder of the C# projects (a full fresh start; the next build restores again)
 Get-ChildItem -Directory -Recurse -Include bin, obj |
@@ -453,7 +453,7 @@ Remove-Item vtkNative\build -Recurse -Force
 Remove-Item vtkNative\sdk -Recurse -Force
 ```
 
-Close Visual Studio and any running Gearhead Pro Max first: open files cannot be deleted.
+Close Visual Studio and any running Gearhead Mech Pro first: open files cannot be deleted.
 
 ---
 
@@ -466,21 +466,21 @@ Visual Studio shows this when the build that runs before a publish fails. Run th
 
 ### `'Resources' does not contain a definition for 'Close'` (and dozens like it)
 
-Visual Studio has regenerated `Properties\Resources.Designer.cs` of `UserControls` or `GearheadProMax` without its
+Visual Studio has regenerated `Properties\Resources.Designer.cs` of `UserControls` or `GearheadMechPro` without its
 entries. This happens when it runs the generator before the project has finished loading. The `.resx` files and
 images are fine. Fix:
 
 1. Open the solution in Visual Studio and wait until loading finishes.
 2. In Solution Explorer, right-click `UserControls\Properties\Resources.resx` → **Run Custom Tool**. Do the same for
-   `GearheadProMax\Properties\Resources.resx`.
+   `GearheadMechPro\Properties\Resources.resx`.
 3. Check that each `Resources.Designer.cs` now has one property per image (about 55 in UserControls, about 101 in
-   Gearhead Pro Max), then build again.
+   Gearhead Mech Pro), then build again.
 
 ### `PmxTool ... exited with code -2147450730` (0x80008096)
 
 The .NET host of `PmxTool.exe` found runtime files in `lib` that do not match its build: a framework-dependent
 `PmxTool` beside the runtime of a self-contained build, usually left by Visual Studio's Publish or by an earlier
-self-contained build. Empty `GearheadProMax\bin\x64\Release` (section 6.1) and build again. Use the self-contained command
+self-contained build. Empty `GearheadMechPro\bin\x64\Release` (section 6.1) and build again. Use the self-contained command
 if you want a self-contained release.
 
 ### The release asks to install .NET 10 on another computer
@@ -504,7 +504,7 @@ C++), or pass `-p:VtkNativeCMake=<path of cmake.exe>`. With `dotnet build` you m
 ### `The assemblies are left as IL: crossgen2 ... was not found`
 
 ReadyToRun could not find crossgen2 or the runtime it compiles against. The build still works; the assemblies are only
-not precompiled. Build with `-restore`, which downloads crossgen2, or turn it off with `-p:GearheadProMaxReadyToRun=false`.
+not precompiled. Build with `-restore`, which downloads crossgen2, or turn it off with `-p:GearheadMechProReadyToRun=false`.
 
 ---
 
@@ -512,8 +512,8 @@ not precompiled. Build with `-restore`, which downloads crossgen2, or turn it of
 
 * **CalculiX and the base folders.** The release has no `Solver`, `Models`, `Python` or `Tools` folder unless you
   add them (section 6.3). Without a solver, models can be built and meshed but not analysed.
-* **License.** Gearhead Pro Max is GPL v3 (see [LICENSE](LICENSE)). If you distribute a build, make the source code
+* **License.** Gearhead Mech Pro is GPL v3 (see [LICENSE](LICENSE)). If you distribute a build, make the source code
   with your changes available under the GPL v3, for example by pushing it to the public repository. The third-party
   license texts are already copied into the release by the build.
-* **Version.** `GearheadProMax.com --version` prints the version the release was built with. Name the zip after it,
-  for example `GearheadProMax-3.1.0.0-win-x64.zip`.
+* **Version.** `GearheadMechPro.com --version` prints the version the release was built with. Name the zip after it,
+  for example `GearheadMechPro-3.1.0.0-win-x64.zip`.

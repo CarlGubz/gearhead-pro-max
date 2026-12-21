@@ -1,9 +1,9 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks that a shell MMG setup item opts an open STL shell out of the default Netgen mesher.
 #
-#  GearheadProMax.com -f open_shell.stl -u MM_TON_S_C --script Test_Model_Meshing_Mmg.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f open_shell.stl -u MM_TON_S_C --script Test_Model_Meshing_Mmg.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

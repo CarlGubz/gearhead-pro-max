@@ -1,21 +1,21 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the unattended run contract. Run it from a command prompt:
 #
-#  GearheadProMax.com --script Test_Batch_Run.py -g No -x Yes -w <work directory> --report run.json
+#  GearheadMechPro.com --script Test_Batch_Run.py -g No -x Yes -w <work directory> --report run.json
 #
 #Expected process exit code 0 and a run.json with "exitStatus": "Ok".
 #Pass the argument 'fail' to check the script error contract:
 #
-#  GearheadProMax.com --script Test_Batch_Run.py --scriptArgs fail -g No -x Yes -w <work directory> --report run.json
+#  GearheadMechPro.com --script Test_Batch_Run.py --scriptArgs fail -g No -x Yes -w <work directory> --report run.json
 #
 #Expected process exit code 3 and a run.json with "exitStatus": "ScriptError".
 #Expected report error contains "Deliberate failure used to check the script error exit code."
 #
 #Pass the argument 'sleep' with a time limit to check the time out contract:
 #
-#  GearheadProMax.com --script Test_Batch_Run.py --scriptArgs sleep --timeout 30 -g No -x Yes -w <work directory> --report run.json
+#  GearheadMechPro.com --script Test_Batch_Run.py --scriptArgs sleep --timeout 30 -g No -x Yes -w <work directory> --report run.json
 #
 #Expected process exit code 4 and a run.json with "exitStatus": "TimedOut".
 #Expected report error contains "exceeded the time limit of 30 s"
@@ -23,7 +23,7 @@
 #Pass the argument 'cancel' to check the cancel contract. The script signals the cancel event of its
 #process, so the run ends the way a Ctrl+C ends it:
 #
-#  GearheadProMax.com --script Test_Batch_Run.py --scriptArgs cancel -g No -x Yes -w <work directory> --report run.json
+#  GearheadMechPro.com --script Test_Batch_Run.py --scriptArgs cancel -g No -x Yes -w <work directory> --report run.json
 #
 #Expected process exit code 7 and a run.json with "exitStatus": "Cancelled".
 #Expected report error contains "cancelled"
@@ -78,7 +78,7 @@ def kill_process_tree(process):
 def check_hidden_session_without_exit_is_refused():
     import System
     executable = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName
-    launcher = os.path.join(os.path.dirname(executable), "GearheadProMax.com")
+    launcher = os.path.join(os.path.dirname(executable), "GearheadMechPro.com")
     if not os.path.isfile(launcher):
         print("Skipped the -g No -x No check: " + launcher + " does not exist.")
         return
@@ -116,7 +116,7 @@ def cancel_this_run():
     import System
     from System.Threading import EventWaitHandle
     process_id = System.Diagnostics.Process.GetCurrentProcess().Id
-    EventWaitHandle.OpenExisting("GearheadProMax.Cancel." + str(process_id)).Set()
+    EventWaitHandle.OpenExisting("GearheadMechPro.Cancel." + str(process_id)).Set()
     deadline = time.time() + SLEEP_SECONDS
     while time.time() < deadline:
         time.sleep(0.5)
@@ -128,7 +128,7 @@ def check_saved_script_regenerates():
     # still regenerate rather than replay the script onto the model the file was saved with
     import System
     executable = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName
-    launcher = os.path.join(os.path.dirname(executable), "GearheadProMax.com")
+    launcher = os.path.join(os.path.dirname(executable), "GearheadMechPro.com")
     if not os.path.isfile(launcher):
         print("Skipped the --save and -r check: " + launcher + " does not exist.")
         return
@@ -171,7 +171,7 @@ def check_failed_part_mesh_fails_regeneration():
     # fitted its meshing parameters is refused on regeneration while the other part still meshes
     import System
     executable = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName
-    launcher = os.path.join(os.path.dirname(executable), "GearheadProMax.com")
+    launcher = os.path.join(os.path.dirname(executable), "GearheadMechPro.com")
     if not os.path.isfile(launcher):
         print("Skipped the failed part mesh check: " + launcher + " does not exist.")
         return
@@ -211,7 +211,7 @@ def check_failed_part_mesh_fails_regeneration():
         # The saved history replays the script, whose mesh.generate raises naming the part
         check("PythonAPIException: PyTest_Swap: The element size 0.5 of the local mesh size PyTest_LMS" in output,
               "the console must name the part whose mesh failed and why: " + output[-3000:])
-        check("   at GearheadProMax." not in output, "the failed mesh must be reported without a .NET stack trace: " +
+        check("   at GearheadMechPro." not in output, "the failed mesh must be reported without a .NET stack trace: " +
               output[-3000:])
         import json
         with open(report_file) as reader:

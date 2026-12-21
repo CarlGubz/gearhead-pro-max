@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Port of vtkInteractorStyleControl without its widget part (the widget set of the view): the middle button turns
 // the camera about the rotation center, with shift it pans and with ctrl it zooms; the wheel zooms at the mouse,

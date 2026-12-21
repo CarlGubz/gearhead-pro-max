@@ -1,10 +1,10 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the step collection: the 12 step types, the shared solution values, the step controls and the
 #collection verbs. A meshed model must be open before the script runs.
 #
-#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Steps.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f cube.inp -u MM_TON_S_C --script Test_Model_Steps.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

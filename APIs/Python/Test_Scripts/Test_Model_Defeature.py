@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks what defeaturing reports. The modelling kernel returns a shape whether or not it closed
 #anything: a blind hole whose bottom face was not selected survives, gmsh says so only in a warning
@@ -17,7 +17,7 @@
 #blind_holes.brep is a 60 x 40 x 20 box with two blind holes drilled from the top face and one hole
 #that goes all the way through.
 #
-#  GearheadProMax.com -f blind_holes.brep -u MM_TON_S_C --script Test_Model_Defeature.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f blind_holes.brep -u MM_TON_S_C --script Test_Model_Defeature.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

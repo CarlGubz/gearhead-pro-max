@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks that a curved sweep source is meshed by the rules of a curved shell face: the same face meshed as a shell with
 #the numbers of elements the sweep gave its edges is laid by the same mapper and gets the same mesh, the same
@@ -30,7 +30,7 @@
 #    which the sweep carries to its source and which leave its grid an odd count on an edge turning in its middle, is
 #    still swept into hexahedra only, its source meshed free with the message why.
 #
-#  GearheadProMax.com --script Test_Model_Meshing_Sweep_Shell_Parity.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com --script Test_Model_Meshing_Sweep_Shell_Parity.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

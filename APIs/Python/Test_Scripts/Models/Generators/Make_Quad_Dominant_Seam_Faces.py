@@ -1,8 +1,8 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes quad_dominant_seam_faces.brep for Test_Model_Meshing_Quad_Dominant_Seam.py: shell faces closed along a seam
 # side by side, one part each, through GmshCommon (OCC kernel). The parts start at x = 150 i.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Quad_Dominant_Seam_Faces.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Quad_Dominant_Seam_Faces.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the edge load, a force per unit length on geometry edges written as the equivalent nodal forces in *Cload
 #lines. On a plate of 4 by 4 by 1 hexahedra the API adds and replaces it on a picked solid edge, refuses a zero force,
@@ -12,7 +12,7 @@
 #pushing into the part as the normal shell edge load it replaces does; it refuses a solid edge, a coordinate system
 #and a vector distribution, and CalculiX balances it on the clamped shell.
 #
-#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Loads_Edge.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f cube.inp -u MM_TON_S_C --script Test_Model_Loads_Edge.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 import math

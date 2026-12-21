@@ -1,9 +1,9 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes transfinite_split_ring.brep for Test_Model_Meshing_Transfinite_Split_Ring.py, through GmshCommon (OCC
 # kernel): an open shell of four walls standing in a ring around a square of side A, and a triangle on top of the
 # front wall.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Transfinite_Split_Ring.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Transfinite_Split_Ring.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 #
 # The front wall (y = 0) and the left wall (x = 0) are A high, the right wall (x = A) 2A, and the back wall (y = A)

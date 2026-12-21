@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Port of vtkMaxBorderWidget: a box of 2D actors in the widget layer that keeps its corner when the window is
 // resized, stays inside the window, is dragged with the left button, and highlights the part under the mouse.

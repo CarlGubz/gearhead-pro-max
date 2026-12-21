@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 # Reads one history output component, multiplies all its values by a factor and stores the
 # scaled curves in a new user-defined From Table history output. Every entry of the source

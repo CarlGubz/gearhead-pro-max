@@ -1,9 +1,9 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes lens_faces.brep for Test_Model_Meshing_Lens.py: shell faces with a pole of their surface and no seam - domes,
 # lunes and cone sectors - a half disc, faces cut from a full sphere, and parts of several faces, side by side, one part
 # each, through GmshCommon (OCC kernel). The parts start at x = 150 i. Reuses the helpers of Make_Cap_Faces.py.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Lens_Faces.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Lens_Faces.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

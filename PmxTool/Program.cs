@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -13,7 +13,7 @@ using System.Reflection;
 
 namespace PmxTool
 {
-    // Runs from the lib folder of a Gearhead Pro Max build, next to the assemblies whose stored types it reads:
+    // Runs from the lib folder of a Gearhead Mech Pro build, next to the assemblies whose stored types it reads:
     //   PmxTool schema --check <snapshot>    fails when a stored type or field changed its meaning
     //   PmxTool schema --update <snapshot>   rewrites the snapshot, keeping removed entries as retired
     //   PmxTool schema --print               prints the current schema
@@ -70,7 +70,7 @@ namespace PmxTool
         {
             Queue<Assembly> queue = new Queue<Assembly>();
             HashSet<string> visited = new HashSet<string>();
-            queue.Enqueue(Assembly.Load("GearheadProMax"));
+            queue.Enqueue(Assembly.Load("GearheadMechPro"));
             while (queue.Count > 0)
             {
                 foreach (var reference in queue.Dequeue().GetReferencedAssemblies())

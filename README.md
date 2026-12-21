@@ -1,21 +1,21 @@
-﻿# Gearhead Pro Max
+﻿# Gearhead Mech Pro
 
-**Gearhead Pro Max** is a graphical pre- and post-processor for the free [CalculiX](http://www.calculix.de/) finite
+**Gearhead Mech Pro** is a graphical pre- and post-processor for the free [CalculiX](http://www.calculix.de/) finite
 element solver on Windows: CAD import, geometry repair, meshing (Netgen, Gmsh, Mmg, QuadWild), materials, steps,
 loads, contact, CalculiX analyses, results, the Python API and the automation (MCP) server.
 
 | | |
 |---|---|
-| **Name** | *Gearhead Pro Max* everywhere: the title bar, the splash screen, the dialogs and messages, the file version info, the Python and MCP help texts, the launchers `GearheadProMax.exe` and `GearheadProMax.com`, and the solution, projects, namespaces and assemblies. |
+| **Name** | *Gearhead Mech Pro* (formerly *Gearhead Pro Max*) everywhere: the title bar, the splash screen, the dialogs and messages, the file version info, the Python and MCP help texts, the launchers `GearheadMechPro.exe` and `GearheadMechPro.com`, and the solution, projects, namespaces and assemblies. See [Renamed identifiers](#renamed-identifiers). |
 | **Ribbon and colors** | A dark ribbon in place of the menu bar - header bar, workspace box, tabs and groups of large buttons - in charcoal with a teal accent, a steel gradient behind the 3D view, new default part colors and highlight colors, a new application icon and splash header. |
-| **File type** | `.ghpm`, the **Gearhead Pro Max model**: the native model file. It uses the same container as `.pmx` files (PrePoMax models), so the two formats are interchangeable both ways. |
+| **File type** | `.ghp`, the **Gearhead Mech Pro model**: the native model file. `.ghpm` files (Gearhead Pro Max models) and `.pmx` files (PrePoMax models) use the same container, so all three are interchangeable both ways. |
 
 ---
 
 ## Contents
 
 1. [Quick start](#quick-start)
-2. [The .ghpm file type](#the-ghpm-file-type)
+2. [The .ghp file type](#the-ghp-file-type)
 3. [The Gearhead color theme](#the-gearhead-color-theme)
 4. [Features](#features)
 5. [Prerequisites](#prerequisites)
@@ -37,27 +37,28 @@ loads, contact, CalculiX analyses, results, the Python API and the automation (M
 
 1. Install **Visual Studio 2026** with the *.NET desktop development* and *Desktop development with C++* workloads.
    The second one must include *C++ CMake tools for Windows*.
-2. Open `GearheadProMax.sln`. Set the platform to **x64** and press **Start**.
+2. Open `GearheadMechPro.sln`. Set the platform to **x64** and press **Start**.
 3. Copy the `Models`, `Solver`, `Python`, `Tools` and `Help` folders of a released base folder into
-   `GearheadProMax\bin\x64\<Configuration>` (see [Running and setting up CalculiX](#running-and-setting-up-calculix)).
-4. Start `GearheadProMax.exe`. Set the CalculiX executable in **Tools → Settings → Solver**.
+   `GearheadMechPro\bin\x64\<Configuration>` (see [Running and setting up CalculiX](#running-and-setting-up-calculix)).
+4. Start `GearheadMechPro.exe`. Set the CalculiX executable in **Tools → Settings → Solver**.
 5. Import a STEP or STL file, mesh it, add a material, a step, boundary conditions and loads, then run it.
-   Save with **File → Save**: the model is written as a `.ghpm` file.
+   Save with **File → Save**: the model is written as a `.ghp` file.
 
 ---
 
-## The .ghpm file type
+## The .ghp file type
 
 | Extension | Name | Opened | Saved | Notes |
 |---|---|---|---|---|
-| **`.ghpm`** | Gearhead Pro Max model | ✔ | ✔ (default) | The native model file |
-| `.pmx` | PrePoMax model | ✔ | ✔ | Same format as `.ghpm`, kept for compatibility |
+| **`.ghp`** | Gearhead Mech Pro model | ✔ | ✔ (default) | The native model file |
+| `.ghpm` | Gearhead Pro Max model | ✔ | ✔ | The native file of the application under its former name; same format as `.ghp` |
+| `.pmx` | PrePoMax model | ✔ | ✔ | Same format as `.ghp`, kept for compatibility |
 | `.pmh` | History (journal) | ✔ | ✔ | Replays the command history |
 | `.pmp` | Parameters | import / export | ✔ | Unchanged |
 
-### What a `.ghpm` file contains
+### What a `.ghp` file contains
 
-A `.ghpm` file is a **PMX2 container**, chunk for chunk the same as a `.pmx` file (see
+A `.ghp` file is a **PMX2 container**, chunk for chunk the same as a `.ghpm` or a `.pmx` file (see
 [`CaeGlobals/Storage/PmxContainer.cs`](CaeGlobals/Storage/PmxContainer.cs)):
 
 ```
@@ -77,34 +78,46 @@ The extension identifies the product. The header keeps the name the format was i
 (`Globals.FileFormatProgramName`): the version of a file is read as the second word of that name, and keeping it
 keeps the files interchangeable with other programs that read the format. As a result:
 
-* Gearhead Pro Max opens `.ghpm` and `.pmx` files, and saves to either one.
-* Renaming a `.ghpm` file to `.pmx` lets PrePoMax of the same version open it, with no conversion.
+* Gearhead Mech Pro opens `.ghp`, `.ghpm` and `.pmx` files, and saves to any of them.
+* Renaming a file between `.ghp`, `.ghpm` and `.pmx` needs no conversion: Gearhead Pro Max opens a `.ghp` file renamed
+  to `.ghpm`, and PrePoMax opens one renamed to `.pmx`, as long as the file version is one they know.
 * A damaged chunk is reported by name, and the other chunks still load.
 * Older `.pmx` files, including the formats before the container and the binary formatter files read through
-  `GearheadProMax.LegacyImport`, open as before.
+  `GearheadMechPro.LegacyImport`, open as before.
+
+### Moving from .ghpm to .ghp
+
+Nothing has to be converted. `.ghpm` files saved by Gearhead Pro Max open as they are. **File → Save** writes an
+opened `.ghpm` file back in place, still as `.ghpm`. **File → Save As** offers the same name with the `.ghp`
+extension, so a model moves to the native type the first time it is saved under a new name. *Gearhead Pro Max model
+(\*.ghpm)* stays in the list of types, for a file that must still open in an older Gearhead Pro Max build.
 
 ### How the application uses it
 
-* **File → Open** lists *Gearhead Pro Max model (\*.ghpm)*, *PrePoMax model (\*.pmx)* and *Gearhead Pro Max history
-  (\*.pmh)*, plus the result files (`.frd`, `.odb`, `.foam`, and `.dat` when the debugger is attached).
-* **File → Save As** offers `.ghpm` first. A model opened from a `.pmx` file is offered as `.pmx`, so a `.pmx`
-  file is not silently turned into another type. An imported model (`.step`, `.inp`, …) is offered with its source
-  name and the `.ghpm` extension. If a name is typed without a model extension, the extension of the selected
-  type is added.
-* **File → Save** writes back to the opened file, whether it is `.ghpm` or `.pmx`.
+* **File → Open** lists *Gearhead Mech Pro model (\*.ghp)*, *Gearhead Pro Max model (\*.ghpm)*, *PrePoMax model
+  (\*.pmx)* and *Gearhead Mech Pro history (\*.pmh)*, plus the result files (`.frd`, `.odb`, `.foam`, and `.dat` when
+  the debugger is attached). *All files* covers all of them.
+* **File → Save As** offers `.ghp` first, then `.ghpm` and `.pmx`. A model opened from a `.ghp` or a `.pmx` file is
+  offered under its own name and type, so a `.pmx` file is not silently turned into another type. A model opened
+  from a `.ghpm` file, an imported model (`.step`, `.inp`, …) or a history file is offered with its source name and
+  the `.ghp` extension. If a name is typed without a model extension, the extension of the selected type is added.
+* **File → Save** writes back to the opened file, whether it is `.ghp`, `.ghpm` or `.pmx`.
 * **Open Recent**, *Open last file*, recovery, *Use model file folder as work directory*, regeneration (`-r`),
-  `--save`, `pmx.open` and `pmx.save` in Python, and the MCP server all accept both extensions.
+  `--save`, `pmx.open` and `pmx.save` in Python, and the MCP server all accept the three model extensions.
 
 All checks of the form "is this a model file" go through one class,
 [`CaeGlobals/Storage/ModelFileFormat.cs`](CaeGlobals/Storage/ModelFileFormat.cs):
 
 ```csharp
-ModelFileFormat.NativeExtension            // ".ghpm"
+ModelFileFormat.NativeExtension            // ".ghp"
+ModelFileFormat.FormerNativeExtension      // ".ghpm"
 ModelFileFormat.LegacyExtension            // ".pmx"
 ModelFileFormat.HistoryExtension           // ".pmh"
-ModelFileFormat.IsModelFile(fileName)      // .ghpm or .pmx
+ModelFileFormat.IsModelFile(fileName)      // .ghp, .ghpm or .pmx
 ModelFileFormat.IsModelOrHistoryExtension(ext)
-ModelFileFormat.SaveFilter                 // "Gearhead Pro Max model (*.ghpm)|*.ghpm|PrePoMax model (*.pmx)|*.pmx"
+ModelFileFormat.SaveFilter                 // "Gearhead Mech Pro model (*.ghp)|*.ghp|Gearhead Pro Max model (*.ghpm)|*.ghpm|PrePoMax model (*.pmx)|*.pmx"
+ModelFileFormat.GetSaveFilterIndex(name)   // the save dialog type of a file name: 1 .ghp, 2 .ghpm, 3 .pmx
+ModelFileFormat.GetSaveExtension(index)    // the extension of a save dialog type
 ```
 
 To add another model extension, edit this class only.
@@ -218,7 +231,7 @@ The full feature set:
 * Full command history with undo/redo, history editing, regeneration (also with remeshing or other files) and
   recovery after a crash.
 * Python script editor, Python session journals, a documented Python API (`pmx`), batch runs with JSON reports.
-* Automation server and MCP endpoint for AI assistants (see [AgentSkill/gearheadpromax/SKILL.md](AgentSkill/gearheadpromax/SKILL.md)).
+* Automation server and MCP endpoint for AI assistants (see [AgentSkill/gearheadmechpro/SKILL.md](AgentSkill/gearheadmechpro/SKILL.md)).
 * Bidirectional mesh converter, `.odb` → `.frd` converter, Advisor.
 
 ---
@@ -238,26 +251,26 @@ The full feature set:
 
 ## Building in Visual Studio
 
-1. Download or clone this repository and extract it, for example to `C:\Dev\GearheadProMax`.
-2. Open the solution **`GearheadProMax.sln`**.
+1. Download or clone this repository and extract it, for example to `C:\Dev\GearheadMechPro`.
+2. Open the solution **`GearheadMechPro.sln`**.
 3. Main menu **Build → Configuration Manager**: select **x64** as the *Active solution platform*.
 4. Press **Start**. The first build downloads the VTK SDK (see below), builds `vtkNative`, builds every project
    and starts the application.
 
-The output folder is `GearheadProMax\bin\x64\<Configuration>`:
+The output folder is `GearheadMechPro\bin\x64\<Configuration>`:
 
 ```
-GearheadProMax.exe        Gearhead Pro Max (window application)          ← start this
-GearheadProMax.com        Gearhead Pro Max (console host for batch runs)
+GearheadMechPro.exe        Gearhead Mech Pro (window application)          ← start this
+GearheadMechPro.com        Gearhead Mech Pro (console host for batch runs)
 Register-GearheadFileTypes.ps1
-lib\                      GearheadProMax.dll and every other assembly, VTK, Gmsh, HiGHS
+lib\                      GearheadMechPro.dll and every other assembly, VTK, Gmsh, HiGHS
 Meshers\                  Netgen, Mmg, QuadWild
 Help\                     Python API help and the agent skill
 LICENSE
 ```
 
-`GearheadProMax.exe` and `GearheadProMax.com` are the two apphosts of the main project. Each starts
-`lib\GearheadProMax.dll` and carries the Gearhead icon.
+`GearheadMechPro.exe` and `GearheadMechPro.com` are the two apphosts of the main project. Each starts
+`lib\GearheadMechPro.dll` and carries the Gearhead icon.
 
 ---
 
@@ -269,19 +282,19 @@ once after a clone or a package change, and harmlessly on every build. Use the M
 `dotnet build`:
 
 ```
-"C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" GearheadProMax.sln -restore -p:Configuration=Debug -p:Platform=x64 -m
+"C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" GearheadMechPro.sln -restore -p:Configuration=Debug -p:Platform=x64 -m
 ```
 
 Every build and publish command, including a self-contained release that runs without .NET installed and working
 in VS Code, is in [BUILD_AND_PUBLISH.md](BUILD_AND_PUBLISH.md).
 
 Use `-p:Configuration=Release` for a release build. A Release build also compiles the assemblies ahead of time
-(ReadyToRun; turn it off with `-p:GearheadProMaxReadyToRun=false`). Settings shared by all projects are in
+(ReadyToRun; turn it off with `-p:GearheadMechProReadyToRun=false`). Settings shared by all projects are in
 [Directory.Build.props](Directory.Build.props).
 
 After every build, `PmxTool schema --check` compares the stored schema with
 [Schema_Snapshot.txt](Schema_Snapshot.txt). Stored types are identified by number, not by name, so the
-`.ghpm`/`.pmx` format does not depend on the namespace names.
+`.ghp`/`.ghpm`/`.pmx` format does not depend on the namespace names.
 
 Compiling produces a working meshing setup on its own. The Netgen, Mmg, Gmsh, HiGHS and QuadWild binaries are
 vendored in [ThirdParty/](ThirdParty/). The build copies them into `Meshers\…` and `lib`, together with the
@@ -342,56 +355,60 @@ returns the exit code.
 
 ```bat
 :: open a model
-GearheadProMax.exe -f bracket.ghpm
+GearheadMechPro.exe -f bracket.ghp
 
 :: run a script without a window and save the result as a Gearhead model
-GearheadProMax.com -f bracket.step -u MM_TON_S_C --script build.py --save bracket.ghpm -g No -x Yes -w C:\work --report run.json
+GearheadMechPro.com -f bracket.step -u MM_TON_S_C --script build.py --save bracket.ghp -g No -x Yes -w C:\work --report run.json
 
 :: regenerate a model with new parameters and overwrite it
-GearheadProMax.com -r bracket.ghpm -p "t=2.5; F=1200" -o Yes -w C:\work
+GearheadMechPro.com -r bracket.ghp -p "t=2.5; F=1200" -o Yes -w C:\work
 ```
 
-`GearheadProMax.com --help` lists every switch. A single argument that is an existing file opens it, which is how
-a double click on a `.ghpm` file starts the application.
+`GearheadMechPro.com --help` lists every switch. A single argument that is an existing file opens it, which is how
+a double click on a `.ghp` or `.ghpm` file starts the application.
 
 ---
 
 ## Python API and automation server
 
 * **View → Python Script Editor** runs scripts against the open model. The root object is `pmx`, an instance of
-  `GearheadProMaxAPI`. Scripts use `pmx` only, so scripts written before the rename run unchanged.
+  `GearheadMechProAPI`. Scripts use `pmx` only, so scripts written before the rename run unchanged.
   ```python
   pmx.import_file("bracket.step")
   # ... mesh, materials, steps ...
-  pmx.save("bracket.ghpm")      # or "bracket.pmx"
+  pmx.save("bracket.ghp")       # or "bracket.ghpm" or "bracket.pmx"
   pmx.open("other.pmx")
   ```
 * **File → Export → Python session journal** writes what you did by hand as a script.
 * **Tools → Automation Server** starts a local JSON-RPC/MCP endpoint that an AI assistant can drive. The agent
-  skill is in [AgentSkill/gearheadpromax/SKILL.md](AgentSkill/gearheadpromax/SKILL.md). The API is described in
+  skill is in [AgentSkill/gearheadmechpro/SKILL.md](AgentSkill/gearheadmechpro/SKILL.md). The API is described in
   [Python_API_Overview.md](Python_API_Overview.md), and the tests are in `APIs/Python/Test_Scripts`.
 
 ---
 
 ## Registering the file types in Windows
 
-The build copies `Register-GearheadFileTypes.ps1` (from [Tools/](Tools/)) next to `GearheadProMax.exe`. It writes
+The build copies `Register-GearheadFileTypes.ps1` (from [Tools/](Tools/)) next to `GearheadMechPro.exe`. It writes
 only to `HKEY_CURRENT_USER\Software\Classes`, so it needs no administrator rights.
 
 ```powershell
-# .ghpm opens in Gearhead Pro Max; .pmx and .pmh get it in "Open with"
+# .ghp and .ghpm open in Gearhead Mech Pro; .pmx and .pmh get it in "Open with"
 powershell -ExecutionPolicy Bypass -File .\Register-GearheadFileTypes.ps1
 
-# also make Gearhead Pro Max the default program for .pmx files
+# also make Gearhead Mech Pro the default program for .pmx files
 powershell -ExecutionPolicy Bypass -File .\Register-GearheadFileTypes.ps1 -IncludePmx
 
-# undo everything the script registered
+# undo everything the script (or the former Gearhead Pro Max script) registered
 powershell -ExecutionPolicy Bypass -File .\Register-GearheadFileTypes.ps1 -Unregister
 ```
 
-It registers these ProgIDs: `GearheadProMax.Model` (`.ghpm`), `GearheadProMax.PmxModel` (`.pmx`) and
-`GearheadProMax.History` (`.pmh`). All three use the Gearhead icon from `GearheadProMax.exe` and open with
-`"GearheadProMax.exe" "%1"`.
+It registers these ProgIDs: `GearheadMechPro.Model` (`.ghp`), `GearheadMechPro.GhpmModel` (`.ghpm`),
+`GearheadMechPro.PmxModel` (`.pmx`) and `GearheadMechPro.History` (`.pmh`). All four use the Gearhead icon from
+`GearheadMechPro.exe` and open with `"GearheadMechPro.exe" "%1"`.
+
+If the Gearhead Pro Max script was run on the computer before, running the new script also removes what it
+registered (the `GearheadProMax.*` ProgIDs and the `GearheadProMax.exe` application entry), because they point at an
+executable that no longer exists. There is no need to unregister with the old script first.
 
 ---
 
@@ -399,7 +416,7 @@ It registers these ProgIDs: `GearheadProMax.Model` (`.ghpm`), `GearheadProMax.Pm
 
 | Folder | Contents |
 |---|---|
-| `GearheadProMax/` | The application: main form, dialogs, commands, controller, settings, Python engine, RPC/MCP server |
+| `GearheadMechPro/` | The application: main form, dialogs, commands, controller, settings, Python engine, RPC/MCP server |
 | `UserControls/` | Shared WinForms controls; **`Theme/GearheadTheme.cs`** is the Gearhead color theme |
 | `CaeGlobals/` | Shared tools, storage (PMX2 container, journal); **`Storage/ModelFileFormat.cs`** is the file types |
 | `CaeMesh/`, `CaeModel/`, `CaeResults/`, `CaeJob/` | Geometry and meshing, FE model and CalculiX input, results, analysis jobs |
@@ -407,8 +424,8 @@ It registers these ProgIDs: `GearheadProMax.Model` (`.ghpm`), `GearheadProMax.Pm
 | `vtkControl/`, `vtkNative/` | 3D view (C# wrapper and the native VTK library) |
 | `GmshCommon/`, `GmshCaller/` | Gmsh meshing |
 | `STL/`, `3MF/` | STL and 3MF readers and writers |
-| `PmxTool/` | Storage schema check and file dump tool (works on `.ghpm` and `.pmx`) |
-| `GearheadProMax.LegacyImport/` | Reader of files written by old versions with the binary formatter |
+| `PmxTool/` | Storage schema check and file dump tool (works on `.ghp`, `.ghpm` and `.pmx`) |
+| `GearheadMechPro.LegacyImport/` | Reader of files written by old versions with the binary formatter |
 | `AgentSkill/` | Skill for AI assistants using the MCP endpoint |
 | `Tools/` | `Register-GearheadFileTypes.ps1` |
 | `ThirdParty/`, `Licenses/` | Vendored mesher binaries and their licenses |
@@ -417,28 +434,38 @@ It registers these ProgIDs: `GearheadProMax.Model` (`.ghpm`), `GearheadProMax.Pm
 
 ## Renamed identifiers
 
-Everything that carried the former product name now carries the Gearhead Pro Max name. Programs, scripts and
-agents set up against the former names must use the new ones:
+The application was first renamed from PrePoMax to *Gearhead Pro Max*, and then to *Gearhead Mech Pro*. Everything
+that carried a former product name now carries the Gearhead Mech Pro name. Programs, scripts and agents set up
+against the former names must use the new ones:
 
-| What | Now |
-|---|---|
-| Solution, main project, legacy import project | `GearheadProMax.sln`, `GearheadProMax/GearheadProMax.csproj`, `GearheadProMax.LegacyImport/` |
-| Namespaces and assemblies | `GearheadProMax.*`, `lib\GearheadProMax.dll` |
-| Launchers | `GearheadProMax.exe`, `GearheadProMax.com` |
-| Python root class | `GearheadProMaxAPI` (scripts use `pmx` and are unaffected) |
-| Automation pipe and cancel event | `\\.\pipe\GearheadProMax.<pid>`, `GearheadProMax.Cancel.<pid>` |
-| Session discovery and temporary folders | `%LOCALAPPDATA%\GearheadProMax\sessions`, `%TEMP%\GearheadProMax` |
-| MCP server name and agent skill | `gearheadpromax`, [AgentSkill/gearheadpromax/SKILL.md](AgentSkill/gearheadpromax/SKILL.md) |
-| MSBuild properties | `GearheadProMaxReadyToRun` and the other `GearheadProMax*` properties |
-| `.pmx` ProgID | `GearheadProMax.PmxModel` (run `Register-GearheadFileTypes.ps1 -Unregister` with the old script first if you registered the old ProgID) |
+| What | Gearhead Pro Max | Gearhead Mech Pro |
+|---|---|---|
+| Solution, main project, legacy import project | `GearheadProMax.sln`, `GearheadProMax/`, `GearheadProMax.LegacyImport/` | `GearheadMechPro.sln`, `GearheadMechPro/GearheadMechPro.csproj`, `GearheadMechPro.LegacyImport/` |
+| Namespaces and assemblies | `GearheadProMax.*` | `GearheadMechPro.*`, `lib\GearheadMechPro.dll` |
+| Launchers | `GearheadProMax.exe`, `GearheadProMax.com` | `GearheadMechPro.exe`, `GearheadMechPro.com` |
+| Python root class | `GearheadProMaxAPI` | `GearheadMechProAPI` (scripts use `pmx` and are unaffected) |
+| Automation pipe and cancel event | `GearheadProMax.<pid>`, `GearheadProMax.Cancel.<pid>` | `\\.\pipe\GearheadMechPro.<pid>`, `GearheadMechPro.Cancel.<pid>` |
+| Session discovery and temporary folders | `%LOCALAPPDATA%\GearheadProMax\sessions`, `%TEMP%\GearheadProMax` | `%LOCALAPPDATA%\GearheadMechPro\sessions`, `%TEMP%\GearheadMechPro` |
+| MCP server name and agent skill | `gearheadpromax` | `gearheadmechpro`, [AgentSkill/gearheadmechpro/SKILL.md](AgentSkill/gearheadmechpro/SKILL.md) |
+| MSBuild properties | `GearheadProMaxReadyToRun`, `GearheadProMax*` | `GearheadMechProReadyToRun` and the other `GearheadMechPro*` properties |
+| Native model file | `.ghpm` | `.ghp` (`.ghpm` still opens and saves; see [Moving from .ghpm to .ghp](#moving-from-ghpm-to-ghp)) |
+| ProgIDs | `GearheadProMax.Model`, `.PmxModel`, `.History` | `GearheadMechPro.Model`, `.GhpmModel`, `.PmxModel`, `.History` (the new script removes the old ones) |
+
+An MCP client registered under the name `gearheadpromax` keeps working, since the name is only its label, but
+re-adding it as `gearheadmechpro` matches the server name and the skill. A copied skill should be replaced with the
+new `AgentSkill/gearheadmechpro/SKILL.md`.
 
 Kept on purpose:
 
 * The format name in the header of every model file (`Globals.FileFormatProgramName`) and the *PrePoMax model*
-  label of `.pmx` files. They describe the file format, not this product. See [The .ghpm file type](#the-ghpm-file-type).
-* Model, history and settings files saved before the rename store the former namespace and assembly name. Every
-  reader resolves those names through [`CaeGlobals/Serialization/LegacyProductName.cs`](CaeGlobals/Serialization/LegacyProductName.cs),
-  so they open as before.
+  label of `.pmx` files. They describe the file format, not this product. See [The .ghp file type](#the-ghp-file-type).
+* The *Gearhead Pro Max model* label of `.ghpm` files: it names the application that introduced the extension.
+* Model, history and settings files saved before a rename store a former namespace and assembly name, `PrePoMax` or
+  `GearheadProMax`. Every reader resolves those names through
+  [`CaeGlobals/Serialization/LegacyProductName.cs`](CaeGlobals/Serialization/LegacyProductName.cs), so they open as
+  before.
+* The repository address `https://github.com/CarlGubz/gearhead-pro-max` in the file headers and behind
+  **Help → Home Page**: it is the address of the repository, which keeps its name.
 * The download location of the VTK SDK in `vtkControl/vtkControl.csproj` and the source locations of the vendored
   third-party binaries in [ThirdParty/](ThirdParty/) and [Licenses/](Licenses/).
 
@@ -446,19 +473,20 @@ Kept on purpose:
 
 ## Compatibility notes
 
-* **Files:** `.ghpm` and `.pmx` files are byte-compatible. The header names the format and its version. Opening a
-  file of another version shows the usual warning, and saving over an older file keeps a versioned backup
-  (`model_v2.4.0.ghpm`).
+* **Files:** `.ghp`, `.ghpm` and `.pmx` files are byte-compatible. The header names the format and its version.
+  Opening a file of another version shows the usual warning, and saving over an older file keeps a versioned
+  backup (`model_v2.4.0.ghp`).
 * **Settings:** `settings.json` keeps its format. Old settings load, and their stored colors win over the new
   defaults until you reset them.
 * **Scripts:** Python scripts and session journals run unchanged. Batch files and MCP clients must call
-  `GearheadProMax.com` and use the names in [Renamed identifiers](#renamed-identifiers).
+  `GearheadMechPro.com` and use the names in [Renamed identifiers](#renamed-identifiers). A script that saves to a
+  `.ghpm` name keeps writing `.ghpm` files; change the name to `.ghp` to use the native type.
 
 ---
 
 ## License and credits
 
-Gearhead Pro Max is based on code Copyright © 2016–2026 Matej Borovinšek and contributors. It is licensed under
+Gearhead Mech Pro is based on code Copyright © 2016–2026 Matej Borovinšek and contributors. It is licensed under
 the **GNU General Public License v3**. See [LICENSE](LICENSE). The copyright notices in the source files are kept.
 If you distribute a build, you must also make the source code, with these modifications, available under the GPL v3.
 

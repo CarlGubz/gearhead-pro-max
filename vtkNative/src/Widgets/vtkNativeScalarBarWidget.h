@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Port of vtkMaxScalarBarWidget: the result legend. Its title is the text of the text widget; below it the color
 // boxes with their border lines and, to their right, one label per box border. The labels arrive formatted, since

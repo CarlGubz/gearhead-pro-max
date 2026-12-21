@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #The acceptance test of the agent integration: a whole analysis driven through the MCP tools and
 #nothing else. It builds the model, solves it, reads a result value back, and journals the session
@@ -14,7 +14,7 @@
 #handler instead - which is what this layer did first - froze the window for the duration and
 #deadlocked outright on opening results, which waits for asynchronous work of its own.
 #
-#  GearheadProMax.com --script Test_Mcp_Workflow.py -g No -x Yes -w <work directory>
+#  GearheadMechPro.com --script Test_Mcp_Workflow.py -g No -x Yes -w <work directory>
 #
 #Expected process exit code 0.
 
@@ -34,7 +34,7 @@ import urllib.request
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 MODELS = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "Models")
-SESSIONS = os.path.join(os.environ["LOCALAPPDATA"], "GearheadProMax", "sessions")
+SESSIONS = os.path.join(os.environ["LOCALAPPDATA"], "GearheadMechPro", "sessions")
 PROTOCOL_VERSION = "2024-11-05"
 CHILD_TIMEOUT = 600
 PREFIX = "Mcp_"
@@ -132,7 +132,7 @@ class PipeProbe(object):
     """A second connection straight to the automation server, for measuring what a long call blocks."""
 
     def __init__(self, process_id, timeout=20.0):
-        self.name = "\\\\.\\pipe\\GearheadProMax." + str(process_id)
+        self.name = "\\\\.\\pipe\\GearheadMechPro." + str(process_id)
         self._id = 0
         # The listener arms one instance at a time, so a connection that arrives while it is arming
         # the next one is told the pipe is busy. A real client waits for it - that is what
@@ -166,7 +166,7 @@ class PipeProbe(object):
 
 
 class ChildSession(object):
-    """A Gearhead Pro Max session with no window of its own, serving its own MCP endpoint."""
+    """A Gearhead Mech Pro session with no window of its own, serving its own MCP endpoint."""
 
     def __init__(self, model=None, unit_system="MM_TON_S_C"):
         self.directory = tempfile.mkdtemp(prefix="mcp_flow_")

@@ -1,0 +1,54 @@
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+//
+// Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
+//
+// Source code: https://github.com/CarlGubz/gearhead-pro-max
+//
+// Contributors:
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using GearheadMechPro;
+using CaeModel;
+using CaeMesh;
+using CaeGlobals;
+using GearheadMechPro.Python.Journal;
+
+
+namespace GearheadMechPro.Commands
+{
+    [PmxType(10215)]
+    class CRemoveParameters : PreprocessCommand
+    {
+        // Variables                                                                                                                
+        [PmxKey(0)] private string[] _parameterNames;
+
+
+        // Constructor                                                                                                              
+        public CRemoveParameters(string[] parameterNames)
+            : base("Remove parameters")
+        {
+            _parameterNames = parameterNames;
+        }
+
+
+        // Methods                                                                                                                  
+        public override bool Execute(Controller receiver)
+        {
+            receiver.RemoveParameters(_parameterNames);
+            return true;
+        }
+
+        public override void ToPython(PythonJournalWriter writer)
+        {
+            PythonModelItemEmitter.Remove(writer, "pmx.model.parameters", _parameterNames);
+        }
+        public override string GetCommandString()
+        {
+            return base.GetCommandString() + GetArrayAsString(_parameterNames);
+        }
+    }
+}

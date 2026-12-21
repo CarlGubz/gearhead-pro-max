@@ -1,11 +1,11 @@
-# Gearhead Pro Max Python Script
-# The Gearhead Pro Max object is available as 'pmx'.
+# Gearhead Mech Pro Python Script
+# The Gearhead Mech Pro object is available as 'pmx'.
 #
 # Records a history output and a table derived from it, then checks that the recorded commands
 # replay. A result must be open before the script runs, so it is run after Test_Analysis.py, which
 # solves the cube and writes PyTest_Job.frd into the work directory.
 #
-#  GearheadProMax.com -f PyTest_Job.frd --script Test_Record_And_Run_History_Output.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f PyTest_Job.frd --script Test_Record_And_Run_History_Output.py -g No -x Yes -w <dir>
 #
 # Expected process exit code 0.
 

@@ -1,11 +1,11 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the session rules of the API: a relative file name is taken from pmx.work_directory, pmx.is_rerun
 #is False on the run that records a script, and new_model and open take discard_changes.
 #A model must be open before the script runs.
 #
-#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Api_Session_Rules.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f cube.inp -u MM_TON_S_C --script Test_Api_Session_Rules.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

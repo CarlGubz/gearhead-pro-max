@@ -2,7 +2,7 @@
 
 The mixed integer linear programming solver that settles the number of elements on every edge of a
 mesh in one solve (the interval assignment) and chooses the way every cell of a compound is swept,
-loaded by `GmshCaller.exe` and `GearheadProMax.exe` through P/Invoke (`CaeMesh/Meshing/IntervalAssignment/Highs.cs`).
+loaded by `GmshCaller.exe` and `GearheadMechPro.exe` through P/Invoke (`CaeMesh/Meshing/IntervalAssignment/Highs.cs`).
 
 | File | Version | Notes |
 |---|---|---|
@@ -17,4 +17,4 @@ the import libraries of the archive are not used. The C interface the wrapper de
 Upstream: https://github.com/ERGO-Code/HiGHS - MIT. The license text that ships alongside the binary is
 in `Licenses/highs/`, not here.
 
-The `PostBuildEvent` in `GearheadProMax.csproj` copies the dll into `$(TargetDir)lib`, next to `GmshCaller.exe`.
+The `PostBuildEvent` in `GearheadMechPro.csproj` copies the dll into `$(TargetDir)lib`, next to `GmshCaller.exe`.

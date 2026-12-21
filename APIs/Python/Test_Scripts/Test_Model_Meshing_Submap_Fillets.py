@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the submapped faces with filleted and chamfered corners. A face the vertex rule of SubmapFaceDetector leaves
 #out is classified again by the turns of its vertices and its edges: a fillet, tangent at both ends, turns a corner in
@@ -51,7 +51,7 @@
 #  L, scaled by 0.6, sweeps along x.
 #  With the environment variable PMX_SUBMAP_PLOT_DIR set, the meshes are written into that folder as SVG drawings.
 #
-#  GearheadProMax.com -f submap_fillets.brep -u MM_TON_S_C --script Test_Model_Meshing_Submap_Fillets.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f submap_fillets.brep -u MM_TON_S_C --script Test_Model_Meshing_Submap_Fillets.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

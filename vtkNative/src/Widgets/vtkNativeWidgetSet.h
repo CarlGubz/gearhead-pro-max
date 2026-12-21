@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Port of the widget part of vtkInteractorStyleControl: the widgets of a view in their stacking order, the widget
 // that owns the mouse between a press and its release, double click detection, the hover highlights and the

@@ -1,11 +1,11 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the surfaces of an imported .inp file: an element surface given by element ids, by element sets that
 #share a face type and by both, its export and import again, and that a surface the import cannot read is
 #reported. The model is the one the script runs on.
 #
-#  GearheadProMax.com -f inp_surfaces.inp -u MM_TON_S_C --script Test_Model_Region_Import.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f inp_surfaces.inp -u MM_TON_S_C --script Test_Model_Region_Import.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 
@@ -44,7 +44,7 @@ def run_session(model_file):
     """Opens the model file in a session of its own and returns its surfaces and what its console showed."""
     import System
     executable = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName
-    launcher = os.path.join(os.path.dirname(executable), "GearheadProMax.com")
+    launcher = os.path.join(os.path.dirname(executable), "GearheadMechPro.com")
     check(os.path.isfile(launcher), launcher + " does not exist")
     work_directory = tempfile.mkdtemp(prefix="PyTest_Region_Import_")
     try:

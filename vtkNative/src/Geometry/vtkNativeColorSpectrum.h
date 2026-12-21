@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The color spectrum of the results: the color transfer function of each spectrum type and the lookup table the
 // result actors are colored with. Port of GetColorTransferFunction and PrepareActorLookupTable of vtkControl.

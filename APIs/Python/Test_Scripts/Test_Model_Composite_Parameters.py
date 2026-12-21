@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks that a batch regeneration with -p changes the layers of a composite shell section: a child run builds a
 #symmetric [A/90] laminate on the flat plate of composite_shells.inp whose first layer takes its thickness and its
@@ -7,7 +7,7 @@
 #.pmp file and one with the parameters on the command line, must write that input again with the new thickness and
 #the new layer axes.
 #
-#  GearheadProMax.com --script Test_Model_Composite_Parameters.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com --script Test_Model_Composite_Parameters.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 
@@ -33,7 +33,7 @@ def check(condition, message):
 def launcher():
     import System
     executable = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName
-    path = os.path.join(os.path.dirname(executable), "GearheadProMax.com")
+    path = os.path.join(os.path.dirname(executable), "GearheadMechPro.com")
     check(os.path.isfile(path), "the launcher " + path + " does not exist")
     return path
 

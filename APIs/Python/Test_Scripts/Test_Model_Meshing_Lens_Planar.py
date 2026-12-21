@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the lens faces of planar shapes and of a cap of a sphere. Every face of one boundary loop with two corners, one
 #corner or none is a lens face on a shell with transfinite_submapped, the default. With two corners one inner line
@@ -64,7 +64,7 @@
 #  The shapes are meshed with the corner range of 45 to 135 degrees they were drawn for: at the default of 30 to 150
 #  the apex of 150 degrees of the obtuse triangle is a corner, and the face is a three-sided grid rather than a lens.
 #
-#  GearheadProMax.com -f lens_planar.brep -u MM_TON_S_C --script Test_Model_Meshing_Lens_Planar.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f lens_planar.brep -u MM_TON_S_C --script Test_Model_Meshing_Lens_Planar.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

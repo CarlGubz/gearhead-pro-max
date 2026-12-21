@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks extracting the sub-parts of a shell part to parts and compounding sub-parts. crossing_plates.brep holds two
 #plates that cross, so their compound is a shell part of four faces with a sub-part of two faces for each plate.
@@ -11,7 +11,7 @@
 #  - Compounding some of the sub-parts of a shell part extracts them first, so the new compound is made of the
 #    extracted parts and the shell part stays as it is.
 #
-#  GearheadProMax.com -f crossing_plates.brep -u MM_TON_S_C --script Test_Model_Shell_Sub_Parts_Extract.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f crossing_plates.brep -u MM_TON_S_C --script Test_Model_Shell_Sub_Parts_Extract.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

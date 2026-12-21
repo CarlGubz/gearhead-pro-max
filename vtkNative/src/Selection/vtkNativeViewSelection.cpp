@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The id resolution of the Selection region of vtkControl, the step after a pick: the surface cell closest to a
 // point with its nodes (GetGeometryPickProperties, GetNodeIdOnCellFaceClosestToPoint), the closest cells on named

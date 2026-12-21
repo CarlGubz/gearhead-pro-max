@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the automation server. The script is its own client: it runs inside the application and
 #connects to the named pipe of its own process, so the whole contract is checked unattended. A null id is
@@ -7,7 +7,7 @@
 #one is dropped unanswered as well. An argument a method does not take is refused, naming it, and a method
 #the server does not serve is refused at once, even while another call holds the turn.
 #
-#  GearheadProMax.com --script Test_Rpc_Server.py --rpc On -g No -x Yes -w <work directory>
+#  GearheadMechPro.com --script Test_Rpc_Server.py --rpc On -g No -x Yes -w <work directory>
 #
 #Expected process exit code 0.
 
@@ -15,7 +15,7 @@ import json
 import os
 import time
 
-PIPE_NAME = r"\\.\pipe\GearheadProMax." + str(os.getpid())
+PIPE_NAME = r"\\.\pipe\GearheadMechPro." + str(os.getpid())
 PARSE_ERROR = -32700
 INVALID_REQUEST = -32600
 METHOD_NOT_FOUND = -32601
@@ -114,7 +114,7 @@ def check_ping(client):
     result = client.result("ping")
     check(result["processId"] == os.getpid(), "ping must report the process it runs in")
     check(result["protocolVersion"] == "1.0", "unexpected protocol version: " + result["protocolVersion"])
-    check(result["pipeName"] == "GearheadProMax." + str(os.getpid()), "unexpected pipe name: " + result["pipeName"])
+    check(result["pipeName"] == "GearheadMechPro." + str(os.getpid()), "unexpected pipe name: " + result["pipeName"])
     check(len(result["applicationVersion"]) > 0, "ping must report the application version")
     print("ping: " + result["applicationName"] + ", protocol " + result["protocolVersion"])
 
@@ -388,7 +388,7 @@ def check_history(client):
     journal = result["journal"]
     check(journal["refusedCommandCount"] == 0, "nothing may be refused: " + str(journal["refusals"]))
     check(journal["isInline"], "a short journal must come back inline")
-    check("GearheadProMax" in journal["source"], "the journal must carry its header: " + journal["source"][:80])
+    check("GearheadMechPro" in journal["source"], "the journal must carry its header: " + journal["source"][:80])
     print("history: " + str(result["commandCount"]) + " commands, journal of " +
           str(len(journal["source"])) + " characters")
     # A journal file is only written with the journal, so asking for one without it is refused
@@ -400,8 +400,8 @@ def check_history(client):
     # A relative journal file is written under the temporary folder, not in the folder the process started in
     result = client.result("history", {"include_journal": True, "journal_file": "rpc_journal.py"})
     file_name = result["journal"]["fileName"]
-    check(os.path.isabs(file_name) and os.path.basename(os.path.dirname(file_name)) == "GearheadProMax" and
-          os.path.exists(file_name), "a relative journal_file must be written in the Gearhead Pro Max temporary folder: " +
+    check(os.path.isabs(file_name) and os.path.basename(os.path.dirname(file_name)) == "GearheadMechPro" and
+          os.path.exists(file_name), "a relative journal_file must be written in the Gearhead Mech Pro temporary folder: " +
           file_name)
     os.remove(file_name)
     print("history: a journal_file without include_journal refused, a relative one placed in " + file_name)

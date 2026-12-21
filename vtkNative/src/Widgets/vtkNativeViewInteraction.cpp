@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The interaction style of a view: made on first use, attached to the window's interactor of an embedded view, and
 // to an interactor of its own that a host feeds when the view is drawn off screen.

@@ -1,0 +1,55 @@
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+//
+// Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
+//
+// Source code: https://github.com/CarlGubz/gearhead-pro-max
+//
+// Contributors:
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.ComponentModel;
+using CaeGlobals;
+using DynamicTypeDescriptor;
+using CaeModel;
+
+namespace GearheadMechPro
+{
+    [PmxType(10383)]
+    public class ViewDistributedMassSection : ViewSection
+    {
+        // Variables                                                                                                                
+        [PmxKey(0)] private DistributedMassSection _massSection;
+        
+
+        // Properties                                                                                                               
+        [CategoryAttribute("Data")]
+        [OrderedDisplayName(6, 10, "Mass")]
+        [DescriptionAttribute("Enter the total mass to be distributed to the selected region.")]
+        [TypeConverter(typeof(EquationMassConverter))]
+        public EquationString Mass
+        {
+            get { return _massSection.Mass.Equation; }
+            set { _massSection.Mass.Equation = value; }
+        }
+       
+
+
+        // Constructors                                                                                                             
+        public ViewDistributedMassSection(DistributedMassSection massSection)
+        {
+            _massSection = massSection;
+            //
+            SetBase(_massSection);
+        }
+
+
+        // Methods                                                                                                                  
+        
+
+    }
+
+}

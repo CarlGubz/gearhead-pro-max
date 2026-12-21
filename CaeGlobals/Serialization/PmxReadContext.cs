@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -57,7 +57,7 @@ namespace CaeGlobals
             if (referenceId >= 0 && referenceId < _objects.Count) value = _objects[referenceId];
             // The object was written in a field this version does not know and skipped; reading on would lose it
             if (value == null)
-                throw new PmxStorageException("The file holds an item this version of Gearhead Pro Max cannot read. It was " +
+                throw new PmxStorageException("The file holds an item this version of Gearhead Mech Pro cannot read. It was " +
                                               "written by a newer version.");
             return true;
         }

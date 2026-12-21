@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the standard element quality metrics through element_sets.add_from_quality on one element of every
 #type: an ideal hexahedron (1), tetrahedron (2), wedge (3) and pyramid (4), an inverted tetrahedron (5), and
@@ -7,7 +7,7 @@
 #triangle (14). The gmsh scaled Jacobian must find the same inverted element, and the element shapes limit a set to
 #the elements of those shapes.
 #
-#  GearheadProMax.com -f element_quality.inp -u MM_TON_S_C --script Test_Model_Element_Quality.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f element_quality.inp -u MM_TON_S_C --script Test_Model_Element_Quality.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

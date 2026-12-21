@@ -1,10 +1,10 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes curved_patch_faces.brep for Test_Model_Meshing_Curved_Patch_Faces.py through GmshCommon (OCC kernel): curved
 # shell faces that no single grid covers, side by side, one part each, 300 mm apart along x: segments of surfaces of
 # revolution about an axis along z through x = 300 i, from -45 to 45 degrees, and a B-spline sheet, each with a round
 # notch or hole cut by a cylinder.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Curved_Patch_Faces.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Curved_Patch_Faces.py -g No -x Yes -w <work folder>
 #  The file goes to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 #
 #   0  a cylinder of r 80, 100 high, with a notch of the radius 20 in the middle of its top rim

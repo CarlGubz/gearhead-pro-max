@@ -1,11 +1,11 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the region collections: node sets, element sets, surfaces, reference points and coordinate
 #systems. A surface is an Element or a Node surface, and a load refuses a Node one. A meshed model must
 #be open before the script runs.
 #
-#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Regions.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f cube.inp -u MM_TON_S_C --script Test_Model_Regions.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

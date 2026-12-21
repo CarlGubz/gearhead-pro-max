@@ -1,6 +1,6 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
-// An actor as vtkMaxActor draws it, in any layer: the surface cells Gearhead Pro Max extracted, triangulated with smooth
+// An actor as vtkMaxActor draws it, in any layer: the surface cells Gearhead Mech Pro extracted, triangulated with smooth
 // point normals, the element edges and the model edges as their own actors, the colors and the visibility rules of
 // the edges mode; or the nodes of a geometry as vertices; or the output of a symbol pipeline. Port of vtkMaxActor
 // (CreatePolyFromData, CreateNodalActor, AddCellDataToPoly, UpdateColor) and of the ApplyEdgeVisibility* and

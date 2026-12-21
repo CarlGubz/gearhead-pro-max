@@ -1,4 +1,4 @@
-# Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+# Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 #
 # Copies vtkNative.dll and the DLLs it loads from SEARCH_DIR - the VTK runtime - into OUTPUT_DIR. The folder is
 # emptied first, so a module that is no longer needed does not stay behind.

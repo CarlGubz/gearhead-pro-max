@@ -1,10 +1,10 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes local_size_sweep.brep for Test_Model_Meshing_Local_Size_Sweep.py through GmshCommon (OCC kernel): a block of
 # 15 x 10 x 24 with a pocket of 4 x 4 x 5 in the middle of its top face, a small block filling the pocket, and a plate
 # of 15 x 2 x 24 under the block. The solids share the faces they touch. The plate can be swept, the block with the
 # pocket cannot.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Local_Size_Sweep.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Local_Size_Sweep.py -g No -x Yes -w <work folder>
 #  The file goes to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import os
 import sys

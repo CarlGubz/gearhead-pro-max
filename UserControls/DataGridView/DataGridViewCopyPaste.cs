@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -24,7 +24,7 @@ namespace UserControls
     public class DataGridViewCopyPaste : DataGridView
     {
         // Variables                                                                                                                
-        private const string DataOnlyClipboardFormat = "GearheadProMax.DataGridViewCopyPaste.DataOnly";
+        private const string DataOnlyClipboardFormat = "GearheadMechPro.DataGridViewCopyPaste.DataOnly";
         private string _xColName;
         private bool _showErrorMsg;
         private bool _pasteSplitsOnTabOnly;

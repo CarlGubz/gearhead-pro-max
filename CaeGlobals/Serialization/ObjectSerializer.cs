@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -31,7 +31,7 @@ namespace CaeGlobals
             }
         }
         // Reads a stream an older version wrote with the binary formatter; the application sets it to
-        // GearheadProMax.LegacyImport, so that no other part of Gearhead Pro Max reads that format
+        // GearheadMechPro.LegacyImport, so that no other part of Gearhead Mech Pro reads that format
         public static Func<Stream, object> LegacyReader
         {
             get { return _legacyReader; }

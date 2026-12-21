@@ -1,8 +1,8 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes patch_faces.brep for Test_Model_Meshing_Patch_Faces.py through GmshCommon (OCC kernel): plane shell faces
 # that no single grid covers, side by side, one part each, 150 mm apart along x.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Patch_Faces.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Patch_Faces.py -g No -x Yes -w <work folder>
 #  The file goes to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 #
 #   0  a rod: a shaft 20 wide and 60 long ending in a round eye of the radius 15 with a hole of the radius 7

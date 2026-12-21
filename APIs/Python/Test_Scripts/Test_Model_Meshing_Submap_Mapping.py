@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks SubmapMapping, the structured mapping of faces whose corners are all near multiples of 90 degrees, on its
 #own, without a mesher: the loop is given as edges with a logical direction and the nodes along them, and the
@@ -40,7 +40,7 @@
 #  With the environment variable PMX_SUBMAP_PLOT_DIR set, every named case and the worst case of the sweep are
 #  written into that folder as SVG drawings of the outline and the quads.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Test_Model_Meshing_Submap_Mapping.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -u MM_TON_S_C --script Test_Model_Meshing_Submap_Mapping.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 import io

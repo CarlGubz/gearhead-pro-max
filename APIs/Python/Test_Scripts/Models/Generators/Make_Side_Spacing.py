@@ -1,9 +1,9 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes side_spacing.brep for Test_Model_Meshing_Side_Spacing.py through GmshCommon (OCC kernel): the shell parts
 # the header of that test describes, side by side along x. Two are the boundary shells of gmsh's examples
 # boolean/fillet3.geo and boolean/twist.geo, read from the gmsh SDK in ThirdParty.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Side_Spacing.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Side_Spacing.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

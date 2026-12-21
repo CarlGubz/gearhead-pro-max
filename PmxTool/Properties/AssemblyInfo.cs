@@ -2,7 +2,7 @@
 using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("PmxTool")]
-[assembly: AssemblyDescription("Checks the storage schema and prints the content of Gearhead Pro Max files")]
+[assembly: AssemblyDescription("Checks the storage schema and prints the content of Gearhead Mech Pro files")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
 [assembly: AssemblyProduct("PmxTool")]

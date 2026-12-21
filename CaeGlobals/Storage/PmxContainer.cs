@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -92,10 +92,10 @@ namespace CaeGlobals
             BinaryReader reader = new BinaryReader(stream, Encoding.UTF8);
             byte[] header = reader.ReadBytes(HeaderLength);
             if (header.Length != HeaderLength || !IsMagic(header))
-                throw new PmxStorageException("The file is not a Gearhead Pro Max container file.");
+                throw new PmxStorageException("The file is not a Gearhead Mech Pro container file.");
             int version = BitConverter.ToInt32(header, 4);
             if (version > ContainerVersion)
-                throw new PmxStorageException("The file was written by a newer version of Gearhead Pro Max.");
+                throw new PmxStorageException("The file was written by a newer version of Gearhead Mech Pro.");
             string programName = Encoding.ASCII.GetString(header, 8, ProgramNameLength).TrimEnd('\0');
             long tableOffset = BitConverter.ToInt64(header, 40);
             int tableLength = BitConverter.ToInt32(header, 48);

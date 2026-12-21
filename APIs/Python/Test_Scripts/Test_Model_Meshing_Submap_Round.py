@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the submapped faces with round holes and with edges that turn twice. A hole whose loop is a circle - one
 #closed edge, two half circles or four quarters, every vertex tangent and the edges of the same length - is round: in
@@ -59,7 +59,7 @@
 #  closed edge, the solids extruded by 30 mm.
 #  With the environment variable PMX_SUBMAP_PLOT_DIR set, the meshes are written into that folder as PNG images.
 #
-#  GearheadProMax.com -f submap_round.brep -u MM_TON_S_C --script Test_Model_Meshing_Submap_Round.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f submap_round.brep -u MM_TON_S_C --script Test_Model_Meshing_Submap_Round.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

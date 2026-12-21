@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the first sub-part of a plain shell part and what the tree does with sub-parts. shell_end_chain.brep holds a
 #shell part of six faces.
@@ -17,7 +17,7 @@
 #    deletes the sub-part.
 #  - Meshed, the part gives one mesh part for each sub-part and none of its own.
 #
-#  GearheadProMax.com -f shell_end_chain.brep -u MM_TON_S_C --script Test_Model_Shell_Sub_Parts_Tree.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f shell_end_chain.brep -u MM_TON_S_C --script Test_Model_Shell_Sub_Parts_Tree.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

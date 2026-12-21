@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the exploded view of the view API and that it leaves the mesh type recognition standing.
 #sweep_plate_both.brep is a plate with a block above and one below, sharing their contact faces, which
@@ -12,7 +12,7 @@
 #sub-parts turned a sub-part the compound cannot sweep into a swept one. The mesh types must read the
 #same with the exploded view on as off.
 #
-#  GearheadProMax.com -f cube.stl -u MM_TON_S_C --script Test_Api_View_Exploded.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f cube.stl -u MM_TON_S_C --script Test_Api_View_Exploded.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

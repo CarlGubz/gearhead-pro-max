@@ -1,11 +1,11 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks contact_pairs.search, which runs Search Contact Pairs of the Interaction menu from a script, and add() of
 #what it found. The unit cube is copied twice: onto its top face, where the two cubes touch, and below it, 0.05
 #away. A search distance of 0.02 finds the touching faces only, one of 0.08 both.
 #
-#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Interactions_Contact_Search.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f cube.inp -u MM_TON_S_C --script Test_Model_Interactions_Contact_Search.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

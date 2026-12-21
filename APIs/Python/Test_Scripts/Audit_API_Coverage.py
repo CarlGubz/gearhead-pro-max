@@ -1,6 +1,6 @@
 """Offline API and session journal coverage audit.
 
-Four checks, none of which launches Gearhead Pro Max:
+Four checks, none of which launches Gearhead Mech Pro:
 
 Layer 1
     callable add / add_* and replace / replace_* parity on every collection of the API, the model and
@@ -118,8 +118,8 @@ def audit(root):
                 replacement = "replace" + method[3:]
                 if replacement not in methods:
                     missing.append({"file": relative, "add": method, "missing_replace": replacement})
-    controller = (root / "GearheadProMax/Controller.cs").read_text(encoding="utf-8-sig")
-    gateway_sources = [p.read_text(encoding="utf-8-sig") for p in files(root, "GearheadProMax/Python/Commands")]
+    controller = (root / "GearheadMechPro/Controller.cs").read_text(encoding="utf-8-sig")
+    gateway_sources = [p.read_text(encoding="utf-8-sig") for p in files(root, "GearheadMechPro/Python/Commands")]
     commands = []
     for match in re.finditer(r"public\s+(?:async\s+)?[\w<>\[\],?]+\s+(\w+Command)\s*\(", controller):
         name = match.group(1)
@@ -140,7 +140,7 @@ def audit(root):
 def commands_without_to_python(root):
     """Every concrete command class must say what it is in Python."""
     without = []
-    for path in files(root, "GearheadProMax/Commands"):
+    for path in files(root, "GearheadMechPro/Commands"):
         source = path.read_text(encoding="utf-8-sig")
         classes = re.findall(r"(?:sealed\s+)?class\s+(C[A-Za-z0-9_]+)\s*:", source)
         classes = [name for name in classes if name not in JOURNAL_EXCEPTIONS]
@@ -170,7 +170,7 @@ def api_parameter_names(root):
 def emitted_names(root):
     """Every lower case string literal of the journal emitters and of the ToPython bodies of the commands."""
     emitted = {}
-    sources = list(files(root, "GearheadProMax/Python/Journal")) + list(files(root, "GearheadProMax/Commands"))
+    sources = list(files(root, "GearheadMechPro/Python/Journal")) + list(files(root, "GearheadMechPro/Commands"))
     for path in sources:
         source = path.read_text(encoding="utf-8-sig")
         # A command is only searched inside what it says in Python

@@ -1,8 +1,8 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Generates crossing_plates.brep through GmshCommon (OCC kernel): two flat plates that cross along a line, a plate in
 # z = 0 spanning x 0..100 and y 0..60, and a plate in y = 30 spanning x 0..100 and z -20..20.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Crossing_Plates.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Crossing_Plates.py -g No -x Yes -w <work folder>
 #  The file goes to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import os
 import sys

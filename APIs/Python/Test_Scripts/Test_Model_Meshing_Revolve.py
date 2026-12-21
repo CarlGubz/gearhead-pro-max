@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks how the sweep mesh item revolves parts. A part the sweep between two ends cannot mesh and that is
 #revolved about an axis its source touches is recognized as revolved, and the sweep item - the default one of a
@@ -55,7 +55,7 @@
 #    of the body, which the body cannot take, so the sectors follow the body and are revolved about its axis rather
 #    than leaving the body to tetrahedra. Both collapse beside the axis.
 #
-#  GearheadProMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_Revolve.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_Revolve.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

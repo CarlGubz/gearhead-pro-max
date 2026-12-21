@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the lens faces as sources of the sweep. A plane source of one boundary loop with two corners, one corner or
 #none is laid by the lens mesher when transfinite_submapped is on, the default: its edges ask the interval assignment
@@ -32,7 +32,7 @@
 #    transfinite_submapped=False on the cylinder (meshed free, more irregular inner nodes).
 #  The model was made by gmsh's OCC kernel through GmshCommon (generator Models/Generators/Make_Lens_Sweep.py).
 #
-#  GearheadProMax.com -f lens_sweep.brep -u MM_TON_S_C --script Test_Model_Meshing_Lens_Sweep.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f lens_sweep.brep -u MM_TON_S_C --script Test_Model_Meshing_Lens_Sweep.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

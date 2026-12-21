@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Replaces the VTK output window, which on Windows opens a console or a message box for every warning, by a
 // callback. The last VTK error is also kept, so a call that fails inside VTK can report what VTK said.

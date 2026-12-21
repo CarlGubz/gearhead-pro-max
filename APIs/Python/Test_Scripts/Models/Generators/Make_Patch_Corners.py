@@ -1,9 +1,9 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes patch_corners.brep for Test_Model_Meshing_Patch_Corners.py through GmshCommon (OCC kernel): the faces of
 # the solids of revolve_split_cells.brep as one shell, the solids removed. Its plane face 38 is a web of the revolved
 # bracket: ten edges round a hole of four arcs that comes within 0.9 of the vertex where two long shallow arcs meet.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Patch_Corners.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Patch_Corners.py -g No -x Yes -w <work folder>
 #  The file goes to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import os
 import sys

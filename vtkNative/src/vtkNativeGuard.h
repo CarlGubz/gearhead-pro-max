@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The guard of every exported function: it turns every exception into a status and the last error, and fails the
 // call on an error VTK reported meanwhile. Shared by the entry points of all areas.

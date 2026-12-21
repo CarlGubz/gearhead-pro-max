@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -163,7 +163,7 @@ namespace FileInOut.Output
                                    .ToList();
             //
             StringBuilder obj = new StringBuilder();
-            obj.AppendLine("# Gearhead Pro Max QuadWild triangular input");
+            obj.AppendLine("# Gearhead Mech Pro QuadWild triangular input");
             foreach (int nodeId in objIndexNodeId)
             {
                 FeNode node = mesh.Nodes[nodeId];
@@ -208,8 +208,8 @@ namespace FileInOut.Output
             int seamEdgeCount = 0;
             if (seamKeys.Count > 0 || pinEdgeNodes)
             {
-                nodes.AppendLine(pinEdgeNodes ? "# Gearhead Pro Max model edges with pinned nodes, one polyline per model edge" :
-                                                "# Gearhead Pro Max seams between sheets of a shell compound, one polyline per model edge");
+                nodes.AppendLine(pinEdgeNodes ? "# Gearhead Mech Pro model edges with pinned nodes, one polyline per model edge" :
+                                                "# Gearhead Mech Pro seams between sheets of a shell compound, one polyline per model edge");
                 foreach (QuadWildModelEdge modelEdge in modelEdges)
                 {
                     int[] ids = modelEdge.NodeIds;
@@ -231,7 +231,7 @@ namespace FileInOut.Output
                     nodes.AppendLine();
                 }
             }
-            nodes.AppendLine("# Gearhead Pro Max model vertices, one prescribed node per line");
+            nodes.AppendLine("# Gearhead Mech Pro model vertices, one prescribed node per line");
             foreach (int nodeId in modelVertexNodeIds)
             {
                 FeNode node = mesh.Nodes[nodeId];

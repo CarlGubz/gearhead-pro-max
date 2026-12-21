@@ -1,4 +1,4 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes mirror_faces.brep and mirror_sweep.brep, nine of the shapes extruded by 20 mm, for
 # Test_Model_Meshing_Mirror.py through GmshCommon (OCC kernel). mirror_faces.brep holds shell parts that are their
 # own mirror images, one part per shape at x = 150 i, a plate that is not, a channel of three faces with a bore in
@@ -7,7 +7,7 @@
 # degrees, and a tee with a vertex inside one half of its top. A bore is a circle of one closed edge with its vertex,
 # the seam, at the angle given. The helpers of Make_Ring_Faces.py beside this script are used.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Mirror_Faces.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Mirror_Faces.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

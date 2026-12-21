@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks that the journal of a composite shell section replays after the material of one of its layers was removed:
 #a windowless session opened on the model records the section, the removal of the material and two replaces of the
@@ -10,7 +10,7 @@
 #in its layer, and the API keeps it because a layer of the section holds that name. The first replace gives only an
 #offset, the second gives the layers in another order with the removed material among them.
 #
-#  GearheadProMax.com --script Test_Journal_Composite_Sections.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com --script Test_Journal_Composite_Sections.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 
@@ -29,7 +29,7 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 MODELS = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "Models")
 MODEL = "composite_shells.inp"
-SESSIONS = os.path.join(os.environ["LOCALAPPDATA"], "GearheadProMax", "sessions")
+SESSIONS = os.path.join(os.environ["LOCALAPPDATA"], "GearheadMechPro", "sessions")
 PROTOCOL_VERSION = "2024-11-05"
 CHILD_TIMEOUT = 600
 PREFIX = "PyTest_Journal_"
@@ -115,7 +115,7 @@ class Endpoint(object):
 
 
 class ChildSession(object):
-    """A Gearhead Pro Max session with no window of its own, opened on the model."""
+    """A Gearhead Mech Pro session with no window of its own, opened on the model."""
 
     def __init__(self):
         self.directory = tempfile.mkdtemp(prefix="journal_composite_sections_")

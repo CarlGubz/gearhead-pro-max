@@ -1,10 +1,10 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 #Checks the emitted submapped quads of a two-hole OCC plate with prescribed boundary counts.
 #The closest point on its bottom edge lies halfway between two mesh nodes.
 #A second plate has room for both rings, and its graded grid passes with two rings of quads around both holes (it
 #passed with the smaller hole unringed only, before the rings were two).
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Test_Model_Meshing_Submap_Ring_Clearance.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -u MM_TON_S_C --script Test_Model_Meshing_Submap_Ring_Clearance.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

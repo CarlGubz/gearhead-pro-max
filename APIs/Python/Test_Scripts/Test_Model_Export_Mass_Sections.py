@@ -1,8 +1,8 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 #
 #Checks the mass-section set names in successive live keyword previews and solver exports.
 #
-#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Export_Mass_Sections.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f cube.inp -u MM_TON_S_C --script Test_Model_Export_Mass_Sections.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

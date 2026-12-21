@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -104,7 +104,7 @@ namespace FileInOut.Input
                     mesh.RemoveElementsByType<FeElement1D>();
                     mesh.RemoveElementsByType<FeElement3D>();
                     // The metadata entity IDs are converted from OCC IDs to the same local, 1-based IDs
-                    // used by Gearhead Pro Max selections. Exact CAD measurements become the canonical values of
+                    // used by Gearhead Mech Pro selections. Exact CAD measurements become the canonical values of
                     // geometry parts; later mesh transfer only fills values that the mesh does not have.
                     if (sourceGeometryMetadata != null)
                     {

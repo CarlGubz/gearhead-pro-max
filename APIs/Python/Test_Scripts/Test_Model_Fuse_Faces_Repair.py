@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks fuse_faces, repair and repair_preview. Fusing faces makes faces that lie on one surface one again across the
 #edges they share, so a face a face split divided comes back whole and the part keeps its name and
@@ -11,7 +11,7 @@
 #blind_holes.brep is a 60 x 40 x 20 box with two blind holes drilled from the top face and one hole
 #that goes all the way through.
 #
-#  GearheadProMax.com -f blind_holes.brep -u MM_TON_S_C --script Test_Model_Fuse_Faces_Repair.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f blind_holes.brep -u MM_TON_S_C --script Test_Model_Fuse_Faces_Repair.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

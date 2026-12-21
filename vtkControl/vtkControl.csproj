@@ -46,7 +46,7 @@
       <DependentUpon>vtkControl.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
-  <!-- vtkNative: the native VTK 9.7 library, built with CMake before this project. The post build event of Gearhead Pro Max
+  <!-- vtkNative: the native VTK 9.7 library, built with CMake before this project. The post build event of Gearhead Mech Pro
        copies vtkNative\build\runtime into the lib folder. VtkNativeVtkDir defaults to the prebuilt VTK SDK, which is
        downloaded from VtkNativeSdkUrl into vtkNative\sdk on the first build; set it (e.g. as an environment
        variable) to use a local VTK build instead. CMake defaults to the one installed with Visual Studio.

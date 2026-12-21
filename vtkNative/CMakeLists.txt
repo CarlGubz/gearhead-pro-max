@@ -1,12 +1,12 @@
-# Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+# Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 #
-# vtkNative: the native rendering library Gearhead Pro Max reaches through a flat C API.
+# vtkNative: the native rendering library Gearhead Mech Pro reaches through a flat C API.
 #
 #   cmake -S vtkNative -B vtkNative/build -G "Visual Studio 17 2022" -A x64 -DVTK_DIR=<vtk build>/lib/cmake/vtk-9.7
 #   cmake --build vtkNative/build --config Release
 #
 # The build writes vtkNative.dll and every VTK DLL it loads into vtkNative/build/runtime, the folder the
-# Gearhead Pro Max post build event copies into the application's lib folder.
+# Gearhead Mech Pro post build event copies into the application's lib folder.
 cmake_minimum_required(VERSION 3.21)
 project(vtkNative LANGUAGES CXX)
 

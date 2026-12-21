@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Port of vtkMaxScaleWidget: the scale bar. Its length in model units follows the camera, rounded to a value of
 // five intervals, and the bar keeps its center while its length changes. The labels are formatted by the host,

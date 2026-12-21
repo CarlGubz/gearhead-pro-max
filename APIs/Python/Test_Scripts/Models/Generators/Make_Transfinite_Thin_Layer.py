@@ -1,8 +1,8 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes transfinite_thin_layer.brep for Test_Model_Meshing_Transfinite_Thin_Layer.py through GmshCommon (OCC kernel):
 # three plates of 40 x 20 stacked along z, 4, 0.8 and 4 thick. The solids share the faces they touch.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Transfinite_Thin_Layer.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Transfinite_Thin_Layer.py -g No -x Yes -w <work folder>
 #  The file goes to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import os
 import sys

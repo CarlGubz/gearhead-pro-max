@@ -1,8 +1,8 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the MCP endpoint the way an AI agent client uses it: over loopback HTTP, with the MCP
-#handshake, one tools/call per tool, and every gate a request has to pass first. It starts Gearhead Pro Max
+#handshake, one tools/call per tool, and every gate a request has to pass first. It starts Gearhead Mech Pro
 #sessions of its own - with -g No and the automation server, so they have no window - and talks to
 #the address each one publishes in its session file.
 #
@@ -19,7 +19,7 @@
 #with a short request timeout checks that get_call answers for read_model and read_topology the way those
 #tools answer, and that the wait for the turn counts against the timeout of a call.
 #
-#  GearheadProMax.com --script Test_Mcp_Http.py -g No -x Yes -w <work directory>
+#  GearheadMechPro.com --script Test_Mcp_Http.py -g No -x Yes -w <work directory>
 #
 #Expected process exit code 0.
 
@@ -45,7 +45,7 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 PROTOCOL_VERSION = "2024-11-05"
 CHILD_TIMEOUT = 240
 MAXIMUM_BODY = 4 * 1024 * 1024
-SESSIONS = os.path.join(os.environ["LOCALAPPDATA"], "GearheadProMax", "sessions")
+SESSIONS = os.path.join(os.environ["LOCALAPPDATA"], "GearheadMechPro", "sessions")
 MODELS = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "Models")
 EXPECTED_TOOLS = ["get_guide", "list_sessions", "get_status", "describe_api", "read_model",
                   "read_topology", "eval_expression", "run_python", "get_call", "cancel_call",
@@ -137,7 +137,7 @@ class Endpoint(object):
 
 
 class ChildSession(object):
-    """A Gearhead Pro Max session with no window of its own, serving its own endpoint."""
+    """A Gearhead Mech Pro session with no window of its own, serving its own endpoint."""
 
     def __init__(self, port, arguments=None):
         self.directory = tempfile.mkdtemp(prefix="mcp_http_")
@@ -210,7 +210,7 @@ def check_publication(session, port):
     check(info["port"] == port, "the endpoint must take the free port it was given, not " + str(info["port"]))
     check(info["url"] == "http://127.0.0.1:" + str(port) + "/mcp", "unexpected address: " + info["url"])
     check(len(info["token"]) >= 40, "the session file must carry an access token: " + str(len(info["token"])))
-    check(info["pipeName"] == "GearheadProMax." + str(session.process.pid),
+    check(info["pipeName"] == "GearheadMechPro." + str(session.process.pid),
           "the pipe must still be published for a client that speaks the protocol directly")
     # The token comes from this folder's settings, which is why the folder has to have been opened
     # once and given one: the server refuses to start without it and there is no switch to supply it
@@ -262,7 +262,7 @@ def check_handshake(endpoint):
     check(result["protocolVersion"] == PROTOCOL_VERSION,
           "the server must answer the protocol version it was offered: " + result["protocolVersion"])
     check("tools" in result["capabilities"], "the server must offer tools: " + str(result["capabilities"]))
-    check(result["serverInfo"]["name"] == "gearheadpromax", "unexpected server name: " + result["serverInfo"]["name"])
+    check(result["serverInfo"]["name"] == "gearheadmechpro", "unexpected server name: " + result["serverInfo"]["name"])
     check("pmx" in result["instructions"], "the instructions must name the API root")
     check("busy" in result["instructions"], "the instructions must explain the busy answer")
     endpoint.notify("notifications/initialized")
@@ -439,7 +439,7 @@ def check_private_scripts(endpoint):
     check(value["value"] == ["agent names", 7], "a tool script must not overwrite the agent's variables: " +
           str(value["value"]))
     value = json.loads(endpoint.tool("eval_expression",
-                                     {"expression": "[name for name in dir() if name.startswith('_gearheadpromax_tool_')]"}))
+                                     {"expression": "[name for name in dir() if name.startswith('_gearheadmechpro_tool_')]"}))
     check(value["value"] == [], "a tool script must leave nothing in the scope: " + str(value["value"]))
     print("read_model and read_topology: the agent's variables survived, nothing was left behind")
 
@@ -662,9 +662,9 @@ def check_screenshot(endpoint):
     os.remove(result["fileName"])
     # A relative file name is taken in the temporary folder, not in the working directory of the process
     result = json.loads(endpoint.tool("screenshot", {"file_name": "mcp_relative.png"}))
-    expected = os.path.normcase(os.path.realpath(os.path.join(tempfile.gettempdir(), "GearheadProMax")))
+    expected = os.path.normcase(os.path.realpath(os.path.join(tempfile.gettempdir(), "GearheadMechPro")))
     check(os.path.normcase(os.path.realpath(os.path.dirname(result["fileName"]))) == expected,
-          "a relative name must land in the Gearhead Pro Max temporary folder: " + result["fileName"])
+          "a relative name must land in the Gearhead Mech Pro temporary folder: " + result["fileName"])
     os.remove(result["fileName"])
     # The optional arguments set the shot up through pmx.view before it is taken
     result = json.loads(endpoint.tool("screenshot", {"view": "femodel", "orientation": "Isometric",

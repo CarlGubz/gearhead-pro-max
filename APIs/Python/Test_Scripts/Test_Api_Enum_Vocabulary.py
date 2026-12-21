@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Audits PythonEnumVocabulary against the API sources. An API member takes an enumeration valued
 #argument as a plain string, so the enumeration it is validated against is known only at the ToEnum
@@ -12,7 +12,7 @@
 #described without its values. The view, the target and the source of a selection are lower case
 #names rather than enumeration names, and are checked to be listed all the same.
 #
-#  GearheadProMax.com --script Test_Api_Enum_Vocabulary.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com --script Test_Api_Enum_Vocabulary.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 
@@ -210,10 +210,10 @@ def test_narrowed_values():
     model_spaces = ["ThreeD", "PlaneStress", "PlaneStrain", "Axisymmetric"]
     unit_systems = [name for name in PythonEnumVocabulary.GetTypes()["unit_system"].GetEnumNames()
                     if name != "Undefined"]
-    for declaring, member in [("GearheadProMaxAPI", "new_model"), ("ModelPropertiesAPI", "replace"),
+    for declaring, member in [("GearheadMechProAPI", "new_model"), ("ModelPropertiesAPI", "replace"),
                               ("ModelPropertiesAPI", "model_space")]:
         expected[(declaring, member, "model_space")] = model_spaces
-    for declaring, member in [("GearheadProMaxAPI", "new_model"), ("ModelPropertiesAPI", "unit_system")]:
+    for declaring, member in [("GearheadMechProAPI", "new_model"), ("ModelPropertiesAPI", "unit_system")]:
         expected[(declaring, member, "unit_system")] = unit_systems
     for collection in ["CoordinateSystemsAPI", "ResultCoordinateSystemsAPI"]:
         for member in ["add_from_selections", "replace_from_selections"]:

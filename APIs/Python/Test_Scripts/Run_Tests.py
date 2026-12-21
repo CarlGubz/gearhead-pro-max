@@ -1,9 +1,9 @@
-"""Runs the Gearhead Pro Max Python API test scripts through the batch mode and checks every run report.
+"""Runs the Gearhead Mech Pro Python API test scripts through the batch mode and checks every run report.
 
-This script runs OUTSIDE Gearhead Pro Max, with the system Python. Every test script describes how it is run
+This script runs OUTSIDE Gearhead Mech Pro, with the system Python. Every test script describes how it is run
 in its own header, so this runner reads the header rather than keeping a second list:
 
-    #  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Loads.py -g No -x Yes -w <dir>
+    #  GearheadMechPro.com -f cube.inp -u MM_TON_S_C --script Test_Model_Loads.py -g No -x Yes -w <dir>
     #
     #Expected process exit code 0.
 
@@ -14,7 +14,7 @@ batch contract itself opens no model.
 A header may show more than one command line. Each one is a run of its own, and the exit code and the
 report expectations that follow a command line, up to the next one, belong to it:
 
-    #  GearheadProMax.com --script Test_Batch_Run.py --scriptArgs fail -g No -x Yes -w <dir>
+    #  GearheadMechPro.com --script Test_Batch_Run.py --scriptArgs fail -g No -x Yes -w <dir>
     #
     #Expected process exit code 3 and a run.json with "exitStatus": "ScriptError".
     #Expected report error contains "Deliberate failure"
@@ -36,13 +36,13 @@ A run that expects exit code 0 must print TEST PASSED, and a run that expects an
 because the failure it expects has to end the script before it gets there.
 
 The offline checks run first: every Audit_*.py script, which checks the API sources and the overview
-against each other, and the unit tests of this runner. They need no Gearhead Pro Max, take about a second,
+against each other, and the unit tests of this runner. They need no Gearhead Mech Pro, take about a second,
 and count as tests of the run; a filter selects them by name like any other test.
 
 A filter is a part of a script name, ignoring case; several filters select every script that matches any of them,
 so the groups a change can reach run together, e.g. --filter Test_Job Test_Result Audit_.
 
-    python Run_Tests.py [--exe <GearheadProMax.com>] [--work <directory>] [--filter <substring> ...]
+    python Run_Tests.py [--exe <GearheadMechPro.com>] [--work <directory>] [--filter <substring> ...]
 
 The process exit code is 0 when every test met its expectation.
 """
@@ -65,9 +65,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.join(HERE, "Models")
 # The solved model Test_Analysis.py leaves behind, which the result tests read
 RESULT_FILE = "PyTest_Job.frd"
-DEFAULT_EXE = os.path.abspath(os.path.join(HERE, "..", "..", "..", "GearheadProMax", "bin", "x64", "Debug", "GearheadProMax.com"))
+DEFAULT_EXE = os.path.abspath(os.path.join(HERE, "..", "..", "..", "GearheadMechPro", "bin", "x64", "Debug", "GearheadMechPro.com"))
 DEFAULT_UNIT_SYSTEM = "MM_TON_S_C"
-COMMAND_LINE = re.compile(r"^#\s*GearheadProMax\.com\s+(?P<arguments>.*)$")
+COMMAND_LINE = re.compile(r"^#\s*GearheadMechPro\.com\s+(?P<arguments>.*)$")
 EXIT_CODE = re.compile(r"^#\s*Expected process exit code\s+(?P<code>\d+)")
 REPORT_CHECK = re.compile(r"^#\s*Expected report\s+(?P<path>\S+)\s+(?P<operator>=|contains)\s+(?P<value>.+?)\s*$")
 # The switches a test may ask for in its header; everything else the runner supplies itself
@@ -154,7 +154,7 @@ def read_header(path):
                                      % (os.path.basename(path), report_check.group("value")))
                 runs[-1][2].append((report_check.group("path"), report_check.group("operator"), value))
     if not runs or any(expected_code is None for _, expected_code, _ in runs):
-        raise ValueError("%s: the header must show a GearheadProMax.com command line and an expected exit code for each"
+        raise ValueError("%s: the header must show a GearheadMechPro.com command line and an expected exit code for each"
                          % os.path.basename(path))
     return [(switches, expected_code, checks) for switches, expected_code, checks in runs]
 
@@ -219,7 +219,7 @@ def collect(filter_texts):
 
 
 def collect_offline(filter_texts):
-    """The checks that run without Gearhead Pro Max: the audits, and the unit tests of this runner."""
+    """The checks that run without Gearhead Mech Pro: the audits, and the unit tests of this runner."""
     names = [name for name in sorted(os.listdir(HERE)) if name.startswith("Audit_") and name.endswith(".py")]
     names.append(OFFLINE_RUNNER_TESTS)
     return [name for name in names if matches(name, filter_texts)]
@@ -331,7 +331,7 @@ def main():
     if tests and not os.path.isfile(args.exe):
         print("The launcher was not found: %s" % args.exe)
         return 1
-    work = args.work or tempfile.mkdtemp(prefix="gearheadpromax_api_tests_")
+    work = args.work or tempfile.mkdtemp(prefix="gearheadmechpro_api_tests_")
     temporary = args.work is None
     if not os.path.isdir(work):
         os.makedirs(work)

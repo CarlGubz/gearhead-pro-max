@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the plane shell faces that no single grid covers and that are split by straight cuts into patches, each laid
 #as a lattice or as an annulus around one hole: a face that is its own mirror image is cut along its mirror line
@@ -21,7 +21,7 @@
 #    inner node in four of them and no message, the mirrored numbers being asked for only where the counts allow.
 #  The model is written by Models/Generators/Make_Patch_Faces.py.
 #
-#  GearheadProMax.com -f patch_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Patch_Faces.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f patch_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Patch_Faces.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

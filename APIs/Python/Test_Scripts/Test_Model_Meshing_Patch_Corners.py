@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks that a plane shell face is not split into patches whose lattice runs straight past a corner. A lattice takes
 #at a corner of its patch the number of elements the rule of the boundary nodes gives the angle: the number of quarter
@@ -18,7 +18,7 @@
 #    the output has no "Patches:" line for it.
 #  The model is written by Models/Generators/Make_Patch_Corners.py.
 #
-#  GearheadProMax.com -f patch_corners.brep -u MM_TON_S_C --script Test_Model_Meshing_Patch_Corners.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f patch_corners.brep -u MM_TON_S_C --script Test_Model_Meshing_Patch_Corners.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks that an element size set on a face is kept inside the face, not only on its edges, when gmsh meshes the
 #surfaces. A compound with a swept cell has gmsh mesh the surfaces of every cell, those of the cells left to tetrahedra
@@ -13,7 +13,7 @@
 #    size 0.5 gives.
 #  The model is written by Models/Generators/Make_Local_Size_Sweep.py.
 #
-#  GearheadProMax.com -f local_size_sweep.brep -u MM_TON_S_C --script Test_Model_Meshing_Local_Size_Sweep.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f local_size_sweep.brep -u MM_TON_S_C --script Test_Model_Meshing_Local_Size_Sweep.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

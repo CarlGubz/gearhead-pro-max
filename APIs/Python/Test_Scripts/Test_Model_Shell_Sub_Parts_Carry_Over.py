@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks compounding a shell part that has sub-parts with another part. crossing_plates.brep holds two plates that
 #cross, and a copy of one of them is moved to cross the other plate as well.
@@ -9,7 +9,7 @@
 #    and a third one for the copy, and the sub-parts of the first compound are given other names.
 #  - The first compound and the copy are put into the tree group Base compound parts.
 #
-#  GearheadProMax.com -f crossing_plates.brep -u MM_TON_S_C --script Test_Model_Shell_Sub_Parts_Carry_Over.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f crossing_plates.brep -u MM_TON_S_C --script Test_Model_Shell_Sub_Parts_Carry_Over.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

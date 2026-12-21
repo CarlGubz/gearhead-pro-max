@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the face meshing item: a surface set Transfinite is meshed by a structured grid and one set Free without any,
 #whatever the mesher item of its part asks, and a surface that cannot be meshed as asked refuses the meshing with the
@@ -19,7 +19,7 @@
 #  - the faces that cannot be meshed as asked are refused and the mesh there was is kept;
 #  - the item reads back and is replaced; Test_Journal_Mesh_Setup checks its journal.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Test_Model_Meshing_Face_Control.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -u MM_TON_S_C --script Test_Model_Meshing_Face_Control.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

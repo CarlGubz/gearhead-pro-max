@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Solves a [0/90]s laminate on the flat plate of composite_shells.inp pulled to a strain of 0.001 along x, opens the
 #result and checks the shell result outputs: the ply stresses in the material axes against Phase 0 of the composite
@@ -8,7 +8,7 @@
 #when another part is deactivated and so left out of the solver input, and in a result solved before a part was
 #deactivated. A CalculiX executable must be configured.
 #
-#  GearheadProMax.com -f composite_shells.inp -u MM_TON_S_C --script Test_Result_Composite.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f composite_shells.inp -u MM_TON_S_C --script Test_Result_Composite.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

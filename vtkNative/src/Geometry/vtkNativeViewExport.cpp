@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // What vtkControl read back from the ActiViz actors: the drawn actors of the 3MF export (GetVtkMaxActorData), the
 // actors the element-wise section view hides (GeometryHiddenBySectionView), the crop of a part (CropWithCylinder and

@@ -1,4 +1,4 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes submap_loop_start.brep for Test_Model_Meshing_Submap_Loop_Start.py through GmshCommon (OCC kernel): planar
 # shapes in the plane y = 0, each made five times, one part each, its curves listed from another start or the other way
 # round: shape s, variant v at x = 150 (5 s + v). Variants: 0, 1 and 2 start the loop at its vertex 0, 1 and 2 and run
@@ -6,7 +6,7 @@
 # runs it, so the loop of the face starts and turns as listed. The helpers of Make_Cap_Faces.py beside this
 # script are used.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Submap_Loop_Start.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Submap_Loop_Start.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

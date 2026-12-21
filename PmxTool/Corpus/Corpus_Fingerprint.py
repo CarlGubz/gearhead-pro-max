@@ -1,10 +1,10 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Writes a fingerprint of the open model and its results as JSON, and optionally saves the model, so that
 #Run_Corpus.py can compare a model before and after a save, a reopen or a regeneration.
 #
-#  GearheadProMax.com -f <model.pmx> --script Corpus_Fingerprint.py --scriptArgs "<out.json> [<save.pmx>]" -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f <model.pmx> --script Corpus_Fingerprint.py --scriptArgs "<out.json> [<save.pmx>]" -g No -x Yes -w <dir>
 #
 #The fingerprint holds the item names of every model collection, the mesh counts, the CalculiX input deck the
 #model exports with its comment lines left out, and the loaded results. Nothing is recorded in the history.

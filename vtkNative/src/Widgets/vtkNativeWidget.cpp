@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 #include "vtkNativeWidget.h"
 #include "vtkNativeArrowWidget.h"
 #include "vtkNativeColorBarWidget.h"

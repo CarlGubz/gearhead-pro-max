@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks IntervalProblem on its own, without a mesher, where it splits its edges into the sets no row ties together and
 #solves each set apart. Any integer may be an edge id: the patch mesher numbers the variables of its cuts and of the
@@ -12,7 +12,7 @@
 #  - A row that names no edge at all is kept or not whatever the counts are, and the other rows are still solved.
 #  - The same problem solved five times: the same counts every time.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Test_Model_Meshing_Interval_Sets.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -u MM_TON_S_C --script Test_Model_Meshing_Interval_Sets.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 import clr

@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -90,7 +90,7 @@ namespace APIs.Python
         }
 
         [PythonAPI("Opens a .frd, .dat, .odb or .foam result file beside the current model using command " +
-                   "history. The model and its command history are kept; a .ghpm, .pmx or .pmh file is refused, " +
+                   "history. The model and its command history are kept; a .ghp, .ghpm, .pmx or .pmh file is refused, " +
                    "because pmx.open opens it. The results of an axisymmetric model are given for the full " +
                    "revolution whichever model is open, since the heading of the .frd file names the model space; " +
                    "a .dat file opened alone takes it from the .frd file beside it. With 3D output the result " +

@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks the cap mapping: a shell face closed along exactly one seam that ends in a pole - a degenerate edge, the apex
 #of a cone or the pole of a sphere - at one end and on a closed rim at the other, or in a pole at both ends, is meshed as
@@ -56,7 +56,7 @@
 #  cap seen from its pole (azimuth about the axis, radius the distance from the pole) with its block visible, the
 #  seam drawn red and the inner nodes without four quads marked red.
 #
-#  GearheadProMax.com -f cap_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Cap.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f cap_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Cap.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

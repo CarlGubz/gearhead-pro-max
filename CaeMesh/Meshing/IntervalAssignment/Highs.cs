@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+// Gearhead Mech Pro - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -39,7 +39,7 @@ namespace CaeMesh
         // Constructors
         /// <summary>
         /// The dll is loaded from the folder of this assembly before the first call. GmshCaller.exe finds it there by
-        /// itself, but GearheadProMax.exe, which runs from the folder above, would not.
+        /// itself, but GearheadMechPro.exe, which runs from the folder above, would not.
         /// </summary>
         static Highs()
         {

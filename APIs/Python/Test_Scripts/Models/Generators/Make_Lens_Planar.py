@@ -1,10 +1,10 @@
-#Gearhead Pro Max Python Script
+#Gearhead Mech Pro Python Script
 # Writes lens_planar.brep for Test_Model_Meshing_Lens_Planar.py through GmshCommon (OCC kernel), one part per shape at
 # x = 150 i: 14 planar faces of two corners (the model of the stage of the thin lens faces), then 16 planar faces of no
 # corner or one (the disc probe) and a cap of a sphere cut off by a plane, away from the seam and the poles of the
 # sphere. The helpers of Make_Cap_Faces.py beside this script are used.
 #
-#  GearheadProMax.com -u MM_TON_S_C --script Make_Lens_Planar.py -g No -x Yes -w <work folder>
+#  GearheadMechPro.com -u MM_TON_S_C --script Make_Lens_Planar.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

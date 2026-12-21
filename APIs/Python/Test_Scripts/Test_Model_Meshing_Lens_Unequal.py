@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks that a face with two corners whose sides are far too unequal for a lens grid is no lens face, as a sweep source
 #and as a shell face alike. A thin two-sided lens face asks for equal counts on its sides, so that its line across is
@@ -19,7 +19,7 @@
 #    sweep and 108 of 216 on the shell, where the lens grid then folded, and the meshing took 30 to 50 s);
 #  - the sweep is hexahedra only, of a worst scaled Jacobian of 0.5 at least, and the shell face quadrilaterals only.
 #
-#  GearheadProMax.com --script Test_Model_Meshing_Lens_Unequal.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com --script Test_Model_Meshing_Lens_Unequal.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

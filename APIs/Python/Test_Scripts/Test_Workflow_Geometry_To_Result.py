@@ -1,12 +1,12 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #The single workflow check: an imported geometry is meshed, given a material, a section, a step, a
 #boundary condition and a load, solved, read back, written as a solver input file and saved as a
 #.pmx. It is the one script that exercises the whole chain rather than one surface of it.
 #A geometry must be open before the script runs, and a CalculiX executable must be configured.
 #
-#  GearheadProMax.com -f cube.stl -u MM_TON_S_C --script Test_Workflow_Geometry_To_Result.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f cube.stl -u MM_TON_S_C --script Test_Workflow_Geometry_To_Result.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

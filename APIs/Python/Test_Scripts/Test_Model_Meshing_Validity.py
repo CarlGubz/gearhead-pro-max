@@ -1,5 +1,5 @@
-#Gearhead Pro Max Python Script
-#The Gearhead Pro Max object is available as 'pmx'
+#Gearhead Mech Pro Python Script
+#The Gearhead Mech Pro object is available as 'pmx'
 #
 #Checks that a mesh setup item is judged by the definition it carries now. The validity check only
 #ever narrows what it is given, so an item that reaches it invalid stays invalid, and an invalid item
@@ -10,7 +10,7 @@
 #The script opens a shell part and imports a solid one, because the difference between the two is what
 #a shell mesher can and cannot be defined on.
 #
-#  GearheadProMax.com -f open_shell.stl -u MM_TON_S_C --script Test_Model_Meshing_Validity.py -g No -x Yes -w <dir>
+#  GearheadMechPro.com -f open_shell.stl -u MM_TON_S_C --script Test_Model_Meshing_Validity.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 
