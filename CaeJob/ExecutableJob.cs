@@ -181,11 +181,8 @@ namespace CaeJob
                 throw new Exception("The mesher is busy.");
             //
             string tmpName = Path.GetFileName(Name);
-            _outputFileName = Path.Combine(_workDirectory, "_output_" + tmpName + ".txt");
-            _errorFileName = Path.Combine(_workDirectory, "_error_" + tmpName + ".txt");
-            //
-            if (File.Exists(_outputFileName)) File.Delete(_outputFileName);
-            if (File.Exists(_errorFileName)) File.Delete(_errorFileName);
+            _outputFileName = GetFreshLogFileName(_workDirectory, "_output_" + tmpName);
+            _errorFileName = GetFreshLogFileName(_workDirectory, "_error_" + tmpName);
             //
             ProcessStartInfo psi = new ProcessStartInfo();
             psi.CreateNoWindow = true;
@@ -233,6 +230,37 @@ namespace CaeJob
                 _exe.Close();
             }
         }
+        // The log of the previous run is deleted. A work directory synchronized by a cloud service (OneDrive, Dropbox)
+        // can hold that file locked or read-only, which must not stop the run, so a file name not in use is taken then
+        internal static string GetFreshLogFileName(string workDirectory, string baseName)
+        {
+            string fileName = Path.Combine(workDirectory, baseName + ".txt");
+            if (TryDeleteFile(fileName)) return fileName;
+            //
+            for (int i = 0; i < 100; i++)
+            {
+                string otherFileName = Path.Combine(workDirectory, baseName + "_" +
+                                                    Path.GetFileNameWithoutExtension(Path.GetRandomFileName()) + ".txt");
+                if (!File.Exists(otherFileName)) return otherFileName;
+            }
+            return null;    // the run goes on without a log file
+        }
+        private static bool TryDeleteFile(string fileName)
+        {
+            try
+            {
+                if (!File.Exists(fileName)) return true;
+                FileAttributes attributes = File.GetAttributes(fileName);
+                if ((attributes & FileAttributes.ReadOnly) != 0)
+                    File.SetAttributes(fileName, attributes & ~FileAttributes.ReadOnly);
+                File.Delete(fileName);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
         private void RunCompatible()
         {
             ProcessStartInfo psi = new ProcessStartInfo();
@@ -274,7 +302,12 @@ namespace CaeJob
             }
             else
             {
-                File.AppendAllText(_errorFileName, e.Data + Environment.NewLine);
+                // The reason a run failed is read back from this file; a file that cannot be written only loses it
+                try
+                {
+                    if (_errorFileName != null) File.AppendAllText(_errorFileName, e.Data + Environment.NewLine);
+                }
+                catch { }
                 AddDataToOutput(e.Data);
             }
         }
@@ -382,12 +415,13 @@ namespace CaeJob
                 lock (_myLock)
                 {
                     data = _sbOutput.ToString();
-                    //if (Tools.WaitForFileToUnlock(_outputFileName, 5000))
-                    if (_outputFileName != null)
+                    _sbOutput.Clear();
+                    // The output window gets the text also when the log file cannot be written
+                    try
                     {
-                        File.AppendAllText(_outputFileName, data);
-                        _sbOutput.Clear();
+                        if (_outputFileName != null) File.AppendAllText(_outputFileName, data);
                     }
+                    catch { }
                 }
                 AppendOutput?.Invoke(data);
             }
