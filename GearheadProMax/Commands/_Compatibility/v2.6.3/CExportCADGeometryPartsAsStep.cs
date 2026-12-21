@@ -1,0 +1,66 @@
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
+//
+// Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
+//
+// Source code: https://github.com/CarlGubz/gearhead-pro-max
+//
+// Contributors:
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using GearheadProMax;
+using CaeModel;
+using CaeMesh;
+using CaeGlobals;
+using FileInOut.Output;
+using GearheadProMax.Python.Journal;
+
+
+namespace GearheadProMax.Commands
+{
+    [PmxType(10290)]
+    class CExportCADGeometryPartsAsStep : PreprocessCommand, IExportFileCommand
+    {
+        // Variables                                                                                                                
+        [PmxKey(0)] private string[] _partNames;
+        [PmxKey(1)] private string _fileName;
+
+
+        // Properties                                                                                                               
+        public string FileName { get { return _fileName; } set { _fileName = value; } }
+        
+
+        // Constructor                                                                                                              
+        public CExportCADGeometryPartsAsStep(string[] partNames, string fileName)
+            :base("Export CAD geometry parts to .step files")
+        {
+            _partNames = partNames;
+            _fileName = Tools.GetLocalPath(fileName);
+        }
+
+
+        // Methods                                                                                                                  
+        public override bool Execute(Controller receiver)
+        {
+            receiver.ExportCADGeometryPartsAsStep(_partNames, Tools.GetGlobalPath(_fileName));
+            return true;
+        }
+        public override void ToPython(PythonJournalWriter writer)
+        {
+            string fileName = Tools.GetGlobalPath(_fileName);
+            GeometryExportFormatEnum inferredFormat;
+            string format = null;
+            if (!ExportFormatTools.TryGetGeometryFormat(fileName, out inferredFormat) || inferredFormat != GeometryExportFormatEnum.Step)
+                format = "format=" + PythonValueFormatter.Format(GeometryExportFormatEnum.Step.ToString());
+            writer.Statement(writer.Call("pmx", "export_geometry", PythonValueFormatter.List(_partNames), writer.OutputPath(fileName), format));
+            writer.CountEmittedCommand();
+        }
+        public override string GetCommandString()
+        {
+            return base.GetCommandString() + _fileName + ": " + _partNames.ToShortString();
+        }
+    }
+}

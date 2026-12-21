@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- A Release build compiles the managed assemblies of lib ahead of time (ReadyToRun) with crossgen2, so that the start
+       and the first open do not wait for the JIT compiler; the runtime still compiles a method again when it is called
+       often. The images are made in obj\ from the IL each assembly is built or restored with and copied over the IL in
+       lib after every build. An image is made again when its IL is newer or is another file than the one it was made
+       of, which a stamp beside it names, since a package restored in another version can be older than the image.
+       crossgen2 is the pack of the runtime the SDK carries, downloaded by a PackageDownload of a Release build, and
+       compiles against that runtime; without either the IL is left as it is. Debug stays IL, so that the edit-build
+       loop does not wait for it.
+       Left out: msvcm90, a mixed-mode C++/CLI assembly crossgen2 cannot compile, and System.Management, whose assembly in
+       lib is the stub for other systems - the runtime loads the one of lib\runtimes\win. -->
+  <PropertyGroup>
+    <GearheadProMaxReadyToRun Condition="'$(GearheadProMaxReadyToRun)' == '' and '$(Configuration)' == 'Release'">true</GearheadProMaxReadyToRun>
+    <GearheadProMaxReadyToRunTool Condition="'$(GearheadProMaxReadyToRunTool)' == ''">$(NuGetPackageRoot)microsoft.netcore.app.crossgen2.win-x64\$(BundledNETCoreAppPackageVersion)\tools\crossgen2.exe</GearheadProMaxReadyToRunTool>
+    <GearheadProMaxReadyToRunCoreFolder>$([MSBuild]::EnsureTrailingSlash('$(NetCoreRoot)'))shared\Microsoft.NETCore.App\$(BundledNETCoreAppPackageVersion)</GearheadProMaxReadyToRunCoreFolder>
+    <GearheadProMaxReadyToRunDesktopFolder>$([MSBuild]::EnsureTrailingSlash('$(NetCoreRoot)'))shared\Microsoft.WindowsDesktop.App\$(BundledNETCoreAppPackageVersion)</GearheadProMaxReadyToRunDesktopFolder>
+    <_GearheadProMaxReadyToRunAvailable Condition="Exists('$(GearheadProMaxReadyToRunTool)') and Exists('$(GearheadProMaxReadyToRunCoreFolder)') and Exists('$(GearheadProMaxReadyToRunDesktopFolder)')">true</_GearheadProMaxReadyToRunAvailable>
+    <GearheadProMaxReadyToRunNames>$(AssemblyName);APIs;CaeGlobals;CaeJob;CaeMesh;CaeModel;CaeResults;GmshCommon;GearheadProMax.LegacyImport;ThreeMF;UserControls;vtkControl;UnitsNet;FastColoredTextBox;ZedGraph;CommandLine;NCalc;Python.Runtime;MessagePack;MessagePack.Annotations;ZstdSharp;QuantumConcepts.Formats.StereoLithography;Microsoft.NET.StringTools</GearheadProMaxReadyToRunNames>
+  </PropertyGroup>
+
+  <!-- Selected before the incremental clean, so that the images and their stamps are files of the build that Clean deletes -->
+  <Target Name="SelectReadyToRunAssemblies" BeforeTargets="_CleanGetCurrentAndPriorFileWrites" Condition="'$(GearheadProMaxReadyToRun)' == 'true'">
+    <PropertyGroup>
+      <GearheadProMaxReadyToRunFolder>$(ProjectDir)$(IntermediateOutputPath)r2r\</GearheadProMaxReadyToRunFolder>
+    </PropertyGroup>
+    <ItemGroup>
+      <_GearheadProMaxReadyToRunCandidate Include="@(IntermediateAssembly->'%(FullPath)')" />
+      <_GearheadProMaxReadyToRunCandidate Include="@(ReferenceCopyLocalPaths->'%(FullPath)')"
+                                    Condition="'%(ReferenceCopyLocalPaths.Extension)' == '.dll' and '%(ReferenceCopyLocalPaths.DestinationSubDirectory)' == ''" />
+      <_GearheadProMaxReadyToRunName Include="$(GearheadProMaxReadyToRunNames)" />
+      <_GearheadProMaxReadyToRunCandidateByName Include="@(_GearheadProMaxReadyToRunCandidate->'%(Filename)')" Path="%(FullPath)" />
+      <_GearheadProMaxReadyToRunLeftOut Include="@(_GearheadProMaxReadyToRunCandidateByName)" Exclude="@(_GearheadProMaxReadyToRunName)" />
+      <_GearheadProMaxReadyToRunSelected Include="@(_GearheadProMaxReadyToRunCandidateByName)" Exclude="@(_GearheadProMaxReadyToRunLeftOut)" />
+      <GearheadProMaxReadyToRunAssembly Include="@(_GearheadProMaxReadyToRunSelected->'%(Path)')" />
+      <GearheadProMaxReadyToRunAssembly>
+        <Image>$(GearheadProMaxReadyToRunFolder)%(Filename)%(Extension)</Image>
+        <Stamp>$(GearheadProMaxReadyToRunFolder)%(Filename)%(Extension).input</Stamp>
+      </GearheadProMaxReadyToRunAssembly>
+      <FileWrites Include="@(GearheadProMaxReadyToRunAssembly->'%(Image)');@(GearheadProMaxReadyToRunAssembly->'%(Stamp)')" />
+    </ItemGroup>
+    <Message Importance="normal" Text="ReadyToRun: @(GearheadProMaxReadyToRunAssembly->'%(Filename)', ' ')" />
+    <Warning Condition="'$(_GearheadProMaxReadyToRunAvailable)' != 'true'"
+             Text="The assemblies are left as IL: crossgen2 or the runtime $(BundledNETCoreAppPackageVersion) it compiles against was not found." />
+  </Target>
+
+  <!-- The stamp names the IL an image is made of and its time; it is written again, and so makes the image old, when the IL
+       changes or another file is used, so that each image is compared with its own stamp only -->
+  <Target Name="WriteReadyToRunStamps" AfterTargets="MoveAssembliesToLibAndCheckSchema"
+          DependsOnTargets="SelectReadyToRunAssemblies"
+          Condition="'$(GearheadProMaxReadyToRun)' == 'true' and '$(_GearheadProMaxReadyToRunAvailable)' == 'true'">
+    <MakeDir Directories="$(GearheadProMaxReadyToRunFolder)" />
+    <WriteLinesToFile File="%(GearheadProMaxReadyToRunAssembly.Stamp)"
+                      Lines="%(GearheadProMaxReadyToRunAssembly.Identity)|%(GearheadProMaxReadyToRunAssembly.ModifiedTime)"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <!-- Run once for each assembly, which is compared with its own stamp. An image is made under a temporary name and moved
+       into place, so that an interrupted run leaves no image -->
+  <Target Name="CompileReadyToRunImages" AfterTargets="WriteReadyToRunStamps"
+          DependsOnTargets="SelectReadyToRunAssemblies"
+          Condition="'$(GearheadProMaxReadyToRun)' == 'true' and '$(_GearheadProMaxReadyToRunAvailable)' == 'true'"
+          Inputs="%(GearheadProMaxReadyToRunAssembly.Stamp)" Outputs="%(GearheadProMaxReadyToRunAssembly.Image)">
+    <Delete Files="%(GearheadProMaxReadyToRunAssembly.Image).tmp" />
+    <Exec Command="&quot;$(GearheadProMaxReadyToRunTool)&quot; &quot;%(GearheadProMaxReadyToRunAssembly.Identity)&quot; -o &quot;%(GearheadProMaxReadyToRunAssembly.Image).tmp&quot; --targetos windows --targetarch x64 -O -r &quot;$(GearheadProMaxReadyToRunCoreFolder)\*.dll&quot; -r &quot;$(GearheadProMaxReadyToRunDesktopFolder)\*.dll&quot; -r &quot;$(TargetDir)lib\*.dll&quot;"
+          StandardOutputImportance="low" />
+    <Move SourceFiles="%(GearheadProMaxReadyToRunAssembly.Image).tmp" DestinationFiles="%(GearheadProMaxReadyToRunAssembly.Image)" />
+  </Target>
+
+  <Target Name="CopyReadyToRunImagesToLib" AfterTargets="CompileReadyToRunImages"
+          DependsOnTargets="SelectReadyToRunAssemblies"
+          Condition="'$(GearheadProMaxReadyToRun)' == 'true' and '$(_GearheadProMaxReadyToRunAvailable)' == 'true'">
+    <Copy SourceFiles="@(GearheadProMaxReadyToRunAssembly->'%(Image)')" DestinationFolder="$(TargetDir)lib" Retries="$(CopyRetryCount)"
+          RetryDelayMilliseconds="$(CopyRetryDelayMilliseconds)" />
+  </Target>
+</Project>
