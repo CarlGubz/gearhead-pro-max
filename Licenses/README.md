@@ -24,6 +24,10 @@ only when that mesher's binary is actually present in the base folder.
 | zlib 1.2.11 | `Meshers\Netgen\zlib.dll` | zlib License | license notice in the vendored `zlib.h` |
 | HiGHS 1.16.0 | `lib\highs.dll`, vendored in `ThirdParty/highs/` | MIT, with pdqsort under the zlib License compiled in | `share/doc/HIGHS/LICENSE.txt` and `highs.exe --notice` of the release archive at github.com/ERGO-Code/HiGHS, see [highs/NOTICE.md](highs/NOTICE.md) |
 | VTK 9.7.1, patched | `lib\vtk*-9.7.dll`, built from vtk.org sources; `lib\vtkNative.dll` is built from `vtkNative/` in this repository | BSD-3-Clause; the libraries bundled in VTK under their own permissive licenses | `Copyright.txt` and `ThirdParty/*/vtk*/` licenses of the VTK 9.7.1 sources; see [vtk/NOTICE.md](vtk/NOTICE.md) |
+| CalculiX CrunchiX 2.22 | `Solver\ccx_dynamic.exe`, vendored in `ThirdParty/base/Solver/` from the PrePoMax v3.0.0 release | GPL-2.0 | `README_Install` beside it; source at http://www.dhondt.de/ccx_2.22.src.tar.bz2; see [calculix/NOTICE.md](calculix/NOTICE.md) |
+| Intel oneMKL 2022.2 and Intel OpenMP runtime | `Solver\mkl_*.2.dll`, `Solver\libiomp5md.dll`, vendored in `ThirdParty/base/Solver/` | Intel Simplified Software License (Version October 2022); redistribution of the unmodified binaries only | Intel's PDF at https://cdrdv2.intel.com/v1/dl/getContent/749362; see [intel/NOTICE.md](intel/NOTICE.md) |
+| Python 3.12.10 (embedded) with pip 25.0.1 | `Python\`, vendored in `ThirdParty/base/Python/` from the PrePoMax v3.0.0 release | PSF License; pip MIT (in its `dist-info`) | [python/LICENSE.txt](python/LICENSE.txt), the `LICENSE.txt` of the Python 3.12 embeddable package |
+| Sample models, BidirectionalMeshConverter | `Models\`, `Tools\`, vendored in `ThirdParty/base/` from the PrePoMax v3.0.0 release | GPL-3.0, as part of the PrePoMax release | https://prepomax.fs.um.si/downloads/ |
 
 Gmsh, Mmg and QuadWild are all GPL/LGPL v3-compatible with PrePoMax's own GPL-3.0, so bundling them
 raises no license-compatibility question. Mmg's own LICENSE requires that both `COPYING.LESSER`

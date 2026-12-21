@@ -686,8 +686,25 @@ copy "$(SolutionDir)ThirdParty\quadwild-bimdf\quad_from_patches.exe" "$(TargetDi
 copy "$(SolutionDir)ThirdParty\quadwild-bimdf\README_release.md" "$(TargetDir)Meshers\QuadWild\README_release.md"
 xcopy /D /Y /I /E "$(SolutionDir)ThirdParty\quadwild-bimdf\config" "$(TargetDir)Meshers\QuadWild\config"
 
+rem The base folders Models, Solver (CalculiX), Python and Tools are vendored in ThirdParty\base, so every build carries
+rem them. Their binaries are Git LFS files: a clone without git lfs pull holds small pointer files, which must not ship.
+IF NOT EXIST "$(SolutionDir)ThirdParty\base\Solver\ccx_dynamic.exe" (echo error GHBASE: ThirdParty\base\Solver\ccx_dynamic.exe is missing. &amp; EXIT 1)
+IF NOT EXIST "$(SolutionDir)ThirdParty\base\Python\python312.dll" (echo error GHBASE: ThirdParty\base\Python\python312.dll is missing. &amp; EXIT 1)
+for %%F in ("$(SolutionDir)ThirdParty\base\Solver\ccx_dynamic.exe" "$(SolutionDir)ThirdParty\base\Python\python312.dll") do IF %%~zF LSS 100000 (echo error GHBASE: %%~nxF in ThirdParty\base is a Git LFS pointer file, not the binary. Run git lfs pull and build again. &amp; EXIT 1)
+rem No /PURGE: files added to these folders in the output, such as Python packages, are kept
+for %%D in (Models Solver Python Tools) do (
+  robocopy "$(SolutionDir)ThirdParty\base\%%D" "$(TargetDir)%%D" /E /NJH /NJS /NDL /NFL /NP
+  IF ERRORLEVEL 8 EXIT 1
+)
+VER &gt; NUL
+
 rem License texts that must travel with the distributed binaries
 copy "$(SolutionDir)LICENSE" "$(TargetDir)LICENSE"
+IF EXIST "$(TargetDir)Solver\ccx_dynamic.exe" copy "$(SolutionDir)Licenses\calculix\GPL-2.0.txt" "$(TargetDir)Solver\CalculiX-GPL-2.0.txt"
+IF EXIST "$(TargetDir)Solver\ccx_dynamic.exe" copy "$(SolutionDir)Licenses\calculix\NOTICE.md" "$(TargetDir)Solver\CalculiX-NOTICE.md"
+IF EXIST "$(TargetDir)Solver\mkl_core.2.dll" copy "$(SolutionDir)Licenses\intel\LICENSE.txt" "$(TargetDir)Solver\Intel-Simplified-Software-License.txt"
+IF EXIST "$(TargetDir)Solver\mkl_core.2.dll" copy "$(SolutionDir)Licenses\intel\NOTICE.md" "$(TargetDir)Solver\Intel-NOTICE.md"
+IF EXIST "$(TargetDir)Python\python312.dll" copy "$(SolutionDir)Licenses\python\LICENSE.txt" "$(TargetDir)Python\LICENSE.txt"
 IF EXIST "$(TargetDir)lib\gmsh-*.dll" copy "$(SolutionDir)Licenses\gmsh\LICENSE.txt" "$(TargetDir)lib\gmsh-LICENSE.txt"
 IF EXIST "$(TargetDir)lib\gmsh-*.dll" copy "$(SolutionDir)Licenses\gmsh\CREDITS.txt" "$(TargetDir)lib\gmsh-CREDITS.txt"
 IF EXIST "$(TargetDir)lib\highs.dll" copy "$(SolutionDir)Licenses\highs\LICENSE.txt" "$(TargetDir)lib\highs-LICENSE.txt"

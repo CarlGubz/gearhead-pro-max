@@ -61,3 +61,24 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+###############################################################################
+# Git LFS: the binaries of the base folders (Models, Solver, Python, Tools)
+# vendored in ThirdParty/base. Text files there stay in plain git.
+###############################################################################
+ThirdParty/base/**/*.dll filter=lfs diff=lfs merge=lfs -text
+ThirdParty/base/**/*.exe filter=lfs diff=lfs merge=lfs -text
+ThirdParty/base/**/*.pyd filter=lfs diff=lfs merge=lfs -text
+ThirdParty/base/**/*.whl filter=lfs diff=lfs merge=lfs -text
+ThirdParty/base/**/*.cat filter=lfs diff=lfs merge=lfs -text
+ThirdParty/base/**/*.pmx filter=lfs diff=lfs merge=lfs -text
+ThirdParty/base/**/*.unv filter=lfs diff=lfs merge=lfs -text
+ThirdParty/base/**/*.[Ss][Tt][Ll] filter=lfs diff=lfs merge=lfs -text
+ThirdParty/base/**/*.[Ss][Tt][Ee][Pp] filter=lfs diff=lfs merge=lfs -text
+ThirdParty/base/**/*.[Ss][Tt][Pp] filter=lfs diff=lfs merge=lfs -text
+ThirdParty/base/**/*.inp filter=lfs diff=lfs merge=lfs -text
+ThirdParty/base/**/*.png binary
+ThirdParty/base/**/*.gif binary
+ThirdParty/base/**/*.ico binary
+# Byte-exact copies of the upstream Python library: no line ending conversion
+ThirdParty/base/Python/** -text

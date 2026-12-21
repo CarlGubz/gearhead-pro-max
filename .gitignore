@@ -269,3 +269,6 @@ CLAUDE.md
 .claude/
 /Dev/
 /CaeMesh/Meshing/Gmsh/Sweep/Roadmap.md
+
+# The base folders vendored in ThirdParty/base are kept whole (pip vendors source code in folders named packages)
+!ThirdParty/base/**/packages/*

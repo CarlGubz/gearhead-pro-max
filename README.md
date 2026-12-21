@@ -38,9 +38,11 @@ loads, contact, CalculiX analyses, results, the Python API and the automation (M
 1. Install **Visual Studio 2026** with the *.NET desktop development* and *Desktop development with C++* workloads.
    The second one must include *C++ CMake tools for Windows*.
 2. Open `GearheadMechPro.sln`. Set the platform to **x64** and press **Start**.
-3. Copy the `Models`, `Solver`, `Python`, `Tools` and `Help` folders of a released base folder into
-   `GearheadMechPro\bin\x64\<Configuration>` (see [Running and setting up CalculiX](#running-and-setting-up-calculix)).
-4. Start `GearheadMechPro.exe`. Set the CalculiX executable in **Tools → Settings → Solver**.
+3. The build copies the `Models`, `Solver` (CalculiX), `Python` and `Tools` folders from
+   [ThirdParty/base/](ThirdParty/base/README.md) into `GearheadMechPro\bin\x64\<Configuration>`. They are Git LFS
+   files: clone with Git LFS installed, or run `git lfs pull`.
+4. Start `GearheadMechPro.exe`. Set the CalculiX executable in **Tools → Settings → Solver** to
+   `Solver\ccx_dynamic.exe`.
 5. Import a STEP or STL file, mesh it, add a material, a step, boundary conditions and loads, then run it.
    Save with **File → Save**: the model is written as a `.ghp` file.
 
@@ -251,7 +253,8 @@ The full feature set:
 
 ## Building in Visual Studio
 
-1. Download or clone this repository and extract it, for example to `C:\Dev\GearheadMechPro`.
+1. Install [Git LFS](https://git-lfs.com/) (`git lfs install`), then clone this repository, for example to
+   `C:\Dev\GearheadMechPro`. A ZIP download from GitHub does not contain the Git LFS binaries of `ThirdParty\base`.
 2. Open the solution **`GearheadMechPro.sln`**.
 3. Main menu **Build → Configuration Manager**: select **x64** as the *Active solution platform*.
 4. Press **Start**. The first build downloads the VTK SDK (see below), builds `vtkNative`, builds every project
@@ -265,6 +268,10 @@ GearheadMechPro.com        Gearhead Mech Pro (console host for batch runs)
 Register-GearheadFileTypes.ps1
 lib\                      GearheadMechPro.dll and every other assembly, VTK, Gmsh, HiGHS
 Meshers\                  Netgen, Mmg, QuadWild
+Models\                   Sample models                       ┐
+Solver\                   CalculiX 2.22, Intel oneMKL runtime  │ copied from ThirdParty\base
+Python\                   Embedded Python 3.12                 │
+Tools\                    Mesh converter, .odb converter       ┘
 Help\                     Python API help and the agent skill
 LICENSE
 ```
@@ -335,9 +342,11 @@ This is only needed to change the VTK version or its patches.
 
 ## Running and setting up CalculiX
 
-The build does not produce the `Models`, `Solver` (CalculiX), `Python` (an embedded Python 3.12 with
-`python312.dll`), `Tools` and `Help` folders. Copy them from a released base folder of the 3.x series, available at
-https://prepomax.fs.um.si/, into the output folder. Then, in
+Every build copies the base folders into the output folder from [ThirdParty/base/](ThirdParty/base/README.md),
+where they are vendored from the PrePoMax v3.0.0 release: `Models` (sample models), `Solver` (CalculiX 2.22 with the
+Intel oneMKL runtime), `Python` (an embedded Python 3.12 with `python312.dll`) and `Tools` (the bidirectional mesh
+converter and the `.odb` converter). Their binaries are stored with Git LFS, and the build stops with
+`error GHBASE` if it finds pointer files in their place: run `git lfs pull`. Then, in
 **Tools → Settings → Solver**, set:
 
 * the **work directory**, or *Use model file folder as work directory* = Yes, and
@@ -428,7 +437,7 @@ executable that no longer exists. There is no need to unregister with the old sc
 | `GearheadMechPro.LegacyImport/` | Reader of files written by old versions with the binary formatter |
 | `AgentSkill/` | Skill for AI assistants using the MCP endpoint |
 | `Tools/` | `Register-GearheadFileTypes.ps1` |
-| `ThirdParty/`, `Licenses/` | Vendored mesher binaries and their licenses |
+| `ThirdParty/`, `Licenses/` | Vendored mesher binaries, the base folders in `ThirdParty/base/` (Models, Solver, Python, Tools; Git LFS), and their licenses |
 
 ---
 
@@ -490,7 +499,9 @@ Gearhead Mech Pro is based on code Copyright © 2016–2026 Matej Borovinšek an
 the **GNU General Public License v3**. See [LICENSE](LICENSE). The copyright notices in the source files are kept.
 If you distribute a build, you must also make the source code, with these modifications, available under the GPL v3.
 
-It ships third-party binaries that are not built from this repository: Gmsh (GPL-2.0-or-later, with an exception),
+It ships third-party binaries that are not built from this repository: CalculiX 2.22 (GPL-2.0) with the Intel
+oneMKL and OpenMP runtime (Intel Simplified Software License, redistributed unmodified), Python 3.12 (PSF License),
+Gmsh (GPL-2.0-or-later, with an exception),
 Mmg (LGPL-3.0-or-later), HiGHS (MIT), QuadWild-BiMDF (GPL-3.0) and NetGenMesher (LGPL-2.1,
 https://github.com/PrePoMax/NetgenMesher). NetGenMesher in turn links Netgen, OpenCASCADE and pthreads-win32 (all
 LGPL-2.1). Their license texts live in [Licenses/](Licenses/), and the build copies them next to the binaries they

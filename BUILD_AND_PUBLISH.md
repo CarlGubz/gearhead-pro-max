@@ -88,8 +88,10 @@ $msbuild
 ## 3. First build after a clone
 
 ```powershell
+git lfs install
 git clone https://github.com/CarlGubz/gearhead-pro-max.git
 cd gearhead-pro-max
+git lfs pull     # the binaries of ThirdParty\base; a clone made with Git LFS installed already has them
 
 $msbuild = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
 & $msbuild GearheadMechPro.sln -restore -p:Configuration=Debug -p:Platform=x64 -m
@@ -99,13 +101,14 @@ The first build:
 
 1. restores the NuGet packages (`-restore`);
 2. downloads the VTK SDK into `vtkNative\sdk` and configures `vtkNative` with CMake into `vtkNative\build`;
-3. builds every project, moves the assemblies into `lib`, and copies the meshers, licenses and help;
+3. builds every project, moves the assemblies into `lib`, and copies the meshers, licenses and help, and the base
+   folders `Models`, `Solver` (CalculiX), `Python` and `Tools` from `ThirdParty\base`;
 4. runs `PmxTool schema --check` against `Schema_Snapshot.txt`, which fails the build if a stored type changed.
 
 Later builds skip the downloads and only rebuild what changed.
 
-Then copy the `Models`, `Solver`, `Python`, `Tools` and `Help` folders from a released 3.x base folder
-(https://prepomax.fs.um.si/) into `GearheadMechPro\bin\x64\Debug`, and start the application:
+The build stops with `error GHBASE` if `ThirdParty\base` holds Git LFS pointer files in place of the binaries: run
+`git lfs pull` and build again. Then start the application:
 
 ```powershell
 .\GearheadMechPro\bin\x64\Debug\GearheadMechPro.exe
@@ -229,15 +232,8 @@ The result:
 
 > robocopy returns exit code 1 when it copied files. That is success: only codes 8 and higher are errors.
 
-To include the base folders (`Models`, `Solver`, `Python`, `Tools`) in the release, copy them into
-`$folder` before the `Compress-Archive` line:
-
-```powershell
-$base = "C:\path\to\base folder"
-foreach ($name in "Models", "Solver", "Python", "Tools") {
-    robocopy "$base\$name" "$folder\$name" /E /NJH /NJS /NDL /NFL /NP | Out-Null
-}
-```
+The base folders `Models`, `Solver` (CalculiX), `Python` and `Tools` are already in the release: the build copies them
+from `ThirdParty\base` (see [ThirdParty/base/README.md](ThirdParty/base/README.md)), with their license texts.
 
 ### 6.4 Using the release on another computer
 
@@ -245,7 +241,7 @@ foreach ($name in "Models", "Solver", "Python", "Tools") {
    `C:\Programs\GearheadMechPro`. Keep the folder structure: `GearheadMechPro.exe` needs `lib` beside it.
 2. Start `GearheadMechPro.exe`.
 3. Optional: run `Register-GearheadFileTypes.ps1` to open `.ghp` (and `.ghpm`) files with the application.
-4. Set the CalculiX executable in **Tools → Settings → Solver**.
+4. Set the CalculiX executable in **Tools → Settings → Solver** to `Solver\ccx_dynamic.exe` in the release folder.
 
 The computer needs Windows 10 or 11 (x64) with OpenGL 3.2 or newer. It does not need .NET.
 
@@ -510,8 +506,9 @@ not precompiled. Build with `-restore`, which downloads crossgen2, or turn it of
 
 ## 14. Before you hand a release to someone
 
-* **CalculiX and the base folders.** The release has no `Solver`, `Models`, `Python` or `Tools` folder unless you
-  add them (section 6.3). Without a solver, models can be built and meshed but not analysed.
+* **CalculiX and the base folders.** Check that the release has `Solver\ccx_dynamic.exe` (about 46 MB, not a
+  small Git LFS pointer file), `Python\python312.dll`, `Models` and `Tools`. The build copies them from
+  `ThirdParty\base` and stops if the LFS files are missing.
 * **License.** Gearhead Mech Pro is GPL v3 (see [LICENSE](LICENSE)). If you distribute a build, make the source code
   with your changes available under the GPL v3, for example by pushing it to the public repository. The third-party
   license texts are already copied into the release by the build.
