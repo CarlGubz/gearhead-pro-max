@@ -7,7 +7,7 @@ loads, contact, CalculiX analyses, results, the Python API and the automation (M
 | | |
 |---|---|
 | **Name** | *Gearhead Pro Max* everywhere: the title bar, the splash screen, the dialogs and messages, the file version info, the Python and MCP help texts, the launchers `GearheadProMax.exe` and `GearheadProMax.com`, and the solution, projects, namespaces and assemblies. |
-| **Colors** | A gunmetal and signal orange interface: dark menu bar and status bar, light steel tool bars, orange hover and selection, a steel gradient behind the 3D view, new default part colors and highlight colors, a new application icon and splash header. |
+| **Ribbon and colors** | A dark ribbon in place of the menu bar - header bar, workspace box, tabs and groups of large buttons - in charcoal with a teal accent, a steel gradient behind the 3D view, new default part colors and highlight colors, a new application icon and splash header. |
 | **File type** | `.ghpm`, the **Gearhead Pro Max model**: the native model file. It uses the same container as `.pmx` files (PrePoMax models), so the two formats are interchangeable both ways. |
 
 ---
@@ -113,25 +113,52 @@ To add another model extension, edit this class only.
 
 ## The Gearhead color theme
 
-The theme lives in [`UserControls/Theme/GearheadTheme.cs`](UserControls/Theme/GearheadTheme.cs). `Program.Main`
-calls `GearheadTheme.Install()`, which sets a `ToolStripProfessionalRenderer` with the Gearhead color table for the
-UI thread. That renderer paints every menu, tool bar, status bar and context menu. `FrmMain` calls
-`GearheadTheme.Apply(this)` to color its strips and splitters.
+The theme lives in [`UserControls/Theme/`](UserControls/Theme/): `GearheadTheme.cs` (colors and strip renderers),
+`ThemeImages.cs` (icons for the dark frame) and `GearheadRibbon.cs` (the ribbon).
 
-| Role | Color | Hex |
+### The ribbon
+
+The main window has a ribbon in place of the menu bar:
+
+* **Header bar**: logo and product name, **File** (the whole File menu), Save, Undo, Redo and a tab with the name of
+  the open document.
+* **Workspace box**: *Geometry*, *FE Model* or *Results*, the same views as the tabs of the model tree. Choosing one
+  switches the view and selects the matching ribbon tab.
+* **Tabs**: one for each menu (Edit, View, Geometry, Mesh, Model, Property, Interaction, Distribution, Amplitude,
+  Initial Condition, Step, Analysis, Results, Tools, Help). A sub menu is a group of its own, captioned with its
+  name, that shows up to four large buttons (Create, Edit, Duplicate and Delete first). The caption under a group
+  (for example *Material ⌄*) opens every command of the group. When a tab does not fit the window, its widest groups
+  become single buttons that open the group.
+
+Every ribbon button mirrors a menu item: it runs the item's own command, and it is enabled, checked and shown as the
+item is. The menu bar is still in the form, hidden, so every keyboard shortcut works as before. The tool bars with
+the views, the *Color by* and *Symbols* boxes and the result controls stay under the ribbon, painted dark.
+
+### Light and dark modes
+
+The moon button in the header bar (after Redo) switches to the **dark mode**; in the dark mode a sun switches back to
+the **light mode**, the default. The choice is kept in `ui-theme.txt` beside `settings.json`, so the stored settings
+keep their format. The mode covers the ribbon, its drop-downs, the tool bars under it and the status bar; the header
+bar is dark in both modes.
+
+| Role | Light | Dark |
 |---|---|---|
-| Frame: menu bar, status bar | Gunmetal | `#1E2833` |
-| Frame hover | Gunmetal light | `#303E4D` |
-| Text on the frame | Frost | `#F0F3F6` |
-| Accent: selection, borders, frame line | Signal orange | `#F28C28` |
-| Accent border | Burnt orange | `#D16D12` |
-| Hover on light surfaces | Orange tint | `#FDE7CF` |
-| Pressed / checked | Orange pressed | `#F9C48C` |
-| Tool bars | Steel light → steel | `#EEF1F4` → `#DCE2E8` |
-| Drop-downs and panels | Panel | `#F4F6F8` |
-| Splitters | Splitter | `#C8D0D8` |
-| 3D view background (gradient) | Steel blue → near white | `#C4CFDA` → `#F3F5F7` |
-| 3D view background (solid) | Steel white | `#ECEFF2` |
+| Header bar | `#3A3634` | `#211E1C` |
+| Behind the panels | `#EAE9E8` | `#37322E` |
+| Panels: workspace box, ribbon, tool bars, drop-downs | `#F6F7F9` | `#2E2A27` |
+| Panel borders / lines inside | `#DCDADB` / `#E7E7E7` | `#49443F` / `#3C3733` |
+| Hover / pressed | `#E8EDEF` / `#D6E1E5` | `#403B37` / `#4E4843` |
+| Selected tab, checked button, hovered menu item | `#CDEAF0`, text `#1F5E68` | `#014F5B`, text `#E8F6F8` |
+| Accent line, border of the checked state | `#2C8F98` | `#079AB0` |
+| Text / captions / disabled | `#3C3C3E` / `#8E8E90` / `#A6A6A8` | `#E4E1DF` / `#9F9A95` / `#6E6964` |
+| Status bar | `#F6F7F9` | `#211E1C` |
+
+Light strips in dialogs use the teal tints `#D6EEF2` (hover) and `#A9DCE5` (pressed). The 3D view keeps its steel
+gradient `#C4CFDA` → `#F3F5F7` (solid `#ECEFF2`).
+
+The application icons are 16 pixel images drawn for a light background. They are scaled to 24 pixels in the ribbon,
+and in the dark mode their gray and black strokes are lightened; a command without an icon gets a drawn glyph, and Create,
+Edit, Duplicate and Delete get a badge on the icon of their item.
 
 Model colors (**Tools → Settings → Colors**):
 

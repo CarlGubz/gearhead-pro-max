@@ -104,6 +104,7 @@ namespace GearheadProMax
         private bool _restoringSidePanelsState;
         private KeyboardHook _keyboardHook;
         private Dictionary<ViewGeometryModelResults, int> _selectedSymbolIndex;
+        private GearheadRibbon _ribbon;
         private Stack<bool[]> _prevMenuStates;
         private bool _closeAfterRegeneration;
         // The error a script or a regeneration started with -g Yes -x No failed with, which leaves the window open
@@ -305,6 +306,7 @@ namespace GearheadProMax
             duplicateResultHistoryOutputMenuItem.Click += tsmiDuplicateResultHistoryOutput_Click;
             tsmiResultHistoryOutput.DropDownItems.Insert(2, duplicateResultHistoryOutputMenuItem);
             InitializeViewportContextMenu();
+            InitializeRibbon();
             //SettingsContainer settings = new SettingsContainer();
             //settings.LoadFromFile();
             //if (settings.General.Maximized)
@@ -9532,6 +9534,157 @@ namespace GearheadProMax
             _vtk.SetWidgetHighlightLocked(false);
         }
         // Viewport background
+        // The ribbon replaces the menu bar and the file tool bar. Its tabs are the menus of the main menu and its buttons
+        // mirror their items, so every command keeps its handler, its enabled state and its shortcut. The menu bar stays
+        // in the form, hidden, for the shortcuts and for the code that reads its state. The other tool bars - views,
+        // symbols and the result controls - stay under the ribbon, painted dark.
+        private void InitializeRibbon()
+        {
+            // The light or dark mode chosen last time
+            GearheadTheme.Mode = LoadThemeMode();
+            _ribbon = new GearheadRibbon();
+            _ribbon.ProductTitle = Globals.ProductName;
+            try
+            {
+                using (Icon icon = new Icon(this.Icon, 32, 32)) _ribbon.Logo = icon.ToBitmap();
+            }
+            catch (Exception) { }
+            _ribbon.FileMenu = tsmiFile;
+            _ribbon.HeaderCommands = new ToolStripMenuItem[] { tsmiSave, tsmiUndo, tsmiRedo };
+            _ribbon.IsBlocked = () => menuStripMain.DisableMouseButtons || IsBusyForUserInput();
+            _ribbon.GetDocumentName = GetRibbonDocumentName;
+            // Workspaces: the three views of the model tree
+            _ribbon.Workspaces.Add(new RibbonWorkspace { Text = "Geometry", Glyph = RibbonGlyph.Cube, TabText = "Geometry" });
+            _ribbon.Workspaces.Add(new RibbonWorkspace { Text = "FE Model", Glyph = RibbonGlyph.Mesh, TabText = "Model" });
+            _ribbon.Workspaces.Add(new RibbonWorkspace { Text = "Results", Glyph = RibbonGlyph.Results, TabText = "Results" });
+            _ribbon.GetWorkspace = () =>
+            {
+                if (_controller == null) return -1;
+                switch (_controller.CurrentView)
+                {
+                    case ViewGeometryModelResults.Geometry: return 0;
+                    case ViewGeometryModelResults.Model: return 1;
+                    case ViewGeometryModelResults.Results: return 2;
+                    default: return -1;
+                }
+            };
+            _ribbon.SetWorkspace = index =>
+            {
+                if (_controller == null || _modelTree == null) return;
+                ViewType viewType = index == 0 ? ViewType.Geometry : (index == 1 ? ViewType.Model : ViewType.Results);
+                ModelTree_ViewEvent(viewType);
+            };
+            // Drop downs whose items are switched one after another stay open, as in the menu
+            _ribbon.KeepOpenDropDowns.Add(tsmiColorAnnotations);
+            _ribbon.KeepOpenDropDowns.Add(tsmiViewItems);
+            // Tabs: one for each menu but File, which is in the header
+            int iconSize = (int)Math.Round(24 * DeviceDpi / 96f);
+            HashSet<ToolStripMenuItem> dropDownOnly = new HashSet<ToolStripMenuItem> { tsmiUserViews, tsmiOpenRecent };
+            Dictionary<string, string> captions = new Dictionary<string, string>
+            {
+                { "Edit|Undo", "Undo" },
+                { "Edit|Edit History", "History" },
+                { "Edit|Regenerate History", "Regenerate" },
+                { "View|User Views", "Navigate" },
+                { "View|Zoom to Fit", "Navigate" },
+                { "View|Wireframe", "Display" },
+                { "View|Section View", "Views" },
+                { "View|Show All", "Visibility" },
+                { "View|Undeformed", "Result Plot" },
+                { "View|Undeformed Wireframe Model", "Undeformed Shape" },
+                { "Geometry|Create Compound Part", "Compound" },
+                { "Geometry|Analyze", "Analyze" },
+                { "Mesh|Preview Edge Mesh", "Mesh" },
+                { "Model|Edit", "Model" },
+                { "Analysis|Run", "Run" },
+                { "Analysis|Delete", "Manage" },
+                { "Results|Transformation", "Transform" },
+                { "Results|Append Results", "Append" },
+                { "Tools|Settings", "Settings" },
+                { "Tools|Query", "Inspect" },
+                { "Tools|Bidirectional Mesh Converter", "Convert" },
+                { "Tools|Automation Server", "Automation" },
+            };
+            ToolStripMenuItem[] menus = new ToolStripMenuItem[] { tsmiEdit, tsmiView, tsmiGeometry, tsmiMesh, tsmiModel,
+                tsmiProperty, tsmiInteraction, tsmiDistribution, tsmiAmplitude, tsmiInitialCondition, tsmiStepMenu,
+                tsmiAnalysis, tsmiResults, tsmiTools, tsmiHelp };
+            foreach (ToolStripMenuItem menu in menus)
+            {
+                string tabText = GearheadRibbon.CleanText(menu.Text);
+                Func<string, string> captionFor = firstItemText =>
+                {
+                    string caption;
+                    return captions.TryGetValue(tabText + "|" + firstItemText, out caption) ? caption : null;
+                };
+                _ribbon.Tabs.Add(GearheadRibbon.BuildTab(tabText, menu, captionFor, dropDownOnly, iconSize));
+            }
+            _ribbon.SelectedTabText = "Geometry";
+            // The ribbon takes the place of the menu bar and of the file tool bar
+            Controls.Add(_ribbon);
+            menuStripMain.Visible = false;
+            tsFile.Visible = false;
+            // The tool bars under the ribbon
+            toolStripContainer1.TopToolStripPanel.BackColor = GearheadTheme.Frame;
+            GearheadTheme.ApplyDark(tsViews);
+            GearheadTheme.ApplyDark(tsSymbols);
+            GearheadTheme.ApplyDark(tsResultDeformation);
+            GearheadTheme.ApplyDark(tsResults);
+            GearheadTheme.ApplyDark(statusStripMain);
+            TextChanged += (s, e) => _ribbon.RefreshState();
+            GearheadTheme.ModeChanged += (s, e) =>
+            {
+                toolStripContainer1.TopToolStripPanel.BackColor = GearheadTheme.Frame;
+                SaveThemeMode(GearheadTheme.Mode);
+            };
+        }
+        // The mode is kept in a file of its own beside settings.json, so that the stored settings keep their format
+        private static string ThemeModeFileName
+        {
+            get { return Path.Combine(CaeGlobals.Tools.GetStartupPath(), "ui-theme.txt"); }
+        }
+        private static ThemeMode LoadThemeMode()
+        {
+            try
+            {
+                if (File.Exists(ThemeModeFileName) &&
+                    File.ReadAllText(ThemeModeFileName).Trim().Equals("Dark", StringComparison.OrdinalIgnoreCase))
+                    return ThemeMode.Dark;
+            }
+            catch (Exception) { }
+            return ThemeMode.Light;
+        }
+        private static void SaveThemeMode(ThemeMode mode)
+        {
+            try
+            {
+                File.WriteAllText(ThemeModeFileName, mode.ToString());
+            }
+            catch (Exception)
+            {
+                // Without write access the mode is only kept for this session
+            }
+        }
+        private string GetRibbonDocumentName()
+        {
+            string title = Text ?? "";
+            string prefix = Globals.ProgramName;
+            if (title.StartsWith(prefix) && title.Length > prefix.Length)
+            {
+                string fileName = title.Substring(prefix.Length).Trim();
+                if (fileName.Length > 0)
+                {
+                    try
+                    {
+                        return Path.GetFileName(fileName);
+                    }
+                    catch (Exception)
+                    {
+                        return fileName;
+                    }
+                }
+            }
+            return "Untitled";
+        }
         private void InitializeViewportContextMenu()
         {
             _cmsViewport = new ContextMenuStrip();

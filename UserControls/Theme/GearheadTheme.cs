@@ -6,30 +6,49 @@
 
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace UserControls
 {
-    // The colors of the Gearhead Pro Max user interface: a dark gunmetal frame (menu bar, status bar) around light steel
-    // tool bars and panels, with a signal orange accent for hover, selection and the active state.
+    // The colors of the Gearhead Pro Max user interface.
     //
-    // Install() makes the Gearhead renderer the renderer of every menu, tool bar, status bar and context menu on the
-    // calling thread that keeps the default RenderMode (ManagerRenderMode). Apply(form) colors the strips and the
-    // splitters of one form. Nothing here changes what a control does - only how it is painted.
+    // The frame of the main window - the ribbon, the tool bars under it and the status bar - is dark: warm charcoal
+    // panels with a teal accent for the selected tab, hover and the checked state. The dialogs and the panels inside the
+    // window keep light steel strips with the same teal accent.
+    //
+    // Install() makes the light renderer the renderer of every strip on the calling thread that keeps the default
+    // RenderMode (ManagerRenderMode). ApplyDark(strip) gives one strip the dark renderer. Apply(form) colors the strips
+    // and the splitters of a form. Nothing here changes what a control does - only how it is painted.
     public static class GearheadTheme
     {
         // Palette
-        // Frame
-        public static readonly Color Gunmetal = Color.FromArgb(30, 40, 51);           // #1E2833 menu and status bar
-        public static readonly Color GunmetalLight = Color.FromArgb(48, 62, 77);      // #303E4D hover on the frame
-        public static readonly Color GunmetalBorder = Color.FromArgb(18, 24, 31);     // #12181F
-        public static readonly Color FrameText = Color.FromArgb(240, 243, 246);       // #F0F3F6 text on the frame
+        // The frame of the main window - the ribbon, the tool bars under it and the status bar - follows the mode. The
+        // header bar is dark in both modes. The names say "Dark" for the frame colors, whichever the mode.
+        public static Color Header { get { return IsDark ? Color.FromArgb(33, 30, 28) : Color.FromArgb(58, 54, 52); } }          // #211E1C / #3A3634
+        public static Color HeaderText { get { return IsDark ? Color.FromArgb(237, 233, 230) : Color.FromArgb(224, 221, 218); } } // #EDE9E6 / #E0DDDA
+        public static Color HeaderTextDim { get { return IsDark ? Color.FromArgb(110, 105, 100) : Color.FromArgb(113, 110, 107); } }
+        public static Color HeaderHover { get { return IsDark ? Color.FromArgb(64, 59, 55) : Color.FromArgb(78, 74, 71); } }
+        public static Color Frame { get { return IsDark ? Color.FromArgb(55, 50, 46) : Color.FromArgb(234, 233, 232); } }        // #37322E / #EAE9E8
+        public static Color DarkPanel { get { return IsDark ? Color.FromArgb(46, 42, 39) : Color.FromArgb(246, 247, 249); } }    // #2E2A27 / #F6F7F9
+        public static Color DarkBorder { get { return IsDark ? Color.FromArgb(73, 68, 63) : Color.FromArgb(220, 218, 219); } }   // #49443F / #DCDADB
+        public static Color DarkDivider { get { return IsDark ? Color.FromArgb(60, 55, 51) : Color.FromArgb(231, 231, 231); } }  // #3C3733 / #E7E7E7
+        public static Color DarkHover { get { return IsDark ? Color.FromArgb(64, 59, 55) : Color.FromArgb(232, 237, 239); } }    // #403B37 / #E8EDEF
+        public static Color DarkPressed { get { return IsDark ? Color.FromArgb(78, 72, 67) : Color.FromArgb(214, 225, 229); } }  // #4E4843 / #D6E1E5
+        public static Color DarkText { get { return IsDark ? Color.FromArgb(228, 225, 223) : Color.FromArgb(60, 60, 62); } }     // #E4E1DF / #3C3C3E
+        public static Color DarkTextBright { get { return HeaderText; } }
+        public static Color DarkTextDim { get { return IsDark ? Color.FromArgb(159, 154, 149) : Color.FromArgb(142, 142, 144); } } // #9F9A95 / #8E8E90
+        public static Color DarkTextDisabled { get { return IsDark ? Color.FromArgb(110, 105, 100) : Color.FromArgb(166, 166, 168); } }
+        public static Color DocumentTab { get { return IsDark ? Color.FromArgb(45, 62, 66) : Color.FromArgb(78, 88, 91); } }     // #2D3E42 / #4E585B
+        public static Color StatusBack { get { return IsDark ? Color.FromArgb(33, 30, 28) : Color.FromArgb(246, 247, 249); } }
+        public static Color FieldBack { get { return IsDark ? Color.FromArgb(38, 35, 32) : Color.White; } }
         // Accent
-        public static readonly Color Accent = Color.FromArgb(242, 140, 40);           // #F28C28 signal orange
-        public static readonly Color AccentDark = Color.FromArgb(209, 109, 18);       // #D16D12 borders of the accent
-        public static readonly Color AccentLight = Color.FromArgb(253, 231, 207);     // #FDE7CF hover
-        public static readonly Color AccentPressed = Color.FromArgb(249, 196, 140);   // #F9C48C pressed and checked
-        // Surfaces
+        public static Color Accent { get { return IsDark ? Color.FromArgb(7, 154, 176) : Color.FromArgb(44, 143, 152); } }       // #079AB0 / #2C8F98
+        public static Color AccentDark { get { return IsDark ? Color.FromArgb(1, 79, 91) : Color.FromArgb(205, 234, 240); } }    // selected tab, checked: #014F5B / #CDEAF0
+        public static Color AccentText { get { return IsDark ? Color.FromArgb(232, 246, 248) : Color.FromArgb(31, 94, 104); } }  // text on it: #E8F6F8 / #1F5E68
+        public static readonly Color AccentLight = Color.FromArgb(214, 238, 242);     // #D6EEF2 hover on light strips
+        public static readonly Color AccentPressed = Color.FromArgb(169, 220, 229);   // #A9DCE5 pressed on light strips
+        // Light surfaces (dialogs and panels)
         public static readonly Color SteelLight = Color.FromArgb(238, 241, 244);      // #EEF1F4 tool bar top
         public static readonly Color Steel = Color.FromArgb(220, 226, 232);           // #DCE2E8 tool bar bottom
         public static readonly Color SteelBorder = Color.FromArgb(183, 193, 203);     // #B7C1CB
@@ -40,6 +59,39 @@ namespace UserControls
         public static readonly Color ViewportTop = Color.FromArgb(196, 207, 218);     // #C4CFDA
         public static readonly Color ViewportBottom = Color.FromArgb(243, 245, 247);  // #F3F5F7
         public static readonly Color ViewportSolid = Color.FromArgb(236, 239, 242);   // #ECEFF2
+        //
+        private static GearheadDarkRenderer _darkRenderer;
+        private static ThemeMode _mode = ThemeMode.Light;
+        private static readonly System.Collections.Generic.List<WeakReference<ToolStrip>> _frameStrips =
+            new System.Collections.Generic.List<WeakReference<ToolStrip>>();
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ToolStripItem, Image> _originalImages =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<ToolStripItem, Image>();
+        // Raised on the user interface thread after the mode changed
+        public static event EventHandler ModeChanged;
+
+
+        // Properties
+        public static ThemeMode Mode
+        {
+            get { return _mode; }
+            set
+            {
+                if (value == _mode) return;
+                _mode = value;
+                ThemeImages.ClearCache();
+                RefreshFrameStrips();
+                ModeChanged?.Invoke(null, EventArgs.Empty);
+            }
+        }
+        public static bool IsDark { get { return _mode == ThemeMode.Dark; } }
+        public static ToolStripRenderer DarkRenderer
+        {
+            get
+            {
+                if (_darkRenderer == null) _darkRenderer = new GearheadDarkRenderer();
+                return _darkRenderer;
+            }
+        }
 
 
         // Methods
@@ -66,13 +118,12 @@ namespace UserControls
         {
             if (control is StatusStrip statusStrip)
             {
-                statusStrip.BackColor = Gunmetal;
-                statusStrip.ForeColor = FrameText;
+                ApplyDark(statusStrip);
             }
             else if (control is MenuStrip menuStrip)
             {
-                menuStrip.BackColor = Gunmetal;
-                menuStrip.ForeColor = FrameText;
+                menuStrip.BackColor = Header;
+                menuStrip.ForeColor = DarkText;
             }
             else if (control is ToolStrip toolStrip)
             {
@@ -93,9 +144,109 @@ namespace UserControls
             //
             foreach (Control child in control.Controls) ApplyToControl(child);
         }
+        // Paints a strip of the dark frame: its background, its text and its hosted combo and text boxes, and lightens
+        // the dark glyphs of its images so that they stay visible on the dark background
+        public static void ApplyDark(ToolStrip toolStrip)
+        {
+            if (toolStrip == null) return;
+            bool registered = false;
+            foreach (WeakReference<ToolStrip> reference in _frameStrips)
+            {
+                ToolStrip strip;
+                if (reference.TryGetTarget(out strip) && strip == toolStrip) registered = true;
+            }
+            if (!registered) _frameStrips.Add(new WeakReference<ToolStrip>(toolStrip));
+            PaintFrameStrip(toolStrip);
+        }
+        private static void RefreshFrameStrips()
+        {
+            foreach (WeakReference<ToolStrip> reference in _frameStrips.ToArray())
+            {
+                ToolStrip strip;
+                if (reference.TryGetTarget(out strip) && !strip.IsDisposed) PaintFrameStrip(strip);
+                else _frameStrips.Remove(reference);
+            }
+        }
+        private static void PaintFrameStrip(ToolStrip toolStrip)
+        {
+            try
+            {
+                // The renderer is set once: it reads the colors of the current mode each time it paints
+                if (toolStrip.Renderer != DarkRenderer) toolStrip.Renderer = DarkRenderer;
+                toolStrip.BackColor = toolStrip is StatusStrip ? StatusBack : DarkPanel;
+                toolStrip.ForeColor = DarkText;
+                foreach (ToolStripItem item in toolStrip.Items) ApplyDarkToItem(item);
+                toolStrip.Invalidate();
+            }
+            catch (Exception)
+            {
+                // A theme must never stop the application
+            }
+        }
+        private static void ApplyDarkToItem(ToolStripItem item)
+        {
+            if (item.Image != null && !(item is ToolStripControlHost))
+            {
+                // The image the item came with is kept, so that a change of mode starts from it
+                Image original;
+                if (!_originalImages.TryGetValue(item, out original))
+                {
+                    original = item.Image;
+                    _originalImages.Add(item, original);
+                }
+                else if (item.Image != original && item.Image != ThemeImages.ForDark(original))
+                {
+                    // The application replaced the image meanwhile: that one is the original now
+                    original = item.Image;
+                    _originalImages.AddOrUpdate(item, original);
+                }
+                item.Image = ThemeImages.ForTheme(original);
+            }
+            //
+            if (item is ToolStripComboBox comboBox)
+            {
+                comboBox.FlatStyle = FlatStyle.Flat;
+                comboBox.ComboBox.BackColor = FieldBack;
+                comboBox.ComboBox.ForeColor = DarkText;
+            }
+            else if (item is ToolStripTextBox textBox)
+            {
+                textBox.BorderStyle = BorderStyle.FixedSingle;
+                textBox.TextBox.BackColor = FieldBack;
+                textBox.TextBox.ForeColor = DarkText;
+            }
+            //
+            if (item is ToolStripDropDownItem dropDownItem && dropDownItem.HasDropDownItems)
+            {
+                foreach (ToolStripItem child in dropDownItem.DropDownItems) ApplyDarkToItem(child);
+            }
+        }
+        // Rounded rectangles of the ribbon
+        public static GraphicsPath RoundedRectangle(RectangleF bounds, float radius)
+        {
+            GraphicsPath path = new GraphicsPath();
+            float d = Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height));
+            if (d <= 0.5f)
+            {
+                path.AddRectangle(bounds);
+                return path;
+            }
+            path.AddArc(bounds.X, bounds.Y, d, d, 180, 90);
+            path.AddArc(bounds.Right - d, bounds.Y, d, d, 270, 90);
+            path.AddArc(bounds.Right - d, bounds.Bottom - d, d, d, 0, 90);
+            path.AddArc(bounds.X, bounds.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
     }
 
-    // The colors of the professional renderer
+    public enum ThemeMode
+    {
+        Light,
+        Dark
+    }
+
+    // The colors of the light strips: steel with a teal accent
     public class GearheadColorTable : ProfessionalColorTable
     {
         public GearheadColorTable()
@@ -104,16 +255,16 @@ namespace UserControls
         }
         // Buttons and items on a light strip
         public override Color ButtonSelectedHighlight { get { return GearheadTheme.AccentLight; } }
-        public override Color ButtonSelectedHighlightBorder { get { return GearheadTheme.AccentDark; } }
+        public override Color ButtonSelectedHighlightBorder { get { return GearheadTheme.Accent; } }
         public override Color ButtonPressedHighlight { get { return GearheadTheme.AccentPressed; } }
-        public override Color ButtonPressedHighlightBorder { get { return GearheadTheme.AccentDark; } }
+        public override Color ButtonPressedHighlightBorder { get { return GearheadTheme.Accent; } }
         public override Color ButtonCheckedHighlight { get { return GearheadTheme.AccentPressed; } }
-        public override Color ButtonCheckedHighlightBorder { get { return GearheadTheme.AccentDark; } }
-        public override Color ButtonSelectedBorder { get { return GearheadTheme.AccentDark; } }
+        public override Color ButtonCheckedHighlightBorder { get { return GearheadTheme.Accent; } }
+        public override Color ButtonSelectedBorder { get { return GearheadTheme.Accent; } }
         public override Color ButtonSelectedGradientBegin { get { return GearheadTheme.AccentLight; } }
         public override Color ButtonSelectedGradientMiddle { get { return GearheadTheme.AccentLight; } }
         public override Color ButtonSelectedGradientEnd { get { return GearheadTheme.AccentLight; } }
-        public override Color ButtonPressedBorder { get { return GearheadTheme.AccentDark; } }
+        public override Color ButtonPressedBorder { get { return GearheadTheme.Accent; } }
         public override Color ButtonPressedGradientBegin { get { return GearheadTheme.AccentPressed; } }
         public override Color ButtonPressedGradientMiddle { get { return GearheadTheme.AccentPressed; } }
         public override Color ButtonPressedGradientEnd { get { return GearheadTheme.AccentPressed; } }
@@ -121,8 +272,8 @@ namespace UserControls
         public override Color ButtonCheckedGradientMiddle { get { return GearheadTheme.AccentPressed; } }
         public override Color ButtonCheckedGradientEnd { get { return GearheadTheme.AccentPressed; } }
         public override Color CheckBackground { get { return GearheadTheme.AccentPressed; } }
-        public override Color CheckSelectedBackground { get { return GearheadTheme.Accent; } }
-        public override Color CheckPressedBackground { get { return GearheadTheme.Accent; } }
+        public override Color CheckSelectedBackground { get { return GearheadTheme.AccentLight; } }
+        public override Color CheckPressedBackground { get { return GearheadTheme.AccentPressed; } }
         // Tool bars
         public override Color ToolStripBorder { get { return GearheadTheme.SteelBorder; } }
         public override Color ToolStripGradientBegin { get { return GearheadTheme.SteelLight; } }
@@ -139,13 +290,13 @@ namespace UserControls
         public override Color OverflowButtonGradientBegin { get { return GearheadTheme.Steel; } }
         public override Color OverflowButtonGradientMiddle { get { return GearheadTheme.Steel; } }
         public override Color OverflowButtonGradientEnd { get { return GearheadTheme.SteelBorder; } }
-        // The menu bar
-        public override Color MenuStripGradientBegin { get { return GearheadTheme.Gunmetal; } }
-        public override Color MenuStripGradientEnd { get { return GearheadTheme.Gunmetal; } }
+        // A menu bar
+        public override Color MenuStripGradientBegin { get { return GearheadTheme.Header; } }
+        public override Color MenuStripGradientEnd { get { return GearheadTheme.Header; } }
         public override Color MenuItemSelected { get { return GearheadTheme.AccentLight; } }
-        public override Color MenuItemBorder { get { return GearheadTheme.AccentDark; } }
-        public override Color MenuItemSelectedGradientBegin { get { return GearheadTheme.GunmetalLight; } }
-        public override Color MenuItemSelectedGradientEnd { get { return GearheadTheme.GunmetalLight; } }
+        public override Color MenuItemBorder { get { return GearheadTheme.Accent; } }
+        public override Color MenuItemSelectedGradientBegin { get { return GearheadTheme.DarkHover; } }
+        public override Color MenuItemSelectedGradientEnd { get { return GearheadTheme.DarkHover; } }
         public override Color MenuItemPressedGradientBegin { get { return GearheadTheme.Panel; } }
         public override Color MenuItemPressedGradientMiddle { get { return GearheadTheme.Panel; } }
         public override Color MenuItemPressedGradientEnd { get { return GearheadTheme.Panel; } }
@@ -158,12 +309,13 @@ namespace UserControls
         public override Color ImageMarginRevealedGradientBegin { get { return GearheadTheme.SteelLight; } }
         public override Color ImageMarginRevealedGradientMiddle { get { return GearheadTheme.SteelLight; } }
         public override Color ImageMarginRevealedGradientEnd { get { return GearheadTheme.Steel; } }
-        // The status bar
-        public override Color StatusStripGradientBegin { get { return GearheadTheme.Gunmetal; } }
-        public override Color StatusStripGradientEnd { get { return GearheadTheme.Gunmetal; } }
+        // A status bar
+        public override Color StatusStripGradientBegin { get { return GearheadTheme.Header; } }
+        public override Color StatusStripGradientEnd { get { return GearheadTheme.Header; } }
     }
 
-    // The professional renderer with the Gearhead colors and the text of the dark frame drawn light
+    // The professional renderer with the light colors; the text of a menu bar or a status bar, which sit on the dark
+    // frame, is drawn light
     public class GearheadToolStripRenderer : ToolStripProfessionalRenderer
     {
         public GearheadToolStripRenderer()
@@ -171,8 +323,6 @@ namespace UserControls
         {
             RoundedEdges = false;
         }
-        // An item on the menu bar or the status bar sits on the dark frame unless it is opened or hovered on the menu
-        // bar, where the light drop down color is painted behind it
         private static bool IsOnDarkFrame(ToolStripItem item)
         {
             if (item == null) return false;
@@ -186,45 +336,184 @@ namespace UserControls
             return false;
         }
         // Only the default text color is replaced; an item colored on purpose, as a warning, keeps its color
-        private static bool HasDefaultForeColor(ToolStripItem item)
+        internal static bool HasDefaultForeColor(ToolStripItem item)
         {
             Color color = item.ForeColor;
             return color == SystemColors.ControlText || color == SystemColors.MenuText ||
-                   color == Control.DefaultForeColor || color == GearheadTheme.FrameText || color.IsEmpty;
+                   color == Control.DefaultForeColor || color == GearheadTheme.DarkText || color.IsEmpty;
         }
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
             if (e.Item != null && e.Item.Enabled && HasDefaultForeColor(e.Item))
-                e.TextColor = IsOnDarkFrame(e.Item) ? GearheadTheme.FrameText : GearheadTheme.Text;
+                e.TextColor = IsOnDarkFrame(e.Item) ? GearheadTheme.DarkText : GearheadTheme.Text;
             base.OnRenderItemText(e);
         }
         protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
         {
-            if (e.Item != null && e.Item.Enabled && IsOnDarkFrame(e.Item)) e.ArrowColor = GearheadTheme.FrameText;
+            if (e.Item != null && e.Item.Enabled && IsOnDarkFrame(e.Item)) e.ArrowColor = GearheadTheme.DarkText;
             base.OnRenderArrow(e);
         }
-        // A thin orange line under the menu bar separates the frame from the tool bars
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
         {
-            if (e.ToolStrip is MenuStrip && !(e.ToolStrip is ToolStripDropDown))
+            // A menu bar or a status bar of the frame has no border
+            if (e.ToolStrip is MenuStrip && !(e.ToolStrip is ToolStripDropDown)) return;
+            if (e.ToolStrip is StatusStrip) return;
+            base.OnRenderToolStripBorder(e);
+        }
+    }
+
+    // The colors of the dark strips: charcoal with a teal accent
+    public class GearheadDarkColorTable : ProfessionalColorTable
+    {
+        public GearheadDarkColorTable()
+        {
+            UseSystemColors = false;
+        }
+        public override Color ButtonSelectedHighlight { get { return GearheadTheme.DarkHover; } }
+        public override Color ButtonSelectedHighlightBorder { get { return GearheadTheme.DarkHover; } }
+        public override Color ButtonPressedHighlight { get { return GearheadTheme.DarkPressed; } }
+        public override Color ButtonPressedHighlightBorder { get { return GearheadTheme.DarkPressed; } }
+        public override Color ButtonCheckedHighlight { get { return GearheadTheme.AccentDark; } }
+        public override Color ButtonCheckedHighlightBorder { get { return GearheadTheme.Accent; } }
+        public override Color ButtonSelectedBorder { get { return GearheadTheme.DarkHover; } }
+        public override Color ButtonSelectedGradientBegin { get { return GearheadTheme.DarkHover; } }
+        public override Color ButtonSelectedGradientMiddle { get { return GearheadTheme.DarkHover; } }
+        public override Color ButtonSelectedGradientEnd { get { return GearheadTheme.DarkHover; } }
+        public override Color ButtonPressedBorder { get { return GearheadTheme.DarkPressed; } }
+        public override Color ButtonPressedGradientBegin { get { return GearheadTheme.DarkPressed; } }
+        public override Color ButtonPressedGradientMiddle { get { return GearheadTheme.DarkPressed; } }
+        public override Color ButtonPressedGradientEnd { get { return GearheadTheme.DarkPressed; } }
+        public override Color ButtonCheckedGradientBegin { get { return GearheadTheme.AccentDark; } }
+        public override Color ButtonCheckedGradientMiddle { get { return GearheadTheme.AccentDark; } }
+        public override Color ButtonCheckedGradientEnd { get { return GearheadTheme.AccentDark; } }
+        public override Color CheckBackground { get { return GearheadTheme.AccentDark; } }
+        public override Color CheckSelectedBackground { get { return GearheadTheme.AccentDark; } }
+        public override Color CheckPressedBackground { get { return GearheadTheme.AccentDark; } }
+        public override Color ToolStripBorder { get { return GearheadTheme.DarkBorder; } }
+        public override Color ToolStripGradientBegin { get { return GearheadTheme.DarkPanel; } }
+        public override Color ToolStripGradientMiddle { get { return GearheadTheme.DarkPanel; } }
+        public override Color ToolStripGradientEnd { get { return GearheadTheme.DarkPanel; } }
+        public override Color ToolStripContentPanelGradientBegin { get { return GearheadTheme.Frame; } }
+        public override Color ToolStripContentPanelGradientEnd { get { return GearheadTheme.Frame; } }
+        public override Color ToolStripPanelGradientBegin { get { return GearheadTheme.Frame; } }
+        public override Color ToolStripPanelGradientEnd { get { return GearheadTheme.Frame; } }
+        public override Color GripDark { get { return GearheadTheme.DarkBorder; } }
+        public override Color GripLight { get { return GearheadTheme.DarkPanel; } }
+        public override Color SeparatorDark { get { return GearheadTheme.DarkBorder; } }
+        public override Color SeparatorLight { get { return GearheadTheme.DarkPanel; } }
+        public override Color OverflowButtonGradientBegin { get { return GearheadTheme.DarkPanel; } }
+        public override Color OverflowButtonGradientMiddle { get { return GearheadTheme.DarkPanel; } }
+        public override Color OverflowButtonGradientEnd { get { return GearheadTheme.DarkBorder; } }
+        public override Color MenuStripGradientBegin { get { return GearheadTheme.Header; } }
+        public override Color MenuStripGradientEnd { get { return GearheadTheme.Header; } }
+        public override Color MenuItemSelected { get { return GearheadTheme.AccentDark; } }
+        public override Color MenuItemBorder { get { return GearheadTheme.AccentDark; } }
+        public override Color MenuItemSelectedGradientBegin { get { return GearheadTheme.DarkHover; } }
+        public override Color MenuItemSelectedGradientEnd { get { return GearheadTheme.DarkHover; } }
+        public override Color MenuItemPressedGradientBegin { get { return GearheadTheme.DarkPanel; } }
+        public override Color MenuItemPressedGradientMiddle { get { return GearheadTheme.DarkPanel; } }
+        public override Color MenuItemPressedGradientEnd { get { return GearheadTheme.DarkPanel; } }
+        public override Color MenuBorder { get { return GearheadTheme.DarkBorder; } }
+        public override Color ToolStripDropDownBackground { get { return GearheadTheme.DarkPanel; } }
+        public override Color ImageMarginGradientBegin { get { return GearheadTheme.DarkPanel; } }
+        public override Color ImageMarginGradientMiddle { get { return GearheadTheme.DarkPanel; } }
+        public override Color ImageMarginGradientEnd { get { return GearheadTheme.DarkPanel; } }
+        public override Color ImageMarginRevealedGradientBegin { get { return GearheadTheme.DarkPanel; } }
+        public override Color ImageMarginRevealedGradientMiddle { get { return GearheadTheme.DarkPanel; } }
+        public override Color ImageMarginRevealedGradientEnd { get { return GearheadTheme.DarkPanel; } }
+        public override Color StatusStripGradientBegin { get { return GearheadTheme.StatusBack; } }
+        public override Color StatusStripGradientEnd { get { return GearheadTheme.StatusBack; } }
+    }
+
+    // The renderer of the dark frame: the ribbon's drop downs, the tool bars under the ribbon and the status bar
+    public class GearheadDarkRenderer : ToolStripProfessionalRenderer
+    {
+        public GearheadDarkRenderer()
+            : base(new GearheadDarkColorTable())
+        {
+            RoundedEdges = false;
+        }
+        protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+        {
+            if (e.Item != null && GearheadToolStripRenderer.HasDefaultForeColor(e.Item))
+                e.TextColor = e.Item.Enabled ? GearheadTheme.DarkText : GearheadTheme.DarkTextDisabled;
+            base.OnRenderItemText(e);
+        }
+        protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
+        {
+            e.ArrowColor = e.Item != null && !e.Item.Enabled ? GearheadTheme.DarkTextDisabled : GearheadTheme.DarkText;
+            base.OnRenderArrow(e);
+        }
+        // A hovered menu item is a teal band
+        protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+        {
+            if (e.Item.Owner is ToolStripDropDown && e.Item.Selected && e.Item.Enabled)
             {
-                Rectangle bounds = e.ToolStrip.ClientRectangle;
-                using (Pen pen = new Pen(GearheadTheme.Accent, 2))
+                Rectangle bounds = new Rectangle(2, 0, e.Item.Width - 3, e.Item.Height);
+                using (SolidBrush brush = new SolidBrush(GearheadTheme.AccentDark)) e.Graphics.FillRectangle(brush, bounds);
+                return;
+            }
+            base.OnRenderMenuItemBackground(e);
+        }
+        // A light check mark on the teal box
+        protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
+        {
+            Rectangle box = e.ImageRectangle;
+            box.Inflate(1, 1);
+            using (SolidBrush brush = new SolidBrush(GearheadTheme.AccentDark)) e.Graphics.FillRectangle(brush, box);
+            using (Pen pen = new Pen(GearheadTheme.Accent)) e.Graphics.DrawRectangle(pen, box.X, box.Y, box.Width - 1, box.Height - 1);
+            if (e.Image != null && e.Item is ToolStripMenuItem menuItem && menuItem.Image != null)
+            {
+                e.Graphics.DrawImage(e.Image, e.ImageRectangle);
+                return;
+            }
+            SmoothingMode mode = e.Graphics.SmoothingMode;
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            float x = box.X + box.Width * 0.22f, y = box.Y + box.Height * 0.52f;
+            using (Pen pen = new Pen(GearheadTheme.AccentText, 1.8f))
+            {
+                e.Graphics.DrawLines(pen, new PointF[] { new PointF(x, y),
+                                                         new PointF(box.X + box.Width * 0.42f, box.Y + box.Height * 0.72f),
+                                                         new PointF(box.X + box.Width * 0.78f, box.Y + box.Height * 0.28f) });
+            }
+            e.Graphics.SmoothingMode = mode;
+        }
+        protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
+        {
+            using (Pen pen = new Pen(GearheadTheme.DarkBorder))
+            {
+                if (e.Vertical)
                 {
-                    e.Graphics.DrawLine(pen, bounds.Left, bounds.Bottom - 1, bounds.Right, bounds.Bottom - 1);
+                    int x = e.Item.Width / 2;
+                    e.Graphics.DrawLine(pen, x, 4, x, e.Item.Height - 4);
+                }
+                else
+                {
+                    int y = e.Item.Height / 2;
+                    e.Graphics.DrawLine(pen, 28, y, e.Item.Width - 4, y);
+                }
+            }
+        }
+        protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+        {
+            if (e.ToolStrip is ToolStripDropDown)
+            {
+                using (Pen pen = new Pen(GearheadTheme.DarkBorder))
+                {
+                    Rectangle r = e.ToolStrip.ClientRectangle;
+                    e.Graphics.DrawRectangle(pen, r.X, r.Y, r.Width - 1, r.Height - 1);
                 }
                 return;
             }
             if (e.ToolStrip is StatusStrip)
             {
-                Rectangle bounds = e.ToolStrip.ClientRectangle;
-                using (Pen pen = new Pen(GearheadTheme.Accent, 1))
+                using (Pen pen = new Pen(GearheadTheme.DarkBorder))
                 {
-                    e.Graphics.DrawLine(pen, bounds.Left, bounds.Top, bounds.Right, bounds.Top);
+                    e.Graphics.DrawLine(pen, 0, 0, e.ToolStrip.Width, 0);
                 }
                 return;
             }
-            base.OnRenderToolStripBorder(e);
+            // Tool bars sit in a dark panel and need no frame of their own
         }
     }
 }
