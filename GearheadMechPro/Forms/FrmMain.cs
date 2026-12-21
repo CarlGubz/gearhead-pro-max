@@ -14552,6 +14552,8 @@ namespace GearheadMechPro
             _outputDateWidth = Math.Max(_numOfOutputDateChars, date.Length + 3);
             _outputLines.Add(date.PadRight(_outputDateWidth) + data);
             _outputLineIsMessage.Add(isError || IsWarningOrErrorLine(data));
+            // The web front reads the output of a session that has no window from here
+            Rpc.RpcOutputLog.Append(date.PadRight(_outputDateWidth) + data, isError || IsWarningOrErrorLine(data));
             //
             if (_outputLines.Count > _numOfOutputLines)
             {

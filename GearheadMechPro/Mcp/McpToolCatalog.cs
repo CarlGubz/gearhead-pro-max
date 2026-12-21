@@ -288,6 +288,52 @@ namespace GearheadMechPro.Mcp
                               "\"The component of that field, for example U3. Defaults to the first one. " +
                               "Needs field.\"}"),
                 false));
+            tools.Add(new McpTool("web_app", "Drive the viewport and the Edit menu",
+                "What the web front of Gearhead Mech Pro needs beyond the Python API, usable by any client. " +
+                "action 'render' sizes the viewport (width, height in pixels), moves the camera - camera (the " +
+                "10 values of pmx.view.get_parameters), orientation, zoom_to_fit, azimuth/elevation/roll in " +
+                "degrees, pan_x/pan_y in pixels, zoom as a factor about the pixel zoom_x/zoom_y - and writes a " +
+                "PNG of it unless render is false; it answers the file, the viewport size reached and the " +
+                "camera. 'pick' answers the part, the point and the viewing direction under the pixel x/y, or " +
+                "with x2/y2 the six frustum planes of that box, which is what pmx.create.selection_by_pick and " +
+                "selection_by_area take. 'undo', 'redo' and 'regenerate' are the commands of the Edit menu; " +
+                "regenerate_type is All (the default), PreProcess, Analysis or PostProcess. 'state' reports " +
+                "the Undo and Redo texts, whether the session is idle, unsaved changes and the viewport size, " +
+                "and 'output' the lines of the output window after the sequence number since. 'view_items' lists " +
+                "the toggles of the 3D view's tool bars (edges, nodes, section view, part visibility, item labels, " +
+                "increments) with the Color by and Symbols lists; 'click' clicks one of them by its item name, " +
+                "'combo' sets one of the lists (combo, value), 'section' cuts the view with the plane point/normal " +
+                "(the center of the model and the viewing direction when left out) and 'section_off' removes the " +
+                "cut. Nothing here changes the model except undo, redo and regenerate, which replay the command " +
+                "history.",
+                SessionSchema("\"action\": {\"type\": \"string\", \"enum\": [\"render\", \"pick\", \"undo\", " +
+                              "\"redo\", \"regenerate\", \"state\", \"output\", \"view_items\", \"click\", \"combo\", " +
+                              "\"section\", \"section_off\"], \"description\": \"What to do.\"}, " +
+                              "\"width\": {\"type\": \"integer\", \"minimum\": 64, \"maximum\": 4096}, " +
+                              "\"height\": {\"type\": \"integer\", \"minimum\": 64, \"maximum\": 4096}, " +
+                              "\"camera\": {\"type\": \"array\", \"items\": {\"type\": \"number\"}}, " +
+                              "\"orientation\": {\"type\": \"string\", \"enum\": [\"Front\", \"Back\", " +
+                              "\"Top\", \"Bottom\", \"Left\", \"Right\", \"Isometric\", " +
+                              "\"IsometricNegative\", \"Normal\", \"Vertical\"]}, " +
+                              "\"zoom_to_fit\": {\"type\": \"boolean\"}, " +
+                              "\"azimuth\": {\"type\": \"number\"}, \"elevation\": {\"type\": \"number\"}, " +
+                              "\"roll\": {\"type\": \"number\"}, \"pan_x\": {\"type\": \"number\"}, " +
+                              "\"pan_y\": {\"type\": \"number\"}, \"zoom\": {\"type\": \"number\"}, " +
+                              "\"zoom_x\": {\"type\": \"number\"}, \"zoom_y\": {\"type\": \"number\"}, " +
+                              "\"file_name\": {\"type\": \"string\"}, " +
+                              "\"transparent_background\": {\"type\": \"boolean\"}, " +
+                              "\"render\": {\"type\": \"boolean\"}, " +
+                              "\"x\": {\"type\": \"integer\"}, \"y\": {\"type\": \"integer\"}, " +
+                              "\"x2\": {\"type\": \"integer\"}, \"y2\": {\"type\": \"integer\"}, " +
+                              "\"regenerate_type\": {\"type\": \"string\", \"enum\": [\"All\", " +
+                              "\"PreProcess\", \"Analysis\", \"PostProcess\"]}, " +
+                              "\"since\": {\"type\": \"integer\", \"minimum\": 0}, " +
+                              "\"max_lines\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 5000}, " +
+                              "\"item\": {\"type\": \"string\"}, \"combo\": {\"type\": \"string\"}, " +
+                              "\"value\": {\"type\": \"string\"}, " +
+                              "\"point\": {\"type\": \"array\", \"items\": {\"type\": \"number\"}}, " +
+                              "\"normal\": {\"type\": \"array\", \"items\": {\"type\": \"number\"}}",
+                              "\"action\""), false));
             tools.Add(new McpTool("exit_session", "Close a hidden session",
                 "Closes this Gearhead Mech Pro, and only when it runs without a window - a session started with -g No " +
                 "and the automation server, which nobody is looking at and which has no other way to end. A " +
@@ -471,6 +517,22 @@ namespace GearheadMechPro.Mcp
                 parameters.Add("transparent_background", JsonReader.GetBool(arguments, "transparent_background", false));
                 parameters.Add("magnification", magnification);
                 return Call(dispatcher, "screenshot", parameters);
+            }
+            if (name == "web_app")
+            {
+                string action = RequireString(arguments, "action");
+                bool isInfo = RpcWebMethod.IsInfoAction(action);
+                Dictionary<string, object> parameters = new Dictionary<string, object>();
+                Dictionary<string, object> items = arguments as Dictionary<string, object>;
+                if (items != null)
+                {
+                    string[] accepted = isInfo ? RpcWebMethod.InfoParameters : RpcWebMethod.Parameters;
+                    foreach (KeyValuePair<string, object> item in items)
+                    {
+                        if (Array.IndexOf(accepted, item.Key) >= 0) parameters[item.Key] = item.Value;
+                    }
+                }
+                return Call(dispatcher, isInfo ? "webinfo" : "web", parameters);
             }
             if (name == "exit_session")
             {

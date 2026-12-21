@@ -1,0 +1,512 @@
+﻿# Gearhead Mech Pro
+
+**Gearhead Mech Pro** is a graphical pre- and post-processor for the free [CalculiX](http://www.calculix.de/) finite
+element solver on Windows: CAD import, geometry repair, meshing (Netgen, Gmsh, Mmg, QuadWild), materials, steps,
+loads, contact, CalculiX analyses, results, the Python API and the automation (MCP) server.
+
+| | |
+|---|---|
+| **Name** | *Gearhead Mech Pro* (formerly *Gearhead Pro Max*) everywhere: the title bar, the splash screen, the dialogs and messages, the file version info, the Python and MCP help texts, the launchers `GearheadMechPro.exe` and `GearheadMechPro.com`, and the solution, projects, namespaces and assemblies. See [Renamed identifiers](#renamed-identifiers). |
+| **Ribbon and colors** | A dark ribbon in place of the menu bar - header bar, workspace box, tabs and groups of large buttons - in charcoal with a teal accent, a steel gradient behind the 3D view, new default part colors and highlight colors, a new application icon and splash header. |
+| **File type** | `.ghp`, the **Gearhead Mech Pro model**: the native model file. `.ghpm` files (Gearhead Pro Max models) and `.pmx` files (PrePoMax models) use the same container, so all three are interchangeable both ways. |
+
+---
+
+## Contents
+
+1. [Quick start](#quick-start)
+2. [The .ghp file type](#the-ghp-file-type)
+3. [The Gearhead color theme](#the-gearhead-color-theme)
+4. [Features](#features)
+5. [Prerequisites](#prerequisites)
+6. [Building in Visual Studio](#building-in-visual-studio)
+7. [Building from the command line](#building-from-the-command-line)
+8. [vtkNative and the VTK SDK](#vtknative-and-the-vtk-sdk)
+9. [Running and setting up CalculiX](#running-and-setting-up-calculix)
+10. [Command line and batch mode](#command-line-and-batch-mode)
+11. [Python API and automation server](#python-api-and-automation-server)
+12. [Registering the file types in Windows](#registering-the-file-types-in-windows)
+13. [Repository layout](#repository-layout)
+14. [Renamed identifiers](#renamed-identifiers)
+15. [Compatibility notes](#compatibility-notes)
+16. [License and credits](#license-and-credits)
+
+---
+
+## Quick start
+
+1. Install **Visual Studio 2026** with the *.NET desktop development* and *Desktop development with C++* workloads.
+   The second one must include *C++ CMake tools for Windows*.
+2. Open `GearheadMechPro.sln`. Set the platform to **x64** and press **Start**.
+3. The build copies the `Models`, `Solver` (CalculiX), `Python` and `Tools` folders from
+   [ThirdParty/base/](ThirdParty/base/README.md) into `GearheadMechPro\bin\x64\<Configuration>`. They are Git LFS
+   files: clone with Git LFS installed, or run `git lfs pull`.
+4. Start `GearheadMechPro.exe`. Set the CalculiX executable in **Tools → Settings → Solver** to
+   `Solver\ccx_dynamic.exe`.
+5. Import a STEP or STL file, mesh it, add a material, a step, boundary conditions and loads, then run it.
+   Save with **File → Save**: the model is written as a `.ghp` file.
+
+---
+
+## The .ghp file type
+
+| Extension | Name | Opened | Saved | Notes |
+|---|---|---|---|---|
+| **`.ghp`** | Gearhead Mech Pro model | ✔ | ✔ (default) | The native model file |
+| `.ghpm` | Gearhead Pro Max model | ✔ | ✔ | The native file of the application under its former name; same format as `.ghp` |
+| `.pmx` | PrePoMax model | ✔ | ✔ | Same format as `.ghp`, kept for compatibility |
+| `.pmh` | History (journal) | ✔ | ✔ | Replays the command history |
+| `.pmp` | Parameters | import / export | ✔ | Unchanged |
+
+### What a `.ghp` file contains
+
+A `.ghp` file is a **PMX2 container**, chunk for chunk the same as a `.ghpm` or a `.pmx` file (see
+[`CaeGlobals/Storage/PmxContainer.cs`](CaeGlobals/Storage/PmxContainer.cs)):
+
+```
+offset  size       content
+0       4          magic "PMX2"
+4       int32      container version
+8       32 bytes   name and version of the format, "PrePoMax v3.0.3" (ASCII, zero padded; see below)
+40      int64      offset of the chunk table
+48      int32      length of the chunk table
+52      uint32     CRC-32 of the chunk table
+56      8 bytes    reserved
+64      ...        chunks: the document (model, command history, settings of the view), the mesh, the results
+                   - each compressed with Zstandard on its own and guarded by its own CRC-32
+```
+
+The extension identifies the product. The header keeps the name the format was introduced under
+(`Globals.FileFormatProgramName`): the version of a file is read as the second word of that name, and keeping it
+keeps the files interchangeable with other programs that read the format. As a result:
+
+* Gearhead Mech Pro opens `.ghp`, `.ghpm` and `.pmx` files, and saves to any of them.
+* Renaming a file between `.ghp`, `.ghpm` and `.pmx` needs no conversion: Gearhead Pro Max opens a `.ghp` file renamed
+  to `.ghpm`, and PrePoMax opens one renamed to `.pmx`, as long as the file version is one they know.
+* A damaged chunk is reported by name, and the other chunks still load.
+* Older `.pmx` files, including the formats before the container and the binary formatter files read through
+  `GearheadMechPro.LegacyImport`, open as before.
+
+### Moving from .ghpm to .ghp
+
+Nothing has to be converted. `.ghpm` files saved by Gearhead Pro Max open as they are. **File → Save** writes an
+opened `.ghpm` file back in place, still as `.ghpm`. **File → Save As** offers the same name with the `.ghp`
+extension, so a model moves to the native type the first time it is saved under a new name. *Gearhead Pro Max model
+(\*.ghpm)* stays in the list of types, for a file that must still open in an older Gearhead Pro Max build.
+
+### How the application uses it
+
+* **File → Open** lists *Gearhead Mech Pro model (\*.ghp)*, *Gearhead Pro Max model (\*.ghpm)*, *PrePoMax model
+  (\*.pmx)* and *Gearhead Mech Pro history (\*.pmh)*, plus the result files (`.frd`, `.odb`, `.foam`, and `.dat` when
+  the debugger is attached). *All files* covers all of them.
+* **File → Save As** offers `.ghp` first, then `.ghpm` and `.pmx`. A model opened from a `.ghp` or a `.pmx` file is
+  offered under its own name and type, so a `.pmx` file is not silently turned into another type. A model opened
+  from a `.ghpm` file, an imported model (`.step`, `.inp`, …) or a history file is offered with its source name and
+  the `.ghp` extension. If a name is typed without a model extension, the extension of the selected type is added.
+* **File → Save** writes back to the opened file, whether it is `.ghp`, `.ghpm` or `.pmx`.
+* **Open Recent**, *Open last file*, recovery, *Use model file folder as work directory*, regeneration (`-r`),
+  `--save`, `pmx.open` and `pmx.save` in Python, and the MCP server all accept the three model extensions.
+
+All checks of the form "is this a model file" go through one class,
+[`CaeGlobals/Storage/ModelFileFormat.cs`](CaeGlobals/Storage/ModelFileFormat.cs):
+
+```csharp
+ModelFileFormat.NativeExtension            // ".ghp"
+ModelFileFormat.FormerNativeExtension      // ".ghpm"
+ModelFileFormat.LegacyExtension            // ".pmx"
+ModelFileFormat.HistoryExtension           // ".pmh"
+ModelFileFormat.IsModelFile(fileName)      // .ghp, .ghpm or .pmx
+ModelFileFormat.IsModelOrHistoryExtension(ext)
+ModelFileFormat.SaveFilter                 // "Gearhead Mech Pro model (*.ghp)|*.ghp|Gearhead Pro Max model (*.ghpm)|*.ghpm|PrePoMax model (*.pmx)|*.pmx"
+ModelFileFormat.GetSaveFilterIndex(name)   // the save dialog type of a file name: 1 .ghp, 2 .ghpm, 3 .pmx
+ModelFileFormat.GetSaveExtension(index)    // the extension of a save dialog type
+```
+
+To add another model extension, edit this class only.
+
+---
+
+## The Gearhead color theme
+
+The theme lives in [`UserControls/Theme/`](UserControls/Theme/): `GearheadTheme.cs` (colors and strip renderers),
+`ThemeImages.cs` (icons for the dark frame) and `GearheadRibbon.cs` (the ribbon).
+
+### The ribbon
+
+The main window has a ribbon in place of the menu bar:
+
+* **Header bar**: logo and product name, **File** (the whole File menu), Save, Undo, Redo and a tab with the name of
+  the open document.
+* **Workspace box**: *Geometry*, *FE Model* or *Results*, the same views as the tabs of the model tree. Choosing one
+  switches the view and selects the matching ribbon tab.
+* **Tabs**: one for each menu (Edit, View, Geometry, Mesh, Model, Property, Interaction, Distribution, Amplitude,
+  Initial Condition, Step, Analysis, Results, Tools, Help). A sub menu is a group of its own, captioned with its
+  name, that shows up to four large buttons (Create, Edit, Duplicate and Delete first). The caption under a group
+  (for example *Material ⌄*) opens every command of the group. When a tab does not fit the window, its widest groups
+  become single buttons that open the group.
+
+Every ribbon button mirrors a menu item: it runs the item's own command, and it is enabled, checked and shown as the
+item is. The menu bar is still in the form, hidden, so every keyboard shortcut works as before. The tool bars with
+the views, the *Color by* and *Symbols* boxes and the result controls stay under the ribbon, painted dark.
+
+### Light and dark modes
+
+The moon button in the header bar (after Redo) switches to the **dark mode**; in the dark mode a sun switches back to
+the **light mode**, the default. The choice is kept in `ui-theme.txt` beside `settings.json`, so the stored settings
+keep their format. The mode covers the ribbon, its drop-downs, the tool bars under it and the status bar; the header
+bar is dark in both modes.
+
+| Role | Light | Dark |
+|---|---|---|
+| Header bar | `#3A3634` | `#211E1C` |
+| Behind the panels | `#EAE9E8` | `#37322E` |
+| Panels: workspace box, ribbon, tool bars, drop-downs | `#F6F7F9` | `#2E2A27` |
+| Panel borders / lines inside | `#DCDADB` / `#E7E7E7` | `#49443F` / `#3C3733` |
+| Hover / pressed | `#E8EDEF` / `#D6E1E5` | `#403B37` / `#4E4843` |
+| Selected tab, checked button, hovered menu item | `#CDEAF0`, text `#1F5E68` | `#014F5B`, text `#E8F6F8` |
+| Accent line, border of the checked state | `#2C8F98` | `#079AB0` |
+| Text / captions / disabled | `#3C3C3E` / `#8E8E90` / `#A6A6A8` | `#E4E1DF` / `#9F9A95` / `#6E6964` |
+| Status bar | `#F6F7F9` | `#211E1C` |
+
+Light strips in dialogs use the teal tints `#D6EEF2` (hover) and `#A9DCE5` (pressed). The 3D view keeps its steel
+gradient `#C4CFDA` → `#F3F5F7` (solid `#ECEFF2`).
+
+The application icons are 16 pixel images drawn for a light background. They are scaled to 24 pixels in the ribbon,
+and in the dark mode their gray and black strokes are lightened; a command without an icon gets a drawn glyph, and Create,
+Edit, Duplicate and Delete get a badge on the icon of their item.
+
+Model colors (**Tools → Settings → Colors**):
+
+* **Default palette**: light steel `#B9C6D2`, brass `#E3C27A`, oxide green `#9DBFA8`, aluminium `#D6D9DC`,
+  copper `#E0A47C`, cobalt `#8FAFD6`, sand `#E8DCC2`, signal orange `#F2A65A`, slate `#A7B4C2`, bronze `#C9A27E`.
+  All the other palettes (Expevo, Minou, Reading, Alger, Heatmap 0, Pantone 23, Lincoln, Seafarer, Paloma, Ploen,
+  Gaby, Custom) are unchanged.
+* **Primary highlight** (selection) `#F28C28`, **secondary highlight** `#00A8C6`, **mouse highlight** `#FFCD40`.
+
+The new colors are the defaults. A `settings.json` written before keeps the colors stored in it. To switch to
+the new colors, use **Tools → Settings → Reset all**, or reset the *Graphics* and *Colors* pages.
+
+The theme only changes how controls are painted. An item colored on purpose, such as a warning in the status bar,
+keeps its own color.
+
+---
+
+## Features
+
+The full feature set:
+
+**Geometry**
+* Import STEP, IGES, BREP, STL, UNV, Netgen `.vol`, Abaqus/CalculiX `.inp`, Mmg `.mesh`, Wavefront `.obj` (debug)
+  and parameter files `.pmp`.
+* Transform (translate, rotate, mirror, scale), hide, show, color and transparency per part. Compound parts,
+  grouped cells, fused bodies and sub-parts.
+* Repair, defeature, split solids, faces and periodic faces, offset and delete faces, fuse faces, convert
+  shell ↔ solid, flip normals.
+* STL tools: find model edges by angle, smooth, crop with a cylinder or a cube.
+
+**Meshing**
+* Netgen (tetrahedral), Gmsh (transfinite, sweep, revolve, extrude, quad dominant), Mmg (remeshing) and QuadWild
+  (quad meshing), driven by mesh setup items with edge mesh preview.
+* Boundary layers, remeshing, shell thickening, element order change, mesh split by surface, node merge and
+  renumbering, element quality.
+
+**Model**
+* Node sets, element sets, surfaces, reference points, coordinate systems.
+* Materials, including hyperelastic, with a material library and `.inp` import and export. Solid, shell, beam
+  and composite sections. Material orientations.
+* Constraints, contact pairs, surface interactions and automatic contact search. Distributions, amplitudes and
+  initial conditions.
+* Steps (static, frequency, complex frequency, buckling, dynamic, modal dynamics, steady-state dynamics, heat
+  transfer, coupled and uncoupled temperature-displacement, slip wear, boundary displacement) with history and
+  field outputs, boundary
+  conditions, loads and defined fields, all with preview and propagation.
+* Parameters and equations. Editing of CalculiX keywords.
+
+**Analysis and results**
+* Run, check, monitor and kill CalculiX analyses.
+* Read `.frd`, `.dat`, `.odb` (converted to `.frd`) and OpenFOAM `.foam` results.
+* Deformed and undeformed views, color contours, vector plots, section, exploded and follower views,
+  annotations, XY plots, result transformations, appended results, and export of field and history outputs.
+* Capture of the viewport and export of deformed parts.
+
+**Workflow**
+* Full command history with undo/redo, history editing, regeneration (also with remeshing or other files) and
+  recovery after a crash.
+* Python script editor, Python session journals, a documented Python API (`pmx`), batch runs with JSON reports.
+* Automation server and MCP endpoint for AI assistants (see [AgentSkill/gearheadmechpro/SKILL.md](AgentSkill/gearheadmechpro/SKILL.md)).
+* Bidirectional mesh converter, `.odb` → `.frd` converter, Advisor.
+
+---
+
+## Prerequisites
+
+* **Visual Studio 2026 Community** (or higher), from https://www.visualstudio.com/downloads/, with these
+  workloads:
+  * ".NET desktop development"
+  * "Desktop development with C++", including its component "C++ CMake tools for Windows" (the CMake that builds
+    `vtkNative`)
+* The **.NET 10 SDK**, which Visual Studio 2026 installs with ".NET desktop development". Running the build needs
+  the **.NET 10 Windows Desktop runtime (x64)**.
+* Windows 10 or 11, x64, with OpenGL 3.2 or newer.
+
+---
+
+## Building in Visual Studio
+
+1. Install [Git LFS](https://git-lfs.com/) (`git lfs install`), then clone this repository, for example to
+   `C:\Dev\GearheadMechPro`. A ZIP download from GitHub does not contain the Git LFS binaries of `ThirdParty\base`.
+2. Open the solution **`GearheadMechPro.sln`**.
+3. Main menu **Build → Configuration Manager**: select **x64** as the *Active solution platform*.
+4. Press **Start**. The first build downloads the VTK SDK (see below), builds `vtkNative`, builds every project
+   and starts the application.
+
+The output folder is `GearheadMechPro\bin\x64\<Configuration>`:
+
+```
+GearheadMechPro.exe        Gearhead Mech Pro (window application)          ← start this
+GearheadMechPro.com        Gearhead Mech Pro (console host for batch runs)
+Register-GearheadFileTypes.ps1
+lib\                      GearheadMechPro.dll and every other assembly, VTK, Gmsh, HiGHS
+Meshers\                  Netgen, Mmg, QuadWild
+Models\                   Sample models                       ┐
+Solver\                   CalculiX 2.22, Intel oneMKL runtime  │ copied from ThirdParty\base
+Python\                   Embedded Python 3.12                 │
+Tools\                    Mesh converter, .odb converter       ┘
+Help\                     Python API help and the agent skill
+LICENSE
+```
+
+`GearheadMechPro.exe` and `GearheadMechPro.com` are the two apphosts of the main project. Each starts
+`lib\GearheadMechPro.dll` and carries the Gearhead icon.
+
+---
+
+## Building from the command line
+
+The projects are SDK-style projects targeting .NET 10 (`net10.0-windows`), with their NuGet packages as
+`PackageReference` items. Visual Studio restores the packages by itself. On the command line, `-restore` does it:
+once after a clone or a package change, and harmlessly on every build. Use the MSBuild of Visual Studio, not
+`dotnet build`:
+
+```
+"C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" GearheadMechPro.sln -restore -p:Configuration=Debug -p:Platform=x64 -m
+```
+
+Every build and publish command, including a self-contained release that runs without .NET installed and working
+in VS Code, is in [BUILD_AND_PUBLISH.md](BUILD_AND_PUBLISH.md).
+
+Use `-p:Configuration=Release` for a release build. A Release build also compiles the assemblies ahead of time
+(ReadyToRun; turn it off with `-p:GearheadMechProReadyToRun=false`). Settings shared by all projects are in
+[Directory.Build.props](Directory.Build.props).
+
+After every build, `PmxTool schema --check` compares the stored schema with
+[Schema_Snapshot.txt](Schema_Snapshot.txt). Stored types are identified by number, not by name, so the
+`.ghp`/`.ghpm`/`.pmx` format does not depend on the namespace names.
+
+Compiling produces a working meshing setup on its own. The Netgen, Mmg, Gmsh, HiGHS and QuadWild binaries are
+vendored in [ThirdParty/](ThirdParty/). The build copies them into `Meshers\…` and `lib`, together with the
+license texts from [Licenses/](Licenses/).
+
+---
+
+## vtkNative and the VTK SDK
+
+The 3D view is `vtkNative`, a C++ library on VTK 9.7.1 (folder [vtkNative/](vtkNative/)). `vtkControl` reaches it
+through a C API, and building `vtkControl` builds it with CMake.
+
+* VTK comes as a prebuilt SDK (VTK 9.7.1, shared, x64, Release, patched). The first build downloads it, about
+  60 MB, from the GitHub release named by `VtkNativeSdkUrl` in `vtkControl/vtkControl.csproj`. It is unpacked into
+  `vtkNative\sdk`, which git ignores.
+* The build writes `vtkNative.dll` and the VTK DLLs to `vtkNative\build\runtime`. The post-build step of the main
+  project copies them, with the VTK license texts, into `lib`.
+* `VtkNativeCMake` is the path of `cmake.exe` (default: the one installed with Visual Studio). `VtkNativeVtkDir`
+  points at a local VTK build instead of the SDK. Both can be set as environment variables.
+
+### Building VTK and publishing a new SDK
+
+This is only needed to change the VTK version or its patches.
+
+1. Download the VTK 9.7.1 sources from https://vtk.org/download/ and apply
+   [vtkNative/patches/vtk-9.7.1-ssao-background.patch](vtkNative/patches/vtk-9.7.1-ssao-background.patch).
+2. Configure and build VTK shared, x64, Release, with the module groups StandAlone, Rendering and Imaging and
+   without FFMPEG:
+   ```
+   cmake -S <vtk source> -B <vtk build> -A x64 -DBUILD_SHARED_LIBS=ON -DVTK_GROUP_ENABLE_Rendering=YES -DVTK_GROUP_ENABLE_StandAlone=YES -DVTK_GROUP_ENABLE_Imaging=YES -DVTK_MODULE_ENABLE_VTK_IOFFMPEG=NO
+   cmake --build <vtk build> --config Release
+   ```
+3. Pack it with `vtkNative\Package-VtkSdk.ps1 -VtkBuildDir <vtk build> -OutputDir <folder> -SdkName <name>`.
+   Upload the zip as the asset of a new GitHub release. Set `VtkNativeSdkName` and `VtkNativeSdkUrl` in
+   `vtkControl/vtkControl.csproj` to the new name and release.
+
+---
+
+## Running and setting up CalculiX
+
+Every build copies the base folders into the output folder from [ThirdParty/base/](ThirdParty/base/README.md),
+where they are vendored from the PrePoMax v3.0.0 release: `Models` (sample models), `Solver` (CalculiX 2.22 with the
+Intel oneMKL runtime), `Python` (an embedded Python 3.12 with `python312.dll`) and `Tools` (the bidirectional mesh
+converter and the `.odb` converter). Their binaries are stored with Git LFS, and the build stops with
+`error GHBASE` if it finds pointer files in their place: run `git lfs pull`. Then, in
+**Tools → Settings → Solver**, set:
+
+* the **work directory**, or *Use model file folder as work directory* = Yes, and
+* the **CalculiX executable** (for example `Solver\ccx_dynamic.exe`).
+
+The application must have write access to its own folder, where it keeps `settings.json` and the recovery files.
+Do not run it from `C:\Program Files`.
+
+---
+
+## Command line and batch mode
+
+Both launchers take the same switches. Use the `.com` host from a shell: it waits for the run to finish and
+returns the exit code.
+
+```bat
+:: open a model
+GearheadMechPro.exe -f bracket.ghp
+
+:: run a script without a window and save the result as a Gearhead model
+GearheadMechPro.com -f bracket.step -u MM_TON_S_C --script build.py --save bracket.ghp -g No -x Yes -w C:\work --report run.json
+
+:: regenerate a model with new parameters and overwrite it
+GearheadMechPro.com -r bracket.ghp -p "t=2.5; F=1200" -o Yes -w C:\work
+```
+
+`GearheadMechPro.com --help` lists every switch. A single argument that is an existing file opens it, which is how
+a double click on a `.ghp` or `.ghpm` file starts the application.
+
+---
+
+## Python API and automation server
+
+* **View → Python Script Editor** runs scripts against the open model. The root object is `pmx`, an instance of
+  `GearheadMechProAPI`. Scripts use `pmx` only, so scripts written before the rename run unchanged.
+  ```python
+  pmx.import_file("bracket.step")
+  # ... mesh, materials, steps ...
+  pmx.save("bracket.ghp")       # or "bracket.ghpm" or "bracket.pmx"
+  pmx.open("other.pmx")
+  ```
+* **File → Export → Python session journal** writes what you did by hand as a script.
+* **Tools → Automation Server** starts a local JSON-RPC/MCP endpoint that an AI assistant can drive. The agent
+  skill is in [AgentSkill/gearheadmechpro/SKILL.md](AgentSkill/gearheadmechpro/SKILL.md). The API is described in
+  [Python_API_Overview.md](Python_API_Overview.md), and the tests are in `APIs/Python/Test_Scripts`.
+
+---
+
+## Registering the file types in Windows
+
+The build copies `Register-GearheadFileTypes.ps1` (from [Tools/](Tools/)) next to `GearheadMechPro.exe`. It writes
+only to `HKEY_CURRENT_USER\Software\Classes`, so it needs no administrator rights.
+
+```powershell
+# .ghp and .ghpm open in Gearhead Mech Pro; .pmx and .pmh get it in "Open with"
+powershell -ExecutionPolicy Bypass -File .\Register-GearheadFileTypes.ps1
+
+# also make Gearhead Mech Pro the default program for .pmx files
+powershell -ExecutionPolicy Bypass -File .\Register-GearheadFileTypes.ps1 -IncludePmx
+
+# undo everything the script (or the former Gearhead Pro Max script) registered
+powershell -ExecutionPolicy Bypass -File .\Register-GearheadFileTypes.ps1 -Unregister
+```
+
+It registers these ProgIDs: `GearheadMechPro.Model` (`.ghp`), `GearheadMechPro.GhpmModel` (`.ghpm`),
+`GearheadMechPro.PmxModel` (`.pmx`) and `GearheadMechPro.History` (`.pmh`). All four use the Gearhead icon from
+`GearheadMechPro.exe` and open with `"GearheadMechPro.exe" "%1"`.
+
+If the Gearhead Pro Max script was run on the computer before, running the new script also removes what it
+registered (the `GearheadProMax.*` ProgIDs and the `GearheadProMax.exe` application entry), because they point at an
+executable that no longer exists. There is no need to unregister with the old script first.
+
+---
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| `GearheadMechPro/` | The application: main form, dialogs, commands, controller, settings, Python engine, RPC/MCP server |
+| `UserControls/` | Shared WinForms controls; **`Theme/GearheadTheme.cs`** is the Gearhead color theme |
+| `CaeGlobals/` | Shared tools, storage (PMX2 container, journal); **`Storage/ModelFileFormat.cs`** is the file types |
+| `CaeMesh/`, `CaeModel/`, `CaeResults/`, `CaeJob/` | Geometry and meshing, FE model and CalculiX input, results, analysis jobs |
+| `APIs/` | Python API and its tests |
+| `vtkControl/`, `vtkNative/` | 3D view (C# wrapper and the native VTK library) |
+| `GmshCommon/`, `GmshCaller/` | Gmsh meshing |
+| `STL/`, `3MF/` | STL and 3MF readers and writers |
+| `PmxTool/` | Storage schema check and file dump tool (works on `.ghp`, `.ghpm` and `.pmx`) |
+| `GearheadMechPro.LegacyImport/` | Reader of files written by old versions with the binary formatter |
+| `AgentSkill/` | Skill for AI assistants using the MCP endpoint |
+| `Tools/` | `Register-GearheadFileTypes.ps1` |
+| `ThirdParty/`, `Licenses/` | Vendored mesher binaries, the base folders in `ThirdParty/base/` (Models, Solver, Python, Tools; Git LFS), and their licenses |
+
+---
+
+## Renamed identifiers
+
+The application was first renamed from PrePoMax to *Gearhead Pro Max*, and then to *Gearhead Mech Pro*. Everything
+that carried a former product name now carries the Gearhead Mech Pro name. Programs, scripts and agents set up
+against the former names must use the new ones:
+
+| What | Gearhead Pro Max | Gearhead Mech Pro |
+|---|---|---|
+| Solution, main project, legacy import project | `GearheadProMax.sln`, `GearheadProMax/`, `GearheadProMax.LegacyImport/` | `GearheadMechPro.sln`, `GearheadMechPro/GearheadMechPro.csproj`, `GearheadMechPro.LegacyImport/` |
+| Namespaces and assemblies | `GearheadProMax.*` | `GearheadMechPro.*`, `lib\GearheadMechPro.dll` |
+| Launchers | `GearheadProMax.exe`, `GearheadProMax.com` | `GearheadMechPro.exe`, `GearheadMechPro.com` |
+| Python root class | `GearheadProMaxAPI` | `GearheadMechProAPI` (scripts use `pmx` and are unaffected) |
+| Automation pipe and cancel event | `GearheadProMax.<pid>`, `GearheadProMax.Cancel.<pid>` | `\\.\pipe\GearheadMechPro.<pid>`, `GearheadMechPro.Cancel.<pid>` |
+| Session discovery and temporary folders | `%LOCALAPPDATA%\GearheadProMax\sessions`, `%TEMP%\GearheadProMax` | `%LOCALAPPDATA%\GearheadMechPro\sessions`, `%TEMP%\GearheadMechPro` |
+| MCP server name and agent skill | `gearheadpromax` | `gearheadmechpro`, [AgentSkill/gearheadmechpro/SKILL.md](AgentSkill/gearheadmechpro/SKILL.md) |
+| MSBuild properties | `GearheadProMaxReadyToRun`, `GearheadProMax*` | `GearheadMechProReadyToRun` and the other `GearheadMechPro*` properties |
+| Native model file | `.ghpm` | `.ghp` (`.ghpm` still opens and saves; see [Moving from .ghpm to .ghp](#moving-from-ghpm-to-ghp)) |
+| ProgIDs | `GearheadProMax.Model`, `.PmxModel`, `.History` | `GearheadMechPro.Model`, `.GhpmModel`, `.PmxModel`, `.History` (the new script removes the old ones) |
+
+An MCP client registered under the name `gearheadpromax` keeps working, since the name is only its label, but
+re-adding it as `gearheadmechpro` matches the server name and the skill. A copied skill should be replaced with the
+new `AgentSkill/gearheadmechpro/SKILL.md`.
+
+Kept on purpose:
+
+* The format name in the header of every model file (`Globals.FileFormatProgramName`) and the *PrePoMax model*
+  label of `.pmx` files. They describe the file format, not this product. See [The .ghp file type](#the-ghp-file-type).
+* The *Gearhead Pro Max model* label of `.ghpm` files: it names the application that introduced the extension.
+* Model, history and settings files saved before a rename store a former namespace and assembly name, `PrePoMax` or
+  `GearheadProMax`. Every reader resolves those names through
+  [`CaeGlobals/Serialization/LegacyProductName.cs`](CaeGlobals/Serialization/LegacyProductName.cs), so they open as
+  before.
+* The repository address `https://github.com/CarlGubz/gearhead-pro-max` in the file headers and behind
+  **Help → Home Page**: it is the address of the repository, which keeps its name.
+* The download location of the VTK SDK in `vtkControl/vtkControl.csproj` and the source locations of the vendored
+  third-party binaries in [ThirdParty/](ThirdParty/) and [Licenses/](Licenses/).
+
+---
+
+## Compatibility notes
+
+* **Files:** `.ghp`, `.ghpm` and `.pmx` files are byte-compatible. The header names the format and its version.
+  Opening a file of another version shows the usual warning, and saving over an older file keeps a versioned
+  backup (`model_v2.4.0.ghp`).
+* **Settings:** `settings.json` keeps its format. Old settings load, and their stored colors win over the new
+  defaults until you reset them.
+* **Scripts:** Python scripts and session journals run unchanged. Batch files and MCP clients must call
+  `GearheadMechPro.com` and use the names in [Renamed identifiers](#renamed-identifiers). A script that saves to a
+  `.ghpm` name keeps writing `.ghpm` files; change the name to `.ghp` to use the native type.
+
+---
+
+## License and credits
+
+Gearhead Mech Pro is based on code Copyright © 2016–2026 Matej Borovinšek and contributors. It is licensed under
+the **GNU General Public License v3**. See [LICENSE](LICENSE). The copyright notices in the source files are kept.
+If you distribute a build, you must also make the source code, with these modifications, available under the GPL v3.
+
+It ships third-party binaries that are not built from this repository: CalculiX 2.22 (GPL-2.0) with the Intel
+oneMKL and OpenMP runtime (Intel Simplified Software License, redistributed unmodified), Python 3.12 (PSF License),
+Gmsh (GPL-2.0-or-later, with an exception),
+Mmg (LGPL-3.0-or-later), HiGHS (MIT), QuadWild-BiMDF (GPL-3.0) and NetGenMesher (LGPL-2.1,
+https://github.com/PrePoMax/NetgenMesher). NetGenMesher in turn links Netgen, OpenCASCADE and pthreads-win32 (all
+LGPL-2.1). Their license texts live in [Licenses/](Licenses/), and the build copies them next to the binaries they
+cover. The 3D view ships VTK 9.7.1 (BSD-3-Clause) and the libraries bundled in it. Their license texts are copied
+into `lib\vtk-licenses`.
+
+The splash screen keeps the acknowledgement of the sponsors and technology contributors of the code base (KIMM,
+SmartDO, Capgemini NL). CalculiX is © Guido Dhondt and Klaus Wittig.

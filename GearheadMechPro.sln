@@ -51,6 +51,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GearheadMechPro.LegacyImpor
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ThreeMF", "3MF\ThreeMF.csproj", "{31B90DB3-03CA-4CD5-92A9-8AEA71A21C5A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GearheadMechPro.Web", "GearheadMechPro.Web\GearheadMechPro.Web.csproj", "{9E83D7E2-F74A-438D-B50E-4DAFAC4CF334}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GearheadMechPro.Web.Tests", "GearheadMechPro.Web.Tests\GearheadMechPro.Web.Tests.csproj", "{D860E1E0-6288-495F-A13C-1907DE95663E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -117,6 +121,14 @@ Global
 		{31B90DB3-03CA-4CD5-92A9-8AEA71A21C5A}.Debug|x64.Build.0 = Debug|x64
 		{31B90DB3-03CA-4CD5-92A9-8AEA71A21C5A}.Release|x64.ActiveCfg = Release|x64
 		{31B90DB3-03CA-4CD5-92A9-8AEA71A21C5A}.Release|x64.Build.0 = Release|x64
+		{9E83D7E2-F74A-438D-B50E-4DAFAC4CF334}.Debug|x64.ActiveCfg = Debug|x64
+		{9E83D7E2-F74A-438D-B50E-4DAFAC4CF334}.Debug|x64.Build.0 = Debug|x64
+		{9E83D7E2-F74A-438D-B50E-4DAFAC4CF334}.Release|x64.ActiveCfg = Release|x64
+		{9E83D7E2-F74A-438D-B50E-4DAFAC4CF334}.Release|x64.Build.0 = Release|x64
+		{D860E1E0-6288-495F-A13C-1907DE95663E}.Debug|x64.ActiveCfg = Debug|x64
+		{D860E1E0-6288-495F-A13C-1907DE95663E}.Debug|x64.Build.0 = Debug|x64
+		{D860E1E0-6288-495F-A13C-1907DE95663E}.Release|x64.ActiveCfg = Release|x64
+		{D860E1E0-6288-495F-A13C-1907DE95663E}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

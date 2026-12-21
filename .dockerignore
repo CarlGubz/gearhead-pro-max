@@ -1,0 +1,4 @@
+# Only the published folder goes into the image
+*
+!publish/GearheadMechProWeb/
+publish/GearheadMechProWeb/App_Data/

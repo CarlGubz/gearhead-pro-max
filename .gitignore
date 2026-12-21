@@ -272,3 +272,9 @@ CLAUDE.md
 
 # The base folders vendored in ThirdParty/base are kept whole (pip vendors source code in folders named packages)
 !ThirdParty/base/**/packages/*
+
+# Gearhead Mech Pro Web
+GearheadMechPro.Web/App_Data/
+/publish/
+.env
+GearheadMechPro.Web/App_Data*/

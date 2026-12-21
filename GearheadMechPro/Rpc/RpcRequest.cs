@@ -176,6 +176,43 @@ namespace GearheadMechPro.Rpc
             if (!(value is bool)) throw new RpcException(RpcErrorCode.InvalidParams, GetTypeRefusal(name, "true or false", value));
             return (bool)value;
         }
+        // A number, for the web front (web_app), whose camera and pick arguments are not whole numbers
+        public double GetDouble(string name, double defaultValue)
+        {
+            object value;
+            if (!_parameters.TryGetValue(name, out value) || value == null) return defaultValue;
+            double result;
+            if (!TryToDouble(value, out result))
+                throw new RpcException(RpcErrorCode.InvalidParams, GetTypeRefusal(name, "a number", value));
+            return result;
+        }
+        // A list of numbers, or null when the argument is not given
+        public double[] GetDoubleArray(string name)
+        {
+            object value;
+            if (!_parameters.TryGetValue(name, out value) || value == null) return null;
+            System.Collections.IList list = value as System.Collections.IList;
+            if (list == null)
+                throw new RpcException(RpcErrorCode.InvalidParams, GetTypeRefusal(name, "a list of numbers", value));
+            double[] result = new double[list.Count];
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (!TryToDouble(list[i], out result[i]) || double.IsNaN(result[i]) || double.IsInfinity(result[i]))
+                    throw new RpcException(RpcErrorCode.InvalidParams, "The argument " + name +
+                                                                      " must be a list of finite numbers.");
+            }
+            return result;
+        }
+        private static bool TryToDouble(object value, out double result)
+        {
+            result = 0;
+            if (value is double) { result = (double)value; return true; }
+            if (value is int) { result = (int)value; return true; }
+            if (value is long) { result = (long)value; return true; }
+            if (value is float) { result = (float)value; return true; }
+            if (value is decimal) { result = (double)(decimal)value; return true; }
+            return false;
+        }
         public string RequireString(string name)
         {
             object value;

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gearhead Mech Pro</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header bar: logo, File, Save, Undo, Redo, light/dark, the document, the session and the user -->
+    <header id="header">
+      <div class="brand"><img src="img/logo.svg" alt=""> Gearhead Mech Pro <span class="web">Web</span></div>
+      <button class="hbtn" id="fileMenuButton" title="File">File &#9662;</button>
+      <button class="hbtn" id="saveButton" title="Save (Ctrl+S)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 1h10l3 3v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zm1 1v4h8V2H3zm2 7v5h6V9H5z"/></svg>
+      </button>
+      <button class="hbtn" id="undoButton" title="Undo (Ctrl+Z)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3L2 6l3 3"/><path d="M2 6h8a4 4 0 0 1 0 8H7"/></svg>
+      </button>
+      <button class="hbtn" id="redoButton" title="Redo (Ctrl+Y)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 3l3 3-3 3"/><path d="M14 6H6a4 4 0 0 0 0 8h3"/></svg>
+      </button>
+      <button class="hbtn" id="themeButton" title="Dark mode"></button>
+      <div id="docTab">No session</div>
+      <div class="spacer"></div>
+      <select id="sessionSelect" title="Session"></select>
+      <button class="hbtn" id="newSessionButton" title="Start a new session">+ Session</button>
+      <button class="hbtn" id="userButton" title="Account">&#128100; <span id="userName"></span></button>
+    </header>
+
+    <!-- Workspace box and the ribbon tabs -->
+    <nav id="tabs">
+      <div class="workspace-box" id="workspaceBox">
+        <button data-view="geometry">Geometry</button>
+        <button data-view="femodel">FE Model</button>
+        <button data-view="results">Results</button>
+      </div>
+      <div class="ribbon-tabs" id="ribbonTabs"></div>
+    </nav>
+    <section id="ribbon"></section>
+
+    <!-- Model tree -->
+    <aside id="treePanel" class="panel">
+      <div class="panel-head">
+        <span class="title" id="treeTitle">Model</span>
+        <button class="icon-btn" id="treeRefresh" title="Refresh the tree">&#8635;</button>
+        <button class="icon-btn" id="treeCollapse" title="Collapse all">&#8863;</button>
+      </div>
+      <div class="panel-body"><div class="tree" id="tree"></div></div>
+    </aside>
+
+    <!-- 3D view, rendered by the session's own VTK viewport -->
+    <main id="viewPanel" class="panel">
+      <div class="panel-head">
+        <div class="vtool" id="viewTools"></div>
+      </div>
+      <div id="viewport" tabindex="0" aria-label="3D view">
+        <img id="viewImage" alt="">
+        <div class="overlay hidden" id="viewOverlay"></div>
+        <div class="busy hidden" id="viewBusy"></div>
+      </div>
+      <div id="pickBar" class="hidden"></div>
+      <div id="resultBar" class="hidden"></div>
+      <div id="animationBar" class="hidden"></div>
+    </main>
+
+    <!-- Properties of the selected tree item -->
+    <aside id="propsPanel" class="panel">
+      <div class="panel-head"><span class="title">Properties</span></div>
+      <div class="panel-body"><div class="props" id="props"><div class="muted">Select an item in the tree.</div></div></div>
+    </aside>
+
+    <!-- Output, Python console, script editor, history, analyses, files -->
+    <section id="bottomPanel" class="panel">
+      <div class="tabbar" id="bottomTabs">
+        <button data-tab="output" class="active">Output</button>
+        <button data-tab="console">Python Console</button>
+        <button data-tab="editor">Script Editor</button>
+        <button data-tab="history">History</button>
+        <button data-tab="jobs">Analyses</button>
+        <button data-tab="files">Files</button>
+        <span class="grow"></span>
+        <button class="icon-btn" id="bottomGrow" title="Taller">&#9650;</button>
+        <button class="icon-btn" id="bottomShrink" title="Shorter">&#9660;</button>
+      </div>
+      <div class="tabpage" data-page="output">
+        <div class="toolbar">
+          <button class="btn" id="outputClear">Clear</button>
+          <label><input type="checkbox" id="outputFollow" checked> Follow</label>
+          <span class="muted">Messages of the session: imports, meshers, the solver.</span>
+        </div>
+        <div class="log" id="outputLog"></div>
+      </div>
+      <div class="tabpage hidden" data-page="console">
+        <div class="log" id="consoleLog"><span class="note">Python console. The root object is pmx; the variables of one call
+survive into the next. Every model change is recorded in the command history. Enter runs, Shift+Enter adds a line,
+Up and Down recall earlier input.
+</span></div>
+        <div class="console-input">
+          <textarea id="consoleInput" spellcheck="false" placeholder="pmx.model.parts.get_names()"></textarea>
+          <button class="btn primary" id="consoleRun">Run</button>
+        </div>
+      </div>
+      <div class="tabpage hidden" data-page="editor">
+        <div class="toolbar">
+          <button class="btn primary" id="editorRun" title="Records the whole script as one command, which keeps the model parametric">Run as script</button>
+          <button class="btn" id="editorRunCommands" title="Records every API call of the script as its own command">Run as commands</button>
+          <button class="btn" id="editorOpen">Open...</button>
+          <button class="btn" id="editorSave">Save...</button>
+          <button class="btn" id="editorJournal" title="The command history written as a Python script">Load session journal</button>
+          <span class="muted" id="editorFile"></span>
+        </div>
+        <div class="editor"><textarea id="editorText" spellcheck="false" placeholder="#Gearhead Mech Pro Python Script&#10;#The Gearhead Mech Pro object is available as 'pmx'&#10;"></textarea></div>
+      </div>
+      <div class="tabpage hidden" data-page="history">
+        <div class="toolbar">
+          <button class="btn" id="historyRefresh">Refresh</button>
+          <button class="btn" id="historyRegenerate">Regenerate history...</button>
+          <button class="btn" id="historyJournal">Download journal (.py)</button>
+          <span class="muted" id="historyInfo"></span>
+        </div>
+        <div class="panel-body"><table class="list" id="historyTable"></table></div>
+      </div>
+      <div class="tabpage hidden" data-page="jobs">
+        <div class="toolbar">
+          <button class="btn" id="jobsNew">New analysis...</button>
+          <button class="btn primary" id="jobsRun">Run</button>
+          <button class="btn" id="jobsCheck">Check model</button>
+          <button class="btn danger" id="jobsKill">Kill</button>
+          <button class="btn" id="jobsResults">Open results</button>
+          <button class="btn" id="jobsOutput">Show solver output</button>
+          <span class="muted" id="jobsInfo"></span>
+        </div>
+        <div style="display:flex; flex:1; min-height:0;">
+          <div class="panel-body" style="flex: 0 0 360px; border-right: 1px solid var(--line);"><table class="list" id="jobsTable"></table></div>
+          <div class="log" id="jobsLog"></div>
+        </div>
+      </div>
+      <div class="tabpage hidden dropzone" data-page="files" id="filesPage">
+        <div class="toolbar">
+          <div class="crumbs" id="filesCrumbs"></div>
+          <span class="grow" style="flex:1"></span>
+          <button class="btn" id="filesUp">Up</button>
+          <button class="btn" id="filesNewFolder">New folder</button>
+          <button class="btn primary" id="filesUpload">Upload...</button>
+          <input type="file" id="filesInput" multiple class="hidden">
+          <button class="btn" id="filesRefresh">Refresh</button>
+        </div>
+        <div class="panel-body"><table class="list" id="filesTable"></table></div>
+      </div>
+    </section>
+
+    <footer id="status">
+      <span><span class="dot" id="statusDot"></span><span id="statusState">Ready</span></span>
+      <span class="grow" id="statusMessage"></span>
+      <span id="statusUnits"></span>
+      <span id="statusSpace"></span>
+      <span id="statusCommands"></span>
+    </footer>
+  </div>
+  <div class="toast-host" id="toasts"></div>
+  <script src="js/app.js" type="module"></script>
+</body>
+</html>

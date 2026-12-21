@@ -346,12 +346,14 @@ namespace GearheadMechPro.Rpc
             else if (method == "exec") return RpcExecMethod.Parameters;
             else if (method == "history") return RpcHistoryMethod.Parameters;
             else if (method == "screenshot") return RpcScreenshotMethod.Parameters;
+            else if (method == "web") return RpcWebMethod.Parameters;
+            else if (method == "webinfo") return RpcWebMethod.InfoParameters;
             return null;
         }
         private static bool IsSerialized(string method)
         {
             return method != "ping" && method != "status" && method != "shutdown" && method != "wait" &&
-                   method != "cancel";
+                   method != "cancel" && method != "webinfo";
         }
         // Runs a handler on this thread - the connection thread, or the thread of its own an exec or an
         // eval is given - which is where the application already runs scripted API calls. The guard is
@@ -451,6 +453,16 @@ namespace GearheadMechPro.Rpc
             // Only the renderer may read its own buffer, so this one belongs on the window's thread
             else if (request.Method == "screenshot")
                 return ServeOnUiThread(request, true, RpcScreenshotMethod.Execute);
+            // The web front: the camera, the picture and a pick on the window's thread, Undo, Redo and Regenerate
+            // on this one, as a scripted call runs, and its state answered also while the application is busy
+            else if (request.Method == "web")
+            {
+                string action = request.GetString("action", "");
+                if (Array.IndexOf(RpcWebMethod.UiThreadActions, action) >= 0)
+                    return ServeOnUiThread(request, true, RpcWebMethod.ExecuteOnUiThread);
+                return Serve(request, true, RpcWebMethod.Execute);
+            }
+            else if (request.Method == "webinfo") return Serve(request, false, RpcWebMethod.ExecuteInfo);
             //
             throw CreateMethodNotFound(request.Method);
         }

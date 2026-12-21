@@ -1,0 +1,31 @@
+# Gearhead Mech Pro Web on a Windows container host (Windows containers mode).
+#   .\deploy\Publish-GearheadWeb.ps1
+#   .\deploy\Install-SoftwareOpenGL.ps1 -WorkerDirectory publish\GearheadMechProWeb\app -Download
+#   docker compose up -d --build
+# Then open http://localhost:8080. Put secrets (password hashes, API key hashes, OIDC client secret) in a .env file
+# next to this one rather than here.
+services:
+  gearhead-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        WINDOWS_VERSION: ltsc2022
+    image: gearhead-mech-pro-web:latest
+    isolation: process
+    ports:
+      - "8080:8080"
+    volumes:
+      - gearhead-data:C:\data
+    environment:
+      Authentication__Mode: ${GEARHEAD_AUTH_MODE:-Local}
+      Authentication__Administrators__0: ${GEARHEAD_ADMIN:-admin}
+      Authentication__Users__0__UserName: ${GEARHEAD_ADMIN:-admin}
+      Authentication__Users__0__PasswordHash: ${GEARHEAD_ADMIN_PASSWORD_HASH:?Set GEARHEAD_ADMIN_PASSWORD_HASH (GearheadMechPro.Web.exe hash-password)}
+      Gearhead__Limits__MaxSessions: ${GEARHEAD_MAX_SESSIONS:-8}
+      Gearhead__Solver__NumberOfCpus: ${GEARHEAD_CPUS:-4}
+      Gearhead__Workers__MemoryLimitMegabytes: ${GEARHEAD_WORKER_MEMORY_MB:-16384}
+    restart: unless-stopped
+
+volumes:
+  gearhead-data:
