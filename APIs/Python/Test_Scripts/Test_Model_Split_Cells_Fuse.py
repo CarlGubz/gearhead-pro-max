@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks fuse_bodies, which makes one solid of cells and sub-parts of a compound part made by
 #split_solid.
@@ -20,7 +20,7 @@
 #    a compound of the same name and id, still not a split one, whose sub-parts keep their names and ids;
 #    fusing the rest gives one plain part of six faces named after the bottom box.
 #
-#  PrePoMax.com -f sweep_side2.brep -u MM_TON_S_C --script Test_Model_Split_Cells_Fuse.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f sweep_side2.brep -u MM_TON_S_C --script Test_Model_Split_Cells_Fuse.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

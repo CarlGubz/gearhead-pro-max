@@ -1,7 +1,7 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
-#Checks the structured faces Netgen meshes. PrePoMax finds them by the one definition all its meshers follow and
+#Checks the structured faces Netgen meshes. Gearhead Pro Max finds them by the one definition all its meshers follow and
 #hands them to Netgen, which meshes them as given: a side is a chain of edges, opposite sides are balanced to the
 #coarser count, a number of elements set on an edge is never changed, and when the set numbers cannot agree the
 #meshing is refused. A quad-dominated shell gets quads on its structured faces, otherwise every grid cell is split
@@ -14,7 +14,7 @@
 #    is still meshed as structured grids.
 #  - A number of elements set on one edge carries over to the edges parallel to it; set to a different number on a
 #    second of them it cannot be kept, and the meshing is refused. An element size is kept the same way, by a number
-#    of elements within a quarter of the one it asks for, which PrePoMax settles among the numbers set and hands to
+#    of elements within a quarter of the one it asks for, which Gearhead Pro Max settles among the numbers set and hands to
 #    Netgen as set: alone it is kept on its edge and the edges parallel to it, where Netgen's balance took them to the
 #    maximum element size, and against a number of elements or a four times larger element size it is refused.
 #  - The quarter cylinder that loses a flat radial face keeps two quarter circles, which have three sides and are
@@ -29,7 +29,7 @@
 #    free and the solid meshes, where Netgen refused it. With no structured faces at all, a number of elements set on
 #    an edge five times the maximum element size long is still kept.
 #
-#  PrePoMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_Netgen_Transfinite.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_Netgen_Transfinite.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the submapped source surfaces of the sweep: a source of one boundary loop whose vertices are all ends, sides
 #or corners by its interior angles is meshed by SubmapMapping and swept into hexahedra when transfinite_submapped is
@@ -39,7 +39,7 @@
 #  With the environment variable PMX_SUBMAP_PLOT_DIR set, the source grids and an outside view of the meshes are
 #  written into that folder as SVG drawings.
 #
-#  PrePoMax.com -f submap_sweep.brep -u MM_TON_S_C --script Test_Model_Meshing_Submap_Sweep.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f submap_sweep.brep -u MM_TON_S_C --script Test_Model_Meshing_Submap_Sweep.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

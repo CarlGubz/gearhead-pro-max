@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The glow of the small selected items (vtkNativeSmallFeatureGlow.h): one point per glowing item, drawn as a
 // point sprite whose shader cuts it to a disc of one transparency.

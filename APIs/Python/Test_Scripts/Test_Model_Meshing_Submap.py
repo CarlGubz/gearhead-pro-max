@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the submapped faces of the gmsh shell item: a face of one boundary loop whose vertices are all ends, sides or
 #corners by the interior angle of the face there, its ends outnumbering its corners by four, is meshed by
@@ -41,7 +41,7 @@
 #  arc at z = 30 from 45 to 90 degrees, and removing the corner face.
 #  With the environment variable PMX_SUBMAP_PLOT_DIR set, the meshes are written into that folder as SVG drawings.
 #
-#  PrePoMax.com -f submap_plates.brep -u MM_TON_S_C --script Test_Model_Meshing_Submap.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f submap_plates.brep -u MM_TON_S_C --script Test_Model_Meshing_Submap.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

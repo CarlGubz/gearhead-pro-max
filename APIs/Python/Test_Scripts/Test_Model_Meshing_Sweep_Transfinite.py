@@ -1,7 +1,7 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
-#Checks the structured sources of a gmsh sweep. They are the faces the one definition all PrePoMax meshers follow
+#Checks the structured sources of a gmsh sweep. They are the faces the one definition all Gearhead Pro Max meshers follow
 #finds, by the transfinite settings of the sweep item, as for a shell: a side may be a chain of edges, the opposite
 #sides get one count, a 3-sided source is three blocks of quads around one inner node (Mapped, the default) or a grid
 #collapsed at one corner (Polar), and counts the user set that make this impossible refuse the meshing instead of a
@@ -23,7 +23,7 @@
 #    sources rather than refused.
 #  - The split box and the quarter cylinder again with QuadWild meshing the sources, which are given the same faces.
 #
-#  PrePoMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_Sweep_Transfinite.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_Sweep_Transfinite.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

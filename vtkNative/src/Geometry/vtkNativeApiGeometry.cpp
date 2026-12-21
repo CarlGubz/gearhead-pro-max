@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The exported C functions of the geometry area. Each one only checks its arguments, finds its object and forwards,
 // inside the guard of vtkNativeGuard.h.

@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks QuadCleanup, which turns the quads and triangles of one face into quads only on the same boundary nodes, on its
 #own, without a mesher: the mesh is given as the positions of its nodes in the plane, its elements and the nodes that
@@ -30,7 +30,7 @@
 #  With the environment variable PMX_QUAD_PLOT_DIR set, the planted grid, the odd square, the timing disc and the worst
 #  cases of the fuzz are written into that folder as PNG images before and after the cleanup.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Test_Model_Meshing_Quad_Cleanup.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -u MM_TON_S_C --script Test_Model_Meshing_Quad_Cleanup.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 import math

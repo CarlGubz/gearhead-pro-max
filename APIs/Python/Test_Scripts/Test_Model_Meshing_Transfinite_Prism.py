@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the transfinite mesh item on a five-faced solid. Its two 3-sided caps are meshed as three blocks of quads
 #around one inner node, as the 3-sided faces of a shell are, instead of the triangle gmsh collapses to one corner,
@@ -14,7 +14,7 @@
 #    triangle, so the mesh is hexahedra and a fan of wedges around the axis.
 #  - The quarter cylinder again without recombination, which gmsh meshes as before.
 #
-#  PrePoMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_Transfinite_Prism.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Meshing_Transfinite_Prism.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

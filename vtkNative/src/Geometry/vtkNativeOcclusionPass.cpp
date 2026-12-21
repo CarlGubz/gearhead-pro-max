@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Render and RenderSSAO of vtkSSAOPass in VTK 9.7.1, with the mipmap level of a sample taken from its distance in
 // pixels (vtkNativeOcclusionPass.h).

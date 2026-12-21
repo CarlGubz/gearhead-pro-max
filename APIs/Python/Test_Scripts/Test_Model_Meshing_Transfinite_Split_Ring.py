@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks a shell whose structured faces no element counts can balance, whatever the element sizes: four walls standing
 #in a ring and a triangle on the front wall that splits the front side of the right wall in two. Going round the ring,
@@ -9,7 +9,7 @@
 #
 #  - transfinite_split_ring.brep: made by Models/Generators/Make_Transfinite_Split_Ring.py.
 #
-#  PrePoMax.com -f transfinite_split_ring.brep -u MM_TON_S_C --script Test_Model_Meshing_Transfinite_Split_Ring.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f transfinite_split_ring.brep -u MM_TON_S_C --script Test_Model_Meshing_Transfinite_Split_Ring.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

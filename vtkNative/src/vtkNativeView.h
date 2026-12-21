@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The object behind a vtkn_view handle: one render window with the layered renderers of vtkControl (the base layer
 // and the overlay layer so far), its interactor when it is embedded in a parent window, the named actors and parts,

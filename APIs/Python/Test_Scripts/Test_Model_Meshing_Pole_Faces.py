@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the faces with a pole of their surface at a corner of four sides, and the faces with a reentrant pole. A
 #four-sided face with a pole at a corner (a sector of a dome, a cone or a paraboloid cut by a plane) is laid before
@@ -44,7 +44,7 @@
 #  meshes are written into that folder as PNG images, each part seen along the axis of its smallest extent, the inner
 #  nodes without four quads red.
 #
-#  PrePoMax.com -f pole_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Pole_Faces.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f pole_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Pole_Faces.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

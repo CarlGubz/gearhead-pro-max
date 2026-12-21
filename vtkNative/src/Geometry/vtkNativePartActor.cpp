@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 #include "vtkNativePartActor.h"
 #include "vtkNativeError.h"
 
@@ -81,8 +81,8 @@ namespace vtkn
         }
 
         // VTK 9 lights every fragment with the direction from that fragment to the eye, also under the parallel
-        // projection PrePoMax uses, while VTK 5.8 lit with a viewer at infinity. With the camera just outside the
-        // model, as PrePoMax places it, the local viewer moves the specular highlight across a flat face, so the
+        // projection Gearhead Pro Max uses, while VTK 5.8 lit with a viewer at infinity. With the camera just outside the
+        // model, as Gearhead Pro Max places it, the local viewer moves the specular highlight across a flat face, so the
         // view direction is put back to the one of a parallel projection
         void UseInfiniteViewer(vtkActor* actor)
         {

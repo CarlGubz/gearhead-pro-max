@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the quad-dominant recombination of a Gmsh shell: gmsh meshes every face with the base recombination
 #GmshAPI.GetGmshRecombinationAlgorithm chooses (Blossom; the checks hold for Simple as well), the structured faces are
@@ -36,7 +36,7 @@
 #  With the environment variable PMX_QUAD_PLOT_DIR set, the meshes are written into that folder as PNG images, Simple
 #  before QuadDominant.
 #
-#  PrePoMax.com -f quad_dominant_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Quad_Dominant.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f quad_dominant_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Quad_Dominant.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

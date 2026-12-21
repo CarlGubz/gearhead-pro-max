@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the connectivity of the transition strip (CaeMesh.PatchStripPlan.Build) on the counts of its sides alone, without
 #geometry: a strip with a collar along a start side of three segments and forward transitions (10 + 12 + 10 elements,
@@ -10,7 +10,7 @@
 #the strip and at the corners inside the start side, two at every other boundary node, and the nodes of three and of
 #five elements of the joins and the transitions only, none of them a node of a quad on the boundary.
 #
-#  PrePoMax.com --script Test_Model_Meshing_Strip_Connectivity.py -g No -x Yes -w <dir>
+#  GearheadProMax.com --script Test_Model_Meshing_Strip_Connectivity.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

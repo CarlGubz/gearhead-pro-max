@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks a compound whose transfinite cells are boxes and five-faced prisms, meshed together. gmsh meshes the boxes
 #while the 3-sided caps of the prisms are already meshed as three blocks of quads, and must not renumber the nodes of
@@ -13,7 +13,7 @@
 #    Every cell is recognized as transfinite. The compound meshed without a mesh setup item is hexahedra only, none
 #    of them inverted, and every corner has the irregular nodes of its three blocks on one line along the height.
 #
-#  PrePoMax.com -f transfinite_frame.brep -u MM_TON_S_C --script Test_Model_Meshing_Transfinite_Frame.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f transfinite_frame.brep -u MM_TON_S_C --script Test_Model_Meshing_Transfinite_Frame.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks that a surface load of a two dimensional model acts on element edges only, since the solver input gives a 2D
 #element no front or back face: a strip of 4 by 2 plane stress quadrilaterals takes a film heat transfer on its left
@@ -9,7 +9,7 @@
 #*Surface and *Film lines name the edges, S1 to S4 and F1 to F4, and CalculiX, solving the strip between two films,
 #gives the temperatures of one dimensional conduction.
 #
-#  PrePoMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Loads_Two_D_Edges.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Loads_Two_D_Edges.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 import os

@@ -1,10 +1,9 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinšek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
-// Source code: https://github.com/PrePoMax/PrePoMax
+// Source code: https://github.com/CarlGubz/gearhead-pro-max
 //
-// Author: Matej Borovinšek
 // Contributors:
 
 using CaeResults;
@@ -276,7 +275,7 @@ namespace APIs.Python
             Resolve().ResetLegendRange();
         }
         [PythonAPI("Writes a PNG of the viewport as it looks right now and returns the path. A file name that " +
-                   "is not given means a new file in the PrePoMax folder of the temporary folder, and a relative " +
+                   "is not given means a new file in the Gearhead Pro Max folder of the temporary folder, and a relative " +
                    "one is placed in that folder too, as the screenshot tool of the automation server places it; " +
                    "a missing directory is created. A transparent background leaves out the " +
                    "background the viewport shows, so the picture can be put on a page of any color; the model, " +

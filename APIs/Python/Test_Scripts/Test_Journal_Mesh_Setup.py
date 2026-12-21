@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks that the journal of the Gmsh mesh setup items, of relative meshing parameters and of the heat transfer
 #steps replays: a windowless
@@ -12,7 +12,7 @@
 #put a finite value back to the default. A gmsh shell item on an imported shell is added with every face meshed free
 #and replaced with its submapped faces turned back on together with an angle, which only they then use.
 #
-#  PrePoMax.com --script Test_Journal_Mesh_Setup.py -g No -x Yes -w <dir>
+#  GearheadProMax.com --script Test_Journal_Mesh_Setup.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 
@@ -31,7 +31,7 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 MODELS = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "Models")
 MODEL = "box_and_cylinder.brep"
-SESSIONS = os.path.join(os.environ["LOCALAPPDATA"], "PrePoMax", "sessions")
+SESSIONS = os.path.join(os.environ["LOCALAPPDATA"], "GearheadProMax", "sessions")
 PROTOCOL_VERSION = "2024-11-05"
 CHILD_TIMEOUT = 600
 PREFIX = "PyTest_Journal_"
@@ -158,7 +158,7 @@ class Endpoint(object):
 
 
 class ChildSession(object):
-    """A PrePoMax session with no window of its own, opened on the model."""
+    """A Gearhead Pro Max session with no window of its own, opened on the model."""
 
     def __init__(self):
         self.directory = tempfile.mkdtemp(prefix="journal_mesh_setup_")

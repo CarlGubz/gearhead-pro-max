@@ -149,7 +149,7 @@ namespace UserControls
 	[ToolboxItem(true)]
 	public class CodersLabTreeView : TreeView
 	{
-        #region Matej
+        #region Double buffering
         private const int TVM_SETEXTENDEDSTYLE = 0x1100 + 44;
         private const int TVM_GETEXTENDEDSTYLE = 0x1100 + 45;
         private const int TVS_EX_DOUBLEBUFFER = 0x0004;

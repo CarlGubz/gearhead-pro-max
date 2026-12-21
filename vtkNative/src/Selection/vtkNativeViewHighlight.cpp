@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The selection layer of vtkControl: the highlights of the mouse selection (the PickBy* hover paths and the
 // highlight branch of PickByArea) and of the selected items, drawn by a renderer over the parts. A highlight is

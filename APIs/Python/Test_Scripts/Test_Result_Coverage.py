@@ -1,10 +1,10 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the result editing commands: the part verbs, the result field output duplication and the
 #result lifecycle. A result must be open before the script runs.
 #
-#  PrePoMax.com -f PyTest_Job.frd --script Test_Result_Coverage.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f PyTest_Job.frd --script Test_Result_Coverage.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

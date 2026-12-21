@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the rows of quads the gmsh shell item lays along the edges of the faces it meshes free (boundary_layer): the
 #free mesh of a face is pillowed - every node of a boundary loop gets a copy inside the face, which its elements take
@@ -36,7 +36,7 @@
 #    recorded, and the item keeps and shows the setting; a new item has 'Irregular'.
 #  The model is written by Models/Generators/Make_Boundary_Row_Faces.py.
 #
-#  PrePoMax.com -f boundary_row_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Boundary_Rows.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f boundary_row_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Boundary_Rows.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

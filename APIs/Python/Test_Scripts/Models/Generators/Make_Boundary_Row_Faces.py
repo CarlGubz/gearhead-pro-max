@@ -1,8 +1,8 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Writes boundary_row_faces.brep for Test_Model_Meshing_Boundary_Rows.py through GmshCommon (OCC kernel): shell faces
 # side by side, one part each, 150 mm apart along x, whose free meshes get rows of quads along their edges.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Boundary_Row_Faces.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Boundary_Row_Faces.py -g No -x Yes -w <work folder>
 #  The file goes to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 #
 #   0  a plate 100 x 60 with a V notch of 40 degrees in its top side, a round hole of the radius 8 and a straight edge

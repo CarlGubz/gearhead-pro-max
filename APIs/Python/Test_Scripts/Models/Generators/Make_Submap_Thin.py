@@ -1,8 +1,8 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Generates submap_thin.brep through GmshCommon (OCC kernel): planar faces in z = 0, 100 mm apart along x, one part
 # each, and a U with a web of 2 mm whose bottom edge is shared with a flange of 20 mm standing up from it.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Submap_Thin.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Submap_Thin.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

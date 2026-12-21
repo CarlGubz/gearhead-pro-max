@@ -1,11 +1,11 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks that an API method refuses a keyword argument it does not take, the way Python refuses one for
 #a function of its own. pythonnet binds a keyword to the parameter of that name and ignores one that
 #names no parameter, so without the guard a misspelled argument left its value unset without a word.
 #
-#  PrePoMax.com -f cube.inp -u MM_TON_S_C --script Test_Api_Keyword_Arguments.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Api_Keyword_Arguments.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

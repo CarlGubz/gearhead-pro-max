@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the shell faces of five, six and seven sides that are meshed as that many blocks of quads around one inner
 #node, as the three-sided faces are meshed as three: side k carries the inner lines k - 1 and k + 1, so five or seven
@@ -20,7 +20,7 @@
 #  - quad_dominant_faces.brep: the heptagon is laid as seven blocks, one inner node in seven elements, as recorded.
 #  The model is written by Models/Generators/Make_Fan_Faces.py.
 #
-#  PrePoMax.com -f fan_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Fan_Faces.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f fan_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Fan_Faces.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

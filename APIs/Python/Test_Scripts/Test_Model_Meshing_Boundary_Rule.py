@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks that the boundary layer 'Irregular' of the gmsh shell item brings the faces it meshes structured to the
 #boundary rule: every node on an edge of a face lies in max(1, round(angle / 90)) elements, the angle its elements fill
@@ -19,7 +19,7 @@
 #      the face whose fillet node the turns cannot move and whose loop has corners keeps its mesh and says so.
 #    The faces that are mirror images across their planes stay so.
 #
-#  PrePoMax.com -f submap_fillets.brep -u MM_TON_S_C --script Test_Model_Meshing_Boundary_Rule.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f submap_fillets.brep -u MM_TON_S_C --script Test_Model_Meshing_Boundary_Rule.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

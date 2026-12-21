@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Port of the symbol sources of the Add geometry region of vtkControl: AddSphereActor, the AddOriented* methods,
 // CreateSpringSource, SmoothLinePoints and the joint parts AddCylinderAlongX, AddSocketAlongX, AddCube,

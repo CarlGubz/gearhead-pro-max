@@ -1,4 +1,4 @@
-# PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+# Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 #
 # Packs a patched VTK 9.7.1 Release build into the SDK zip that vtkControl.csproj downloads when no local VTK is
 # found. Build VTK as described in README.md (with patches\*.patch applied), then run
@@ -33,7 +33,7 @@ Copy-Item (Join-Path $PSScriptRoot "patches\*.patch") $patchDir
 Set-Content -Encoding ascii (Join-Path $stageDir "README.txt") @"
 $SdkName
 VTK 9.7.1 (BSD-3-Clause, https://vtk.org), shared, x64, Release, built with the patches in the patches folder.
-Installed with cmake --install for building PrePoMax vtkNative; see README.md of PrePoMax.
+Installed with cmake --install for building Gearhead Pro Max vtkNative; see README.md of Gearhead Pro Max.
 "@
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem

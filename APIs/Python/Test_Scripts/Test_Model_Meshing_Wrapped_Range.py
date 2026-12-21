@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the structured faces whose parameter range wraps over the seam of a periodic surface without the face being
 #closed: the parameters of their nodes as the surface gives them jump by a period inside the face. Every structured kind
@@ -37,7 +37,7 @@
 #  the environment variable PMX_WRAPPED_PLOT_DIR set, the meshes under QuadDominant are written into that folder as PNG
 #  images, each part seen along the axis of its smallest extent, the inner nodes without four quads red.
 #
-#  PrePoMax.com -f wrapped_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Wrapped_Range.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f wrapped_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Wrapped_Range.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

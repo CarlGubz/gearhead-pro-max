@@ -1,4 +1,4 @@
-// Gearhead Pro Max - based on PrePoMax, Copyright (C) 2016-2026 Matej Borovinšek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
@@ -14,8 +14,8 @@ namespace CaeGlobals
     //   .ghpm  Gearhead Pro Max model - the native model file. It is the same PMX2 container (see PmxContainer) as a
     //          .pmx file, chunk for chunk, so the two are fully interchangeable: Gearhead Pro Max opens and saves both,
     //          and a .ghpm file renamed to .pmx opens in PrePoMax of the same version.
-    //   .pmx   PrePoMax model - opened and saved for compatibility with PrePoMax.
-    //   .pmh   command history (journal) - shared with PrePoMax.
+    //   .pmx   PrePoMax model - the same format, opened and saved for compatibility.
+    //   .pmh   command history (journal) - the same format as before.
     //
     // Every check of the form "is this a model file" goes through this class, so a new model extension is added here
     // only.
@@ -32,7 +32,7 @@ namespace CaeGlobals
         public const string HistoryDescription = "Gearhead Pro Max history";
         // The ProgID the native extension is registered under in Windows
         public const string NativeProgId = "GearheadProMax.Model";
-        public const string LegacyProgId = "GearheadProMax.PrePoMaxModel";
+        public const string LegacyProgId = "GearheadProMax.PmxModel";
 
 
         // Methods
@@ -90,7 +90,7 @@ namespace CaeGlobals
                        LegacyExtension;
             }
         }
-        // The save dialog: the native type first, so it is the default; the PrePoMax type second
+        // The save dialog: the native type first, so it is the default; the Gearhead Pro Max type second
         public static string SaveFilter { get { return NativeFilter + "|" + LegacyFilter; } }
         // The patterns of all model and history files, separated by ';' as an open dialog wants them
         public static string ModelAndHistoryPatterns

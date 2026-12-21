@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The render passes of the base layer: the screen space ambient occlusion, after the ActiViz 9.7.1 test copy of
 // vtkControl (SetAmbientOcclusion, CreateAmbientOcclusionPass, ApplySupersampledPixelSizes,

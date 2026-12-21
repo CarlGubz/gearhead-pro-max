@@ -78,7 +78,7 @@
     <Compile Update="Forms\MainMouseWheelManagedForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="Forms\PrePoMaxChildForm.cs">
+    <Compile Update="Forms\GearheadProMaxChildForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="ListView\ListViewWithSelection.Designer.cs">
@@ -255,8 +255,8 @@
     <EmbeddedResource Update="Forms\FrmPropertyListView.resx">
       <DependentUpon>FrmPropertyListView.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Update="Forms\PrePoMaxChildForm.resx">
-      <DependentUpon>PrePoMaxChildForm.cs</DependentUpon>
+    <EmbeddedResource Update="Forms\GearheadProMaxChildForm.resx">
+      <DependentUpon>GearheadProMaxChildForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Update="ListView\ListViewWithSelection.resx">
       <DependentUpon>ListViewWithSelection.cs</DependentUpon>

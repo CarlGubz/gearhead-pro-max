@@ -1,11 +1,11 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the composite shell sections: the API, the layers and the orientations written to the solver input for a
 #flat plate, an inclined plate with a material orientation and a cylinder without one, a layer angle driven by a
 #parameter, the S8R and S6 element type requirement, the mass of a layup of two materials, and the refusals.
 #
-#  PrePoMax.com -f composite_shells.inp -u MM_TON_S_C --script Test_Model_Composite_Sections.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f composite_shells.inp -u MM_TON_S_C --script Test_Model_Composite_Sections.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

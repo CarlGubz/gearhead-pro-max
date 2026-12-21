@@ -1,8 +1,8 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Generates submap_sweep.brep through GmshCommon (OCC kernel): solids 150 mm apart along x, one part each (the last
 # two compounds of two cells), every profile drawn in z = 0 and extruded by 40 mm along z unless said otherwise.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Submap_Sweep.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Submap_Sweep.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

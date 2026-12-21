@@ -1,10 +1,9 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinšek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
-// Source code: https://github.com/PrePoMax/PrePoMax
+// Source code: https://github.com/CarlGubz/gearhead-pro-max
 //
-// Author: Matej Borovinšek
 // Contributors:
 
 using System;
@@ -32,7 +31,7 @@ namespace CaeGlobals
             }
         }
         // Reads a stream an older version wrote with the binary formatter; the application sets it to
-        // PrePoMax.LegacyImport, so that no other part of PrePoMax reads that format
+        // GearheadProMax.LegacyImport, so that no other part of Gearhead Pro Max reads that format
         public static Func<Stream, object> LegacyReader
         {
             get { return _legacyReader; }

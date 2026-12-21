@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the two splitting operations, split_face and split_solid, and the splitting tools
 #pmx.create makes for them. A face split divides the selected surfaces and leaves the part the
@@ -13,7 +13,7 @@
 #blind_holes.brep is a 60 x 40 x 20 box with two blind holes drilled from the top face and one hole
 #that goes all the way through.
 #
-#  PrePoMax.com -f blind_holes.brep -u MM_TON_S_C --script Test_Model_Split_Geometry.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f blind_holes.brep -u MM_TON_S_C --script Test_Model_Split_Geometry.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

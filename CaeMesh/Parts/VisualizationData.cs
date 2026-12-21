@@ -1,10 +1,9 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinšek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
-// Source code: https://github.com/PrePoMax/PrePoMax
+// Source code: https://github.com/CarlGubz/gearhead-pro-max
 //
-// Author: Matej Borovinšek
 // Contributors:
 
 using CaeGlobals;
@@ -221,7 +220,7 @@ namespace CaeMesh
             //
             _faceAreas = visualization.FaceAreas != null ? visualization.FaceAreas.ToArray() : null;
             // Bug fix - visualization.FaceTypes can become an array of integers that cannot be directly copied using ToArray
-            // Probable reason is a PrePoMax crash and model rebuild
+            // Probable reason is a Gearhead Pro Max crash and model rebuild
             if (visualization.FaceTypes != null && visualization.FaceTypes.Length > 0)
             {
                 _faceTypes = new GeomFaceType[visualization.FaceTypes.Length];
@@ -278,7 +277,7 @@ namespace CaeMesh
             _edgeLengths = visualization.EdgeLengths != null ? visualization.EdgeLengths.ToArray() : null;
             //
             // Bug fix - visualization.EdgeTypes can become an array of integers that cannot be directly copied using ToArray
-            // Probable reason is a PrePoMax crash and model rebuild
+            // Probable reason is a Gearhead Pro Max crash and model rebuild
             if (visualization.EdgeTypes != null && visualization.EdgeTypes.Length > 0)
             {
                 _edgeTypes = new GeomCurveType[visualization.EdgeTypes.Length];

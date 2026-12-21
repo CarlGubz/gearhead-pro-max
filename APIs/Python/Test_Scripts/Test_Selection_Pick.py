@@ -1,10 +1,10 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the picked selection: a point in space rather than a list of IDs, resolved by the
 #application the same way a mouse click is. A meshed model must be open before the script runs.
 #
-#  PrePoMax.com -f cube.inp -u MM_TON_S_C --script Test_Selection_Pick.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Selection_Pick.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

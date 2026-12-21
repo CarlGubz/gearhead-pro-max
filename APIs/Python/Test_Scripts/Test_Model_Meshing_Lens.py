@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the lens faces and the pole chart. A shell face of one boundary loop with exactly two corners (vertices at the
 #transfinite angle or sharper) is a lens face: one inner line from a node of one side to a node of the other splits it
@@ -41,7 +41,7 @@
 #  With the environment variable PMX_LENS_PLOT_DIR set, the meshes are written into that folder as PNG images, each
 #  part seen along the axis of its smallest extent, the inner nodes without four quads marked red.
 #
-#  PrePoMax.com -f lens_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Lens.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f lens_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Lens.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

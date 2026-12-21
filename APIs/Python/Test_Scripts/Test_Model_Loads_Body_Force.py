@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the body force, a force per unit volume written as *Dload BX, BY and BZ, on a plate of 4 by 4 by 1
 #hexahedra that lies off the global z axis. The API adds and replaces it on parts, refuses a zero force and an
@@ -8,7 +8,7 @@
 #are written per element, evaluated at the element centroid. Solved by CalculiX, a body force gives the
 #reactions of a gravity load of the same force per volume.
 #
-#  PrePoMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Loads_Body_Force.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Loads_Body_Force.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 import math

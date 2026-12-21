@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the sweep mesh of a compound part, where every sub-volume is one sweep block and the blocks feed
 #each other through the surfaces they share. The three geometries were built with gmsh from stacked
@@ -104,7 +104,7 @@
 #    real CAD models, the angle separates nothing the shape measurement does not already catch, and a
 #    wall that runs straight on into its target is refused by ValidateSweepRings before it.
 #
-#  PrePoMax.com -f cube.stl -u MM_TON_S_C --script Test_Model_Meshing_Sweep_Compound.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.stl -u MM_TON_S_C --script Test_Model_Meshing_Sweep_Compound.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

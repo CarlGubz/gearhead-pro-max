@@ -1,6 +1,6 @@
 """Offline audit of the Python API documentation against the C# members it describes.
 
-None of the checks launches PrePoMax; they read the sources under APIs/Python and the hand-maintained
+None of the checks launches Gearhead Pro Max; they read the sources under APIs/Python and the hand-maintained
 Python_API_Overview.md, and Run_Tests.py runs them before the scripts that need the application.
 
 Arguments
@@ -542,7 +542,7 @@ def return_type_of(types, owner, name):
 
 
 def root_type(types):
-    candidates = lookup(types, "PrePoMaxAPI")
+    candidates = lookup(types, "GearheadProMaxAPI")
     return candidates[0] if candidates else None
 
 
@@ -786,7 +786,7 @@ def check_code_blocks(types, root):
 
 
 # Check e: the texts an agent reads ###################################################################################
-AGENT_TEXTS = ("PrePoMax/Mcp/McpAgentGuide.cs", "PrePoMax/Mcp/McpToolCatalog.cs")
+AGENT_TEXTS = ("GearheadProMax/Mcp/McpAgentGuide.cs", "GearheadProMax/Mcp/McpToolCatalog.cs")
 AGENT_PATH = re.compile(r"\bpmx(?:\.[A-Za-z_]\w*)+")
 
 

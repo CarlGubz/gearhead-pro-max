@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks that the journal writes a model item whose region is a reference point or a part named as the application
 #names the regions it makes from a selection (Internal_Selection...): a windowless session opened on the model
@@ -11,7 +11,7 @@
 #never made from a selection, whatever they are called, so the items that name them are written as they are. A
 #node set, an element set and a surface are refused such a name, which Test_Model_Region_Reserved_Names.py checks.
 #
-#  PrePoMax.com --script Test_Journal_Region_Names.py -g No -x Yes -w <dir>
+#  GearheadProMax.com --script Test_Journal_Region_Names.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 
@@ -30,7 +30,7 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 MODELS = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "Models")
 MODEL = "cube.inp"
-SESSIONS = os.path.join(os.environ["LOCALAPPDATA"], "PrePoMax", "sessions")
+SESSIONS = os.path.join(os.environ["LOCALAPPDATA"], "GearheadProMax", "sessions")
 PROTOCOL_VERSION = "2024-11-05"
 CHILD_TIMEOUT = 600
 PREFIX = "PyTest_Journal_"
@@ -115,7 +115,7 @@ class Endpoint(object):
 
 
 class ChildSession(object):
-    """A PrePoMax session with no window of its own, opened on the model."""
+    """A Gearhead Pro Max session with no window of its own, opened on the model."""
 
     def __init__(self):
         self.directory = tempfile.mkdtemp(prefix="journal_region_names_")

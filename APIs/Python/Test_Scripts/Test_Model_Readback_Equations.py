@@ -1,12 +1,12 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the bulk model readback and the equation preservation: a value the user could type as an
 #expression must read back as that expression, not as the number it evaluated to. Every load, boundary
 #condition, defined field, initial condition and constraint type the cube can carry is given back to its
 #replace_* method as get_value reads it, and the replace must change nothing.
 #
-#  PrePoMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Readback_Equations.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Readback_Equations.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 import os

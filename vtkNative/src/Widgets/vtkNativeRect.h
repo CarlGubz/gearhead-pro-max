@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The integer rectangle of System.Drawing.Rectangle, with its semantics: Right and Bottom are exclusive, Contains
 // tests the half open box, and the empty rectangle is all zeros. The widgets compute their hit and highlight

@@ -1,8 +1,8 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Writes tube_faces.brep for Test_Model_Meshing_Tube.py: shell faces closed along a seam side by side, one part each,
 # and one part of three faces, through GmshCommon (OCC kernel). The parts start at x = 150 i.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Tube_Faces.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Tube_Faces.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

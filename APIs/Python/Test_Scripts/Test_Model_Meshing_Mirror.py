@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the mirrored meshing of a shell part that is its own mirror image: the element counts of an edge and of its
 #image are equal, the grids of its structured faces are laid as mirror images, and the nodes behind a mirror plane are
@@ -39,7 +39,7 @@
 #  channel glued along the long sides of its bottom, the solids extruded (generator
 #  Models/Generators/Make_Mirror_Faces.py).
 #
-#  PrePoMax.com -f mirror_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Mirror.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f mirror_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Mirror.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

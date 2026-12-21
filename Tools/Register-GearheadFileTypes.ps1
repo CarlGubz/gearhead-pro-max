@@ -41,7 +41,7 @@ $nativeExt      = '.ghpm'
 $legacyExt      = '.pmx'
 $historyExt     = '.pmh'
 $nativeProgId   = 'GearheadProMax.Model'
-$legacyProgId   = 'GearheadProMax.PrePoMaxModel'
+$legacyProgId   = 'GearheadProMax.PmxModel'
 $historyProgId  = 'GearheadProMax.History'
 $appKeyName     = 'GearheadProMax.exe'
 
@@ -108,7 +108,7 @@ Set-ItemProperty -Path $nativeKey -Name 'Content Type' -Value 'application/x-gea
 Set-ItemProperty -Path $nativeKey -Name 'PerceivedType' -Value 'document'
 Add-OpenWith $nativeExt $nativeProgId
 
-# .pmx and .pmh are shared with PrePoMax: offered in "Open with", the default only on request
+# .pmx and .pmh are shared with other programs of the format: offered in "Open with", the default only on request
 Add-OpenWith $legacyExt  $legacyProgId
 Add-OpenWith $historyExt $historyProgId
 if ($IncludePmx) { Set-Default (Join-Path $classes $legacyExt) $legacyProgId }

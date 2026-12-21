@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The picture of a view: RenderToPNG of vtkControl with its magnification and its transparent background, which
 // is composited from two renders of the scene, one over black and one over white.

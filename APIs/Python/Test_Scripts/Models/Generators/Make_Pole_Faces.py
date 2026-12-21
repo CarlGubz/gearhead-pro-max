@@ -1,4 +1,4 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Writes pole_faces.brep and wrapped_faces.brep for Test_Model_Meshing_Pole_Faces.py and
 # Test_Model_Meshing_Wrapped_Range.py through GmshCommon (OCC kernel), one part per shape side by side at x = 150 i.
 #  - pole_faces.brep: four-sided faces with a pole of their surface at a corner (dome and cone sectors cut by a plane),
@@ -10,7 +10,7 @@
 #    axis is written to a BREP file, the frame of its surface turned by half its angle and its curves in the surface
 #    parameters moved back by it, so that the face lies symmetric about the seam; it is then read again.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Pole_Faces.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Pole_Faces.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

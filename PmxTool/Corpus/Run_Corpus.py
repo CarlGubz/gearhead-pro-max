@@ -1,6 +1,6 @@
-"""Round trip of a corpus of .pmx files through a PrePoMax build.
+"""Round trip of a corpus of .pmx files through a Gearhead Pro Max build.
 
-This script runs OUTSIDE PrePoMax, with the system Python. For every .pmx file listed in the corpus file (one path
+This script runs OUTSIDE Gearhead Pro Max, with the system Python. For every .pmx file listed in the corpus file (one path
 per line, # starts a comment; a .pmh history is opened by regenerating it) it works on a copy, never on the listed
 file, and runs four batch sessions:
 
@@ -13,7 +13,7 @@ A file passes when A, B and C ran, A equals B, and - with --baseline, the output
 A equals the baseline's A (an old file opens to the same model as before) and C equals the baseline's C. A file the
 baseline could not open or regenerate is reported as such rather than failed.
 
-    python Run_Corpus.py --exe <PrePoMax.com> --corpus <list.txt> --out <folder> [--baseline <folder>] [--jobs N]
+    python Run_Corpus.py --exe <GearheadProMax.com> --corpus <list.txt> --out <folder> [--baseline <folder>] [--jobs N]
 """
 import argparse
 import concurrent.futures
@@ -49,7 +49,7 @@ def run(exe, arguments, folder, log_name):
         try:
             code = process.wait(timeout=TIMEOUT)
         except subprocess.TimeoutExpired:
-            # The processes PrePoMax started end with it
+            # The processes Gearhead Pro Max started end with it
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
             process.wait()
             code = "timeout"

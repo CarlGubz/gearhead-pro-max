@@ -1,11 +1,11 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the constraint collection: the 9 constraint types, the master and slave regions, the
 #reference point based ones, the colors each type has and the collection verbs. A meshed model must be
 #open before the run.
 #
-#  PrePoMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Constraints.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Constraints.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

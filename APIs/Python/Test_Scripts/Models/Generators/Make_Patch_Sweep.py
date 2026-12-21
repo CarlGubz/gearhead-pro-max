@@ -1,8 +1,8 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Writes patch_sweep.brep for Test_Model_Meshing_Patch_Sweep.py through GmshCommon (OCC kernel): prisms 20 long along +z
 # from plane faces in z = 0 that no single grid covers, one part each, 150 mm apart along x.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Patch_Sweep.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Patch_Sweep.py -g No -x Yes -w <work folder>
 #  The file goes to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 #
 #   0  a rod: a shaft 20 wide and 60 long ending in a round eye of the radius 15 with a hole of the radius 7

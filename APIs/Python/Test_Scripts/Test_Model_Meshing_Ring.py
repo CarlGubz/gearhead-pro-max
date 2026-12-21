@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the ring mapping: a face of exactly two boundary loops that run roughly parallel is meshed as a structured ring,
 #both loops carrying the same number of nodes, node i of one joined to node i of the other, with layers of quads between
@@ -46,7 +46,7 @@
 #  The pipe with the split end is a cell of a plate cut by a spline surface, exported as it was.
 #  With the environment variable PMX_RING_PLOT_DIR set, the meshes are written into that folder as PNG images.
 #
-#  PrePoMax.com -f ring_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Ring.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f ring_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Ring.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The Win32 render window of vtkNative. VTK registers its window class "vtkOpenGL" once per module instance and
 // reuses a class of that name it finds. ActiViz 5.8 registers the same name for the executable's instance, so a

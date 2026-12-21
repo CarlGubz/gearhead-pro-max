@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Picking, the screen to model step of the Selection region of vtkControl: a point pick names a part and gives a
 // point on its surface, an area pick gives the frustum and the parts inside it. Which nodes, elements or surfaces

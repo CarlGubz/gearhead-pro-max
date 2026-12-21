@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Port of vtkMaxStatusBlockWidget: the block with the result name, step, increment, time and deformation scale
 // factor. Its lines arrive formatted, since the dates and number formats are those of .NET; the widget lays them

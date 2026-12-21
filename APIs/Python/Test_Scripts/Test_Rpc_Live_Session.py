@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks what the automation server promises about a session it drives: that a change an agent makes
 #is recorded as the command a user would have produced by hand, and that read only mode refuses to
@@ -56,11 +56,11 @@
 #must not lift the block the exec holds, so the change the exec tries after it is still refused.
 #
 #Neither can be checked from inside a recorded script, because a recorded script suppresses the
-#recording of the commands inside it. So this script starts sessions of its own - PrePoMax with
+#recording of the commands inside it. So this script starts sessions of its own - Gearhead Pro Max with
 #-g No and the automation server, which has no window and no history of its own - and drives them
 #from outside.
 #
-#  PrePoMax.com --script Test_Rpc_Live_Session.py -g No -x Yes -w <work directory>
+#  GearheadProMax.com --script Test_Rpc_Live_Session.py -g No -x Yes -w <work directory>
 #
 #Expected process exit code 0.
 
@@ -117,7 +117,7 @@ class Client(object):
     def __init__(self, pid, timeout=60.0):
         self._id = 0
         self._pipe = None
-        name = "\\\\.\\pipe\\PrePoMax." + str(pid)
+        name = "\\\\.\\pipe\\GearheadProMax." + str(pid)
         deadline = time.time() + timeout
         while True:
             try:
@@ -164,7 +164,7 @@ class Client(object):
 
 
 class ChildSession(object):
-    """A PrePoMax session with no window of its own, driven through its automation server."""
+    """A Gearhead Pro Max session with no window of its own, driven through its automation server."""
 
     def __init__(self, mode, file_name=None, arguments=None):
         self.directory = tempfile.mkdtemp(prefix="rpc_child_")
@@ -389,7 +389,7 @@ UNDO_LAST_COMMAND = os.linesep.join([
     "from System.Windows.Forms import Application",
     "undo_form = [form for form in Application.OpenForms if form.GetType().Name == 'FrmMain'][0]",
     "undo_controller = undo_form.Controller",
-    "undo_type = undo_controller.GetType().Assembly.GetType('PrePoMax.Commands.RegenerateTypeEnum')",
+    "undo_type = undo_controller.GetType().Assembly.GetType('GearheadProMax.Commands.RegenerateTypeEnum')",
     "undo_controller.GetType().GetMethod('UndoHistory').Invoke(undo_controller, "
     "Array[Object]([Enum.Parse(undo_type, 'All')]))"])
 

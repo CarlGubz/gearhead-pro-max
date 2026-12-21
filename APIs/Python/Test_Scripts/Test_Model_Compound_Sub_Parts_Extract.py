@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks extracting the solid sub-parts of a compound part to parts and compounding them. box_and_cylinder.brep holds
 #two solid parts.
@@ -10,7 +10,7 @@
 #  - Compounding the sub-parts of a compound extracts them first, so the new compound is made of the extracted parts
 #    and the first compound stays as it is.
 #
-#  PrePoMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Compound_Sub_Parts_Extract.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Compound_Sub_Parts_Extract.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

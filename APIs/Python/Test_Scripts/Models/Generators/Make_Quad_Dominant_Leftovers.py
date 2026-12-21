@@ -1,4 +1,4 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Writes quad_dominant_leftovers.brep for Test_Model_Meshing_Quad_Dominant_Leftovers.py: faces cut out of the corpus
 # models on which the quad-dominant recombination kept triangles before 2026-11-17, each group translated to
 # x = SPACING i, through GmshCommon (OCC kernel). The faces are found by their area (and centre where areas repeat) in
@@ -6,7 +6,7 @@
 # converted to BREP), scratch/component8.step_boundary.brep and scratch/geo_baffles.brep_boundary.brep (the boundary
 # shells of the solids of component8.step and of gmsh's example baffles).
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Quad_Dominant_Leftovers.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Quad_Dominant_Leftovers.py -g No -x Yes -w <work folder>
 #  with PMX_CORPUS_DIR = the folder that holds geo and scratch
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import os

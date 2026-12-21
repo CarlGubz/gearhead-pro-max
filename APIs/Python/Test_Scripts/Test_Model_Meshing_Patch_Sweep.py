@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the plane sweep sources that no single grid covers and that are split by straight cuts into patches, as the
 #shell faces are: the cuts and the parts of the edges they split take their numbers of elements in the interval
@@ -16,7 +16,7 @@
 #    and the two inner nodes at those turns lie in five quadrilaterals.
 #  The model is written by Models/Generators/Make_Patch_Sweep.py.
 #
-#  PrePoMax.com -f patch_sweep.brep -u MM_TON_S_C --script Test_Model_Meshing_Patch_Sweep.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f patch_sweep.brep -u MM_TON_S_C --script Test_Model_Meshing_Patch_Sweep.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

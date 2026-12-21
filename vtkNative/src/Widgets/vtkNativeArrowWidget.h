@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Port of vtkMaxTextWithArrowWidget: a text box with a leader line and an arrow head that points at an anchor
 // point of the model. The box keeps its top left corner in the plane through the anchor that faces the camera,

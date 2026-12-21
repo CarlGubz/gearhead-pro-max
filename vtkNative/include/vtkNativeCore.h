@@ -1,6 +1,6 @@
-/* PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+/* Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
  *
- * vtkNative: the flat C API between PrePoMax and VTK 9.7 - the core: library, views, cameras and
+ * vtkNative: the flat C API between Gearhead Pro Max and VTK 9.7 - the core: library, views, cameras and
  * pictures. vtkNative.h includes it with the geometry, widgets and selection areas.
  *
  * Conventions

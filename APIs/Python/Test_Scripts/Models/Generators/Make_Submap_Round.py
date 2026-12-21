@@ -1,8 +1,8 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Writes submap_round.brep (shell faces side by side, one part each) and submap_round_sweep.brep (extruded solids) for
 # Test_Model_Meshing_Submap_Round.py, through GmshCommon (OCC kernel).
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Submap_Round.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Submap_Round.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 #
 # A loop is a list of pieces, each starting at its first point:

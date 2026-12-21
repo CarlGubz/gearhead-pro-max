@@ -1,10 +1,10 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Writes patch_listings.brep for Test_Model_Meshing_Patch_Listings.py through GmshCommon (OCC kernel): the two plane
 # faces of patch_faces.brep, each made several times, one part each, 150 mm apart along x, its loops listed from
 # another vertex or the other way round and the face turned or mirrored in its plane. Every curve is made in the
 # direction its loop runs it, so the loops of the face start and turn as listed.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Patch_Listings.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Patch_Listings.py -g No -x Yes -w <work folder>
 #  The file goes to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 #
 #  The rod (a shaft 20 wide and an eye of the radius 15 with a hole of the radius 7), part by part: the outer loop and

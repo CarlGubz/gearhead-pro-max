@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks that the results of a mesh the model no longer has are not given the model parts. The model and its results
 #share the hash name of the model, which a new mesh keeps, so the results are matched to the model mesh element by
@@ -9,7 +9,7 @@
 #sets of the model are not copied onto them. A mesh changed only to the other element order keeps its elements in
 #place, so its results are still given the model part and its node sets.
 #
-#  PrePoMax.com -f L_bracket_r.step -u MM_TON_S_C --script Test_Result_Changed_Mesh.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f L_bracket_r.step -u MM_TON_S_C --script Test_Result_Changed_Mesh.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 import os

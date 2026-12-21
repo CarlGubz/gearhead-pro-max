@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks mesh.change_element_order: every model part is converted to the other element order and back. The cube is a
 #linear hexahedron, the composite shells are parabolic quadrilaterals in three parts that share nodes, and the box and
@@ -9,15 +9,15 @@
 #the box and cylinder with project_to_geometry=True and stay on the straight edges of the parts without CAD geometry.
 #Parabolic parts kept parabolic move their midside nodes to the straight edges and onto the geometry directly.
 #
-#  PrePoMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Element_Order.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Element_Order.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 #
-#  PrePoMax.com -f composite_shells.inp -u MM_TON_S_C --script Test_Model_Element_Order.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f composite_shells.inp -u MM_TON_S_C --script Test_Model_Element_Order.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 #
-#  PrePoMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Element_Order.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Element_Order.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

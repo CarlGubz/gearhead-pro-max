@@ -1,13 +1,13 @@
 ﻿# Gearhead Pro Max Python API Overview
 
-This document is a simple overview of the Python API objects exposed by Gearhead Pro Max, which keeps the
-Python API of PrePoMax unchanged (the root class is still named `PrePoMaxAPI`). `pmx.open` and `pmx.save` take
-the native `.ghpm` model files as well as PrePoMax `.pmx` files.
+This document is a simple overview of the Python API objects exposed by Gearhead Pro Max (the root class is
+named `GearheadProMaxAPI`). `pmx.open` and `pmx.save` take the native `.ghpm` model files as well as `.pmx` files
+(PrePoMax models, the same format).
 The root object available in the Python console is `pmx`.
 
 ## General conventions
 
-- `pmx` is the root `PrePoMaxAPI` object.
+- `pmx` is the root `GearheadProMaxAPI` object.
 - API objects implement `help()`, which prints documented members to the console.
 - Collection-like objects support `len(...)`, iteration, indexing with `[...]`, and `in` checks.
   Indexing is **by name**, or by ID where the collection is keyed by one; positional access is
@@ -35,7 +35,7 @@ The root object available in the Python console is `pmx`.
   A channel is a whole number, which a whole float such as `255.0` also is; a fraction, a NaN and a bool are refused.
   A color read back is always a plain `list` `[R, G, B, A]`, which goes back into the `color` argument.
 - A map a member returns (`get_settings`, `get_equations`, `get_element_types`, `mesh.generate`, the geometry operations' counts, ...) is a Python `dict`, so it prints its content and supports `in`, `.items()` and indexing.
-- Methods that construct Python-side objects do not modify PrePoMax. They make either a detached part
+- Methods that construct Python-side objects do not modify Gearhead Pro Max. They make either a detached part
   that an `add` takes as an argument - a maker on `pmx.create`, such as `pmx.create.elastic(...)`,
   `pmx.create.region(...)` or `pmx.create.selection_by_ids(...)` - or a result output draft or filter
   (`create_field_output_equation(...)`, `create_median_filter(...)`), which are the only `create_*` methods.
@@ -80,7 +80,7 @@ The root object available in the Python console is `pmx`.
 - A call the API refuses raises `PythonAPIException`, a Python exception carrying only the message, so the
   traceback ends in `PythonAPIException: The argument 'name' must not be empty.` and no .NET stack trace. It
   derives from `Exception` and is a builtin, so a script catches it by name without importing anything:
-  `except PythonAPIException as e:`. Any other .NET exception reaching a script is a fault of PrePoMax and keeps
+  `except PythonAPIException as e:`. Any other .NET exception reaching a script is a fault of Gearhead Pro Max and keeps
   its .NET type and stack trace.
 - A boolean, whole number or number argument is checked by the API, not by .NET overload resolution, so a
   wrong value is refused naming the argument: `None` for a required one, `2.5` for a whole number, `1` for a
@@ -101,7 +101,7 @@ The root object available in the Python console is `pmx`.
 ## Script execution and regeneration
 
 - **Run script** and **Run selection** execute in the shared interactive Python scope. State-changing API calls are recorded
-  as individual PrePoMax commands.
+  as individual Gearhead Pro Max commands.
 - **Record and Run** stores the complete editor source as one phase-neutral history command and then executes it. Commands invoked
   by that script still use the normal controller command path, but they are not added to history a second time.
 - Recorded scripts run in a fresh scope containing a new `pmx`, `__name__ = "__main__"`, and `__file__`: the script file of a
@@ -158,7 +158,7 @@ A journal holds the whole history from the empty model it starts with - the hist
 first would build it twice:
 
 ```bash
-PrePoMax.com --script journal.py -g No -x Yes -w <empty work directory>
+GearheadProMax.com --script journal.py -g No -x Yes -w <empty work directory>
 ```
 
 Only a history that begins by opening a file it cannot rebuild says so in its header, whose command
@@ -185,7 +185,7 @@ is recorded as a single history command exactly like **Record and Run**. Combine
 `-x Yes` to exit when the script finishes.
 
 ```
-PrePoMax.com --script build.py --scriptArgs "40 steel" -f model.pmx -g No -x Yes -w C:\work --report run.json --timeout 600
+GearheadProMax.com --script build.py --scriptArgs "40 steel" -f model.pmx -g No -x Yes -w C:\work --report run.json --timeout 600
 ```
 
 - `--scriptArgs` is split on spaces and reaches the script as `sys.argv[1:]`; `sys.argv[0]` is the script file name.
@@ -195,7 +195,7 @@ PrePoMax.com --script build.py --scriptArgs "40 steel" -f model.pmx -g No -x Yes
   is ignored.
 - `--timeout <seconds>` limits the whole run. On expiry the running analyses are killed and the process exits. A run with
   `-x No` that goes on as an ordinary session after its script or regeneration stops the limit there.
-- **Ctrl+C** in the console of `PrePoMax.com` ends the run the way the time limit does: the running analyses are killed, the
+- **Ctrl+C** in the console of `GearheadProMax.com` ends the run the way the time limit does: the running analyses are killed, the
   journal and the report are written, and the process exits with code 7, also when the script then fails because its
   analysis was killed. A second Ctrl+C, or 30 s without an exit, kills it.
 - `--settings <file>` reads the settings from an explicit file, and `--noSettingsSave` does not write them back. A script run
@@ -230,7 +230,7 @@ The process exit code is part of the command line contract:
 | 3 | Script error - an unhandled Python exception. Output to `sys.stderr` alone is not one |
 | 4 | Timed out |
 | 5 | An interactive prompt was refused because `--onPrompt` is `Fail`, and the refusal is what ended the run - a script that caught it and failed later for another reason exits with 3 |
-| 6 | Not used. It was the code of the `PrePoMax.com` launcher of earlier versions |
+| 6 | Not used. It was the code of the `GearheadProMax.com` launcher of earlier versions |
 | 7 | Cancelled with Ctrl+C |
 
 ## Agent integration
@@ -239,15 +239,15 @@ An AI agent can drive **the session the user has open**, through the same Python
 describes. The model changes in the viewport and the tree while the agent works, every change is
 recorded as the command the user would have produced by hand, and the user keeps working alongside it.
 
-PrePoMax serves the **MCP endpoint itself**, over HTTP on this computer only. There is no bridge
+Gearhead Pro Max serves the **MCP endpoint itself**, over HTTP on this computer only. There is no bridge
 process: the client connects to an address instead of starting anything, so nothing is left running
-when PrePoMax is closed. The same **automation server** also keeps its named pipe, for a client that
+when Gearhead Pro Max is closed. The same **automation server** also keeps its named pipe, for a client that
 speaks the protocol directly rather than MCP; both fronts go through one dispatcher, and both go up
 and down on the one switch.
 
 ### Turning it on
 
-The server is off until the user turns it on. Unpacking PrePoMax opens nothing.
+The server is off until the user turns it on. Unpacking Gearhead Pro Max opens nothing.
 
 | Where | What it does |
 | --- | --- |
@@ -277,50 +277,50 @@ Point the agent client at the address. Take it from **Tools - Settings - Automat
 shows while it runs. For Claude Code:
 
 ```bash
-claude mcp add --scope user --transport http prepomax http://127.0.0.1:8756/mcp --header "Authorization: Bearer <token>"
+claude mcp add --scope user --transport http gearheadpromax http://127.0.0.1:8756/mcp --header "Authorization: Bearer <token>"
 ```
 
 `--scope user` registers the server for every project; without it Claude Code registers it for the
 current directory only. `/mcp` in Claude Code shows the connection and reconnects it - a client that
-was connected before PrePoMax was closed and opened again has to reconnect.
+was connected before Gearhead Pro Max was closed and opened again has to reconnect.
 
 Another MCP client takes the same address and header in its configuration, usually in this form:
 
 ```json
-{"mcpServers": {"prepomax": {"type": "http", "url": "http://127.0.0.1:8756/mcp",
+{"mcpServers": {"gearheadpromax": {"type": "http", "url": "http://127.0.0.1:8756/mcp",
                              "headers": {"Authorization": "Bearer <token>"}}}}
 ```
 
 A client that speaks only stdio needs a bridge to HTTP, such as `mcp-remote`.
 
-To have the server on whenever PrePoMax runs, set *Start with the application* in
+To have the server on whenever Gearhead Pro Max runs, set *Start with the application* in
 **Tools - Settings - Automation**; otherwise switch it on after every start with
 **Tools - Automation Server**.
 
 The address and the token are both in **Tools - Settings - Automation**, under *Connection*. **The
-server will not start without a token**, and there is no command line switch for one: run PrePoMax
+server will not start without a token**, and there is no command line switch for one: run Gearhead Pro Max
 once, right click the *Access token* entry, and choose *Generate the access token*. It is kept in
 that folder's `settings.json`, so deleting the portable folder deletes it, and it can only be
 generated - never typed or pasted, which is what keeps it long and random.
 
-**A newly unpacked PrePoMax starts without one, deliberately.** `settings.json` is part of the
+**A newly unpacked Gearhead Pro Max starts without one, deliberately.** `settings.json` is part of the
 redistributable, so a token left in it would be shipped to every user, identical for all of them and
 readable by anyone. Two things prevent that: the settings page has a *Clear the access token* action
 to use before preparing a release, and the first run in any folder clears the token found in its
-settings before anything can serve with it - PrePoMax detects that from the absence of its own
+settings before anything can serve with it - Gearhead Pro Max detects that from the absence of its own
 `trace.info` marker. So after an update you generate a new token in the new folder and give it to
 your assistant, or keep the old one: start the new version once and close it, then copy
 `settings.json` over from the old folder - or the `settings.bin` of a version before the JSON settings,
 which is read once and rewritten as `settings.json`. One copied in before that first start loses its token.
 
-**A client that cannot connect is telling you that PrePoMax is closed, or that its automation server
+**A client that cannot connect is telling you that Gearhead Pro Max is closed, or that its automation server
 is off.** Nothing answers on the address unless the session is open - that is the point of serving it
-from the application - so the fix is to open PrePoMax and switch the server on, not to retry. It is
+from the application - so the fix is to open Gearhead Pro Max and switch the server on, not to retry. It is
 worth telling the agent so in the project's own instructions:
 
 ```markdown
-The prepomax MCP server drives a live PrePoMax session. If it cannot connect, ask me to open
-PrePoMax and switch on Tools - Automation Server; do not work around it.
+The gearheadpromax MCP server drives a live Gearhead Pro Max session. If it cannot connect, ask me to open
+Gearhead Pro Max and switch on Tools - Automation Server; do not work around it.
 ```
 
 ### The tools
@@ -337,7 +337,7 @@ PrePoMax and switch on Tools - Automation Server; do not work around it.
 | `run_python` | Python against the live model, recorded as commands or as one script. A call that outlasts its wait is answered with a `callId`. |
 | `get_call` | The answer of a call that outlasted its wait, collected by its `callId`, shaped the way the tool that started it shapes it - `run_python` and `eval_expression`, and `read_model`, `read_topology`, `run_job` and `get_job`, which run Python too. An answer whose response never reached the client stays collectable. |
 | `cancel_call` | Stops a call that is still running, by its `callId`, at its next Python statement. Answered within a few seconds. |
-| `get_history` | The command history, and the journal of it as a Python script. A journal over 200,000 characters is written to a temporary file and returned as its path. `journal_file` writes the journal to that `.py` file instead, as the `history` method does: it needs `include_journal`, and a relative name goes under `%TEMP%\PrePoMax`. |
+| `get_history` | The command history, and the journal of it as a Python script. A journal over 200,000 characters is written to a temporary file and returned as its path. `journal_file` writes the journal to that `.py` file instead, as the `history` method does: it needs `include_journal`, and a relative name goes under `%TEMP%\GearheadProMax`. |
 | `run_job` | Starts an analysis without waiting, so the user keeps the interface, and returns the status it started with. No monitor is opened; one the user opens is a dialog like any other, so the session answers busy until it is closed. |
 | `get_job` | The status of an analysis and `is_up_to_date` - whether its results file is unchanged since the run, not whether the model is - and its solver output on request. |
 | `screenshot` | A PNG of the viewport, optionally after setting the view, the camera and the plotted result. Returns the path and the picture as an image, up to 4 MB. |
@@ -419,11 +419,11 @@ the displayed view.
 ### A skill for a client project
 
 `Help\Python\SKILL.md`, which the build puts next to this overview (in the repository it is
-`AgentSkill/prepomax/SKILL.md`), is a Claude Code skill that tells an agent to read `get_guide`
+`AgentSkill/gearheadpromax/SKILL.md`), is a Claude Code skill that tells an agent to read `get_guide`
 first and names the handful of habits that are specific to this application. It is short on purpose:
 the guide and the schema are served by the application and cannot drift, and a skill that repeated
-them would. Copy it to `<project>/.claude/skills/prepomax/SKILL.md` to have it in one project, or to
-`~/.claude/skills/prepomax/SKILL.md` to have it in all of them.
+them would. Copy it to `<project>/.claude/skills/gearheadpromax/SKILL.md` to have it in one project, or to
+`~/.claude/skills/gearheadpromax/SKILL.md` to have it in all of them.
 
 ### What an agent may and may not do
 
@@ -553,16 +553,16 @@ What the token bounds is worth being exact about: it is stored in a file the use
 anything running **as that user** can read it, exactly as anything running as that user can open the
 pipe. It stops a web page, which cannot read a file at all. It stops another account logged into the
 machine - which can reach a loopback port, and is the boundary the named pipe used to get from
-Windows for free - **only when the PrePoMax folder is readable by this user alone**, such as a folder
+Windows for free - **only when the Gearhead Pro Max folder is readable by this user alone**, such as a folder
 inside the user profile. `settings.json` is given no access rules of its own and inherits those of the
 folder it is in, and a folder under `C:\` is readable by every local account by default, so there any
 other account can read the token. It is not a defence against code already running as the user, and
 nothing served over loopback can be. While the server runs the token is also in the session file under
-`%LOCALAPPDATA%\PrePoMax\sessions\`, which is why that folder is created with a single rule for
+`%LOCALAPPDATA%\GearheadProMax\sessions\`, which is why that folder is created with a single rule for
 that user and with inheritance switched off; the file is removed when the server stops.
 
 **The port.** 8756 by default, set in *Tools - Settings - Automation* or with `--rpcPort`. When it is
-taken - by another PrePoMax, or by another program - the endpoint takes the first free port of the
+taken - by another Gearhead Pro Max, or by another program - the endpoint takes the first free port of the
 fifteen above it and says which in the output window and the status bar. A port changed in the
 settings takes effect the next time the server is started. One port per instance, so
 the address is the address of one session.
@@ -575,9 +575,9 @@ configured with the old token needs the new one. Both actions sit beside the val
 *Reset all* on the page leaves the token as it is: the token is the result of an action that asks
 first, not a setting, and a running server goes on serving the one it started with.
 
-**The pipe.** The same dispatcher is also served on `\\.\pipe\PrePoMax.<process id>`, JSON-RPC
+**The pipe.** The same dispatcher is also served on `\\.\pipe\GearheadProMax.<process id>`, JSON-RPC
 2.0, one object per line, UTF-8, with no token: the operating system authenticates the caller, and
-only the user running PrePoMax may open it. It is there for a client that speaks the protocol
+only the user running Gearhead Pro Max may open it. It is there for a client that speaks the protocol
 directly. Every method is a request and is answered, with one exception: `shutdown` may be sent as a
 notification, without an `id`, and is then run without an answer. A notification is never answered,
 so not even a refusal comes back: a `shutdown` notification with an argument the method does not
@@ -589,7 +589,7 @@ the same way; a line that is not JSON, a batch and a line that is not an object 
 could be read, and are answered with a `null` one. An `id` that is `null`, or neither a string nor
 a number - an object, an array, a boolean - is an invalid request, answered with `-32600` and a
 `null` `id`. Either way a running instance writes
-`%LOCALAPPDATA%\PrePoMax\sessions\<process id>.json` while its server is on - process id, pipe
+`%LOCALAPPDATA%\GearheadProMax\sessions\<process id>.json` while its server is on - process id, pipe
 name, `url`, `port`, `token`, versions, model file, start time - which is how a client finds it. A
 file whose process no longer exists is stale, and the next instance asked for `list_sessions` prunes
 it. The folder is restricted to the current user, because the token is in it.
@@ -603,7 +603,7 @@ it. The folder is restricted to the current user, because the token is in it.
 | `exec` | Runs `source`; `record` is `commands` or `script`, regardless of case, and `timeout` is the wait in seconds. |
 | `wait` | Collects the answer of an `exec` or `eval` that outlasted its wait, by its `call_id`, waiting up to `timeout` seconds; `get_call` over MCP. |
 | `cancel` | Interrupts a running `exec` or `eval`, by its `call_id`; `cancel_call` over MCP. Never waits for the turn, and is served in read only mode. |
-| `history` | The commands the model is built by, without those an undo took back (the last `limit` of them, 200 by default, 0 for all, a negative one refused), and the journal with `include_journal`, written to `journal_file` when it is given - a relative one under the temporary folder's `PrePoMax` folder, as `screenshot` places it, and a missing folder it points into created. `journal_file` without `include_journal`, an empty one and one that is not a `.py` file are refused. |
+| `history` | The commands the model is built by, without those an undo took back (the last `limit` of them, 200 by default, 0 for all, a negative one refused), and the journal with `include_journal`, written to `journal_file` when it is given - a relative one under the temporary folder's `GearheadProMax` folder, as `screenshot` places it, and a missing folder it points into created. `journal_file` without `include_journal`, an empty one and one that is not a `.py` file are refused. |
 | `screenshot` | Writes a PNG to `file_name`, or to the temporary folder, and returns the path; `transparent_background` and `magnification` (1 to 4) as in the capture dialog. A `file_name` that is not a valid file name is refused. |
 | `shutdown` | Stops the server; never closes the application. |
 | `exit` | Closes a hidden session; refused for one with a window. `discard_changes` closes it with unsaved changes. |
@@ -710,7 +710,7 @@ Read-only fallback for numeric arrays when NumPy is unavailable.
 
 ## Root API
 
-### `PrePoMaxAPI`
+### `GearheadProMaxAPI`
 
 Root object exposed as `pmx`.
 
@@ -787,9 +787,9 @@ the view shows when it is regenerated, as it always did.
 
 `"Step"` and `"Brep"` write one file per part, named `<file_name>_<part_name>`, and are what the
 extension alone selects. `"StepAssembly"` and `"BrepAssembly"` carry the same extensions but write
-a single file holding every named part as one compound, which is how an assembly leaves PrePoMax
+a single file holding every named part as one compound, which is how an assembly leaves Gearhead Pro Max
 with its parts side by side. The parts are gathered unchanged - they are not imprinted on one
-another as the **Create compound part** command does - so the file is the assembly PrePoMax holds,
+another as the **Create compound part** command does - so the file is the assembly Gearhead Pro Max holds,
 not a partitioned version of it. In the **File - Export - Geometry** dialog the two pairs are the
 filters STEP parts, STEP assembly, BREP parts and BREP assembly.
 
@@ -811,7 +811,7 @@ the result outputs - is used as it is when it is a full path. A relative name is
 `pmx.work_directory`, never from the current directory of the process, and is refused, naming the
 argument, in a session without a work directory. Two other rules apply elsewhere and stay as they are:
 the command line switches take a bare file name from `-w`, and `view.save_image`, the `screenshot`
-tool and `journal_file` place a relative name under `%TEMP%\PrePoMax`.
+tool and `journal_file` place a relative name under `%TEMP%\GearheadProMax`.
 
 To save a scripted session so that it can be regenerated, use the `--save` command line switch rather
 than `pmx.save`. The save then happens after the script command is recorded, so the saved history
@@ -1894,7 +1894,7 @@ before every read. An empty name, and a canonical measurement that belongs to th
 data instead, are still refused.
 
 Area, length, volume, centroid and type are deliberately absent from `property_names`: the part,
-`FaceData` and `EdgeData` members above are their single canonical source. During meshing, PrePoMax
+`FaceData` and `EdgeData` members above are their single canonical source. During meshing, Gearhead Pro Max
 copies only properties missing on the target and only maps face or edge metadata when the topology
 counts still agree. Results receive the resulting metadata with their mesh parts.
 
@@ -3259,7 +3259,7 @@ moved the view should put it back itself rather than expecting replay to.
 | `undeformed_model` | The undeformed model drawn behind a `ColorContours`, `VectorPlot` or `TensorPlot` result: `None`, `WireframeBody` or `SolidBody`. Settable; setting it needs an open result, and is refused for the `Undeformed` and `Deformed` plots, which would discard it. |
 | `set_legend_range(min_value, max_value)` | Fixes the color legend range of the plotted field component, so pictures of different increments or models share one color scale. Kept per field component while the result is open, the way the legend settings keep it. Needs an open result in the results view. |
 | `reset_legend_range()` | Puts the legend of the plotted field component back to the automatic range. |
-| `save_image(file_name=None, transparent_background=False, magnification=1)` | Writes a PNG of the viewport and returns the path. A file name that is not given means a new file in the `PrePoMax` folder of the temporary folder, and a relative one is placed in that folder too, as the `screenshot` tool of the automation server places it; a missing directory is created, and a name that is no valid path or no `.png` is refused naming `file_name`. A transparent background leaves out the background the viewport shows, so the picture can be put on a page of any color; the model, the legend and the labels keep their own colors. The magnification, 1 to 4, renders the picture that many times larger than the viewport, for one that is going to be printed - only the model is drawn larger, the legend, the scale bar and the triad keep the size they have on screen. |
+| `save_image(file_name=None, transparent_background=False, magnification=1)` | Writes a PNG of the viewport and returns the path. A file name that is not given means a new file in the `GearheadProMax` folder of the temporary folder, and a relative one is placed in that folder too, as the `screenshot` tool of the automation server places it; a missing directory is created, and a name that is no valid path or no `.png` is refused naming `file_name`. A transparent background leaves out the background the viewport shows, so the picture can be put on a page of any color; the model, the legend and the labels keep their own colors. The magnification, 1 to 4, renders the picture that many times larger than the viewport, for one that is going to be printed - only the model is drawn larger, the legend, the scale bar and the triad keep the size they have on screen. |
 | `apply_exploded_view(scale_factor=0.5, method='Disassembly', magnification=2, axes='XYZ', step_by_step=None, tolerance=None, center=None)` | Pulls the parts of the displayed view apart, the way the exploded view dialog does. `method` is `Disassembly`, `AssemblyCenter` or `CenterPoint`, in any case, and `CenterPoint` needs `center`. The scale factor, 0 to 1, is the position of the dialog's slider; the magnification is 1 to 10 for `Disassembly`, 25 for `AssemblyCenter` and 1000 for `CenterPoint`. `axes` limits the movement to the coordinate axes `XYZ`, `X`, `Y`, `Z`, `XY`, `XZ` or `YZ`, in any case. A compound part moves as one body. `step_by_step`, off when not given, and `tolerance`, where 0 - the value when not given - means one thousandth of the assembly diagonal, are taken only by `Disassembly`, and `center` only by `CenterPoint`; another method refuses them rather than ignoring them. A value out of range is refused, not clamped, and so is a NaN or an infinity, a coordinate of `center` included. |
 | `remove_exploded_view()` | Puts the parts of the displayed view back, the way the dialog's Disable button does. Nothing happens when no exploded view is applied. |
 | `exploded_view_active` | True when the displayed view is pulled apart by an exploded view. |
@@ -4220,7 +4220,7 @@ Single mesh element.
 | `id` | Element ID. |
 | `type_name` | Element type name. |
 | `dimension` | Element dimension. |
-| `get_node_ids()` | All node IDs of the element in PrePoMax element order, as `IntList`. |
+| `get_node_ids()` | All node IDs of the element in Gearhead Pro Max element order, as `IntList`. |
 | `node_count` | Number of element nodes. |
 
 Example:
@@ -4937,12 +4937,12 @@ These classes exist in the implementation but are not normally used directly fro
 | `PythonAPIException` | Exception type used for API errors. Python receives it as the builtin exception class of the same name, carrying only the message (`PythonApiExceptionEncoder`). |
 | `PythonEngineManager` | Hosts and manages the embedded Python engine and console execution. |
 | `PythonConsoleResult` | Holds execution output, errors, and display text for console commands. |
-| API service classes | Resolve PrePoMax result objects and convert internal data into API objects. |
+| API service classes | Resolve Gearhead Pro Max result objects and convert internal data into API objects. |
 
 
 ## Source Folder Layout
 
-The Python API resides in the `APIs` class-library project. Its source is grouped by object area under the `Python` folder, with helper and data-service classes stored beside the APIs they support. PrePoMax keeps only the controller and embedded-engine host adapters.
+The Python API resides in the `APIs` class-library project. Its source is grouped by object area under the `Python` folder, with helper and data-service classes stored beside the APIs they support. Gearhead Pro Max keeps only the controller and embedded-engine host adapters.
 
 Most classes use the `APIs.Python` namespace. The **model tree** uses `APIs.Python.Model`, because the
 model and the results sides own several of the same names - `Mesh`, `Nodes`, `Elements`, `Parts`,
@@ -4992,7 +4992,7 @@ APIs
     Test_Scripts
     View
 
-PrePoMax/Python
+GearheadProMax/Python
   Commands
   Engine
   Journal
@@ -5008,13 +5008,13 @@ passing script ends with `TEST PASSED`.
 of them declares in its own header how it is run and which process exit code it expects:
 
 ```
-#  PrePoMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Loads.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Loads.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 ```
 
 `Run_Tests.py` runs the whole suite. It is a plain script, run with the system Python outside
-PrePoMax, and it reads those headers rather than keeping a second list of what to run:
+Gearhead Pro Max, and it reads those headers rather than keeping a second list of what to run:
 
 ```
 python APIs/Python/Test_Scripts/Run_Tests.py
@@ -5041,14 +5041,14 @@ tree surfaces, `Test_Selection_Correctness.py` and `Test_Selection_Pick.py` the 
 the recorded pick, `Test_Job_Correctness.py` the analysis settings and the timeout, and
 `Test_Result_Coverage.py` with `Test_Result_Regions_Coverage.py` the result editing commands.
 
-`Run_Tests.py` runs the offline checks first, before any script that needs PrePoMax: every `Audit_*.py` script
-and the unit tests of the runner. They launch no PrePoMax process, take about a second, count as tests of the run,
+`Run_Tests.py` runs the offline checks first, before any script that needs Gearhead Pro Max: every `Audit_*.py` script
+and the unit tests of the runner. They launch no Gearhead Pro Max process, take about a second, count as tests of the run,
 and a filter selects them by name like any other test.
 
 `Audit_API_Coverage.py` is the offline structural check. It fails on an `add_*` without its matching `replace_*`
 (except the ones made once from other items: `add_compound`, `add_group` and `add_from_quality`), a controller
 `*Command` method no gateway calls (except the lifecycle commands and aliases it lists), a command class under
-`PrePoMax/Commands` without a `ToPython` override, and a lower case name a journal emitter or a command's
+`GearheadProMax/Commands` without a `ToPython` override, and a lower case name a journal emitter or a command's
 `ToPython` writes that is not a member of the API - a renamed or misspelled member - unless it is one of the
 verb prefixes, selection words and argument names it lists. It prints each count and the exceptions it allowed;
 `--json <file>` also writes the findings.
@@ -5062,7 +5062,7 @@ section documents, with only arguments that member takes; a row it cannot place 
 It exits with 0 only when nothing drifted.
 
 `test_runner_offline.py` checks the runner itself with `python -m unittest test_runner_offline`, launching no
-PrePoMax process.
+Gearhead Pro Max process.
 
 ## Notes for documentation generation
 

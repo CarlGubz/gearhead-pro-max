@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks add_compound with a compound part made by split_solid among the parts. box_and_cylinder.brep holds a box
 #and a cylinder. The box is copied three quarters of its width along x, so the copy overlaps its last quarter, and
@@ -15,7 +15,7 @@
 #  - Regenerating the meshed compound keeps its name, the names and ids of its mesh parts and the model group of its
 #    mesh: renamed and renamed back, the group follows it and does not hold its old name.
 #
-#  PrePoMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Split_Cells_Compound.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Split_Cells_Compound.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

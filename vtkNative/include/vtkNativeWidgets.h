@@ -1,4 +1,4 @@
-/* PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+/* Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
  *
  * vtkNative, the widgets area: the 2D widgets of the widget layer and the mouse events that drive them. The
  * conventions are those of vtkNativeCore.h.
@@ -102,7 +102,7 @@ typedef enum vtkn_navigation
     VTKN_NAVIGATE_SET_OWNER_BOX_ZOOM = 13      /* a: 1 when the owner zooms to the box of a box zoom */
 } vtkn_navigation;
 
-/* The settings of the style (the mouse settings of PrePoMax) */
+/* The settings of the style (the mouse settings of Gearhead Pro Max) */
 typedef struct vtkn_interaction_settings
 {
     double rotate_sensitivity;

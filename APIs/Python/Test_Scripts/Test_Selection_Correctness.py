@@ -1,12 +1,12 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the selection algebra and the recorded selection options: the set operations a selection can
 #carry, select all, that hiding a part leaves what a stored selection resolves to unchanged, the picking
 #options and that their limits apply to the picks, that a pick keeps the part_ids it is given, also where two
 #parts share nodes (sweep_side2.brep is imported for that), and the area form. A meshed model must be open.
 #
-#  PrePoMax.com -f cube.inp -u MM_TON_S_C --script Test_Selection_Correctness.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Selection_Correctness.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

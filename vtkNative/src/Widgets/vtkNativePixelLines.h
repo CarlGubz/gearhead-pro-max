@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The thin lines of the widgets. VTK 9 maps a whole display coordinate onto the border between two pixels, so with
 // multisampling a one pixel line drawn there covers two rows at half intensity and comes out gray; VTK 5.8 drew it into

@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks group_split_cells on a compound part that was imported, not made by split_solid. sweep_side2.brep
 #is two boxes standing side by side and sharing a wall, imported as one compound of two sub-parts.
@@ -13,7 +13,7 @@
 #  - cell_names lists the sub-parts of the compound before the grouping and its cells after it, and is
 #    empty for a part that is not a compound.
 #
-#  PrePoMax.com -f sweep_side2.brep -u MM_TON_S_C --script Test_Model_Group_Cells_Plain_Compound.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f sweep_side2.brep -u MM_TON_S_C --script Test_Model_Group_Cells_Plain_Compound.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

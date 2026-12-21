@@ -1,11 +1,11 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the result field output definitions: the limit, the envelope and the equation forms, their
 #filters and the CSV export. A result must be open before the script runs, so it is run after
 #Test_Analysis.py, which solves the cube and writes PyTest_Job.frd into the work directory.
 #
-#  PrePoMax.com -f PyTest_Job.frd --script Test_Result_Field_Outputs.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f PyTest_Job.frd --script Test_Result_Field_Outputs.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 
@@ -103,7 +103,7 @@ field_outputs = result.field_outputs
 remove_existing(field_outputs, TEST_NAMES)
 
 created_names = []
-export_file = os.path.join(tempfile.gettempdir(), "PrePoMax_Python_Field_Output_Test.csv")
+export_file = os.path.join(tempfile.gettempdir(), "GearheadProMax_Python_Field_Output_Test.csv")
 
 try:
     # ADD: limit output with two filters. This also tests median and smooth filter creation.

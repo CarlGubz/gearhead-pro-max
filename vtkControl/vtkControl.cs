@@ -1,10 +1,9 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinšek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
-// Source code: https://github.com/PrePoMax/PrePoMax
+// Source code: https://github.com/CarlGubz/gearhead-pro-max
 //
-// Author: Matej Borovinšek
 // Contributors:
 
 using CaeGlobals;
@@ -46,7 +45,7 @@ namespace vtkControl
         (double[] point, int elementId, int[] edgeNodeIds, int[] cellFaceNodeIds, out string noEdgePartName);
 
     /// <summary>
-    /// The 3D view of PrePoMax: a UserControl whose client area is filled with the native VTK 9 view.
+    /// The 3D view of Gearhead Pro Max: a UserControl whose client area is filled with the native VTK 9 view.
     /// </summary>
     [ComVisible(true), ClassInterface(ClassInterfaceType.AutoDual)]
     public partial class vtkControl : UserControl, IMessageFilter

@@ -16,7 +16,7 @@ continue to resolve.
 Upstream source: https://github.com/cgg-bern/quadwild-bimdf
 
 License: GPL-3.0. The distributable license and provenance notice are stored in
-Licenses/quadwild/ and copied beside the executables during the PrePoMax build.
+Licenses/quadwild/ and copied beside the executables during the Gearhead Pro Max build.
 
 SHA-256 checksums of the binaries (modified build, 2026-10-05):
 

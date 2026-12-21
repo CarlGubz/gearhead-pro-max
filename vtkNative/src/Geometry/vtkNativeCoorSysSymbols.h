@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Port of vtkMaxCoorSysSymbols and vtkMaxCoorSysSymbol: the coordinate systems of the model drawn as 2D triads at
 // the display positions of their origins, sorted by depth, with the projection of the triad widget (W).

@@ -1,8 +1,8 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Writes quad_dominant_faces.brep (shell faces side by side, one part each) and quad_dominant_sweep.brep (extruded
 # solids) for Test_Model_Meshing_Quad_Dominant.py, through GmshCommon (OCC kernel).
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Quad_Dominant_Faces.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Quad_Dominant_Faces.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

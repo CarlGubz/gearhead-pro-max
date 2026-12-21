@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The glow of the small selected items: a selected edge, face or part that takes only a few pixels of the screen is
 // hard to find, so a round spot of its highlight color, fading out to its rim, is drawn around it. The spots are

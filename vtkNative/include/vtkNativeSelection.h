@@ -1,4 +1,4 @@
-/* PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+/* Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
  *
  * vtkNative, the selection area: picking, the screen to model step of a selection, the id resolution of the
  * picks and the selection layer. The conventions are those of vtkNativeCore.h.
@@ -54,7 +54,7 @@ VTKN_API vtkn_status VTKN_CALL vtkn_view_pick_area(vtkn_view view, int32_t x1, i
 VTKN_API vtkn_status VTKN_CALL vtkn_view_pick_symbol(vtkn_view view, int32_t x, int32_t y, int32_t selection_distance,
                                                       char* symbol_name, int32_t capacity, int32_t* required);
 
-/* The surface cell closest to a point: the point moved onto it, the element id, and the PrePoMax node ids and the
+/* The surface cell closest to a point: the point moved onto it, the element id, and the Gearhead Pro Max node ids and the
    coordinates of the cell's nodes (a triangle of the surface, a line or a vertex). node_count is 0 when no part
    was searched; element_id is -1 when the closest cell is beyond the distance, and the point is then not moved */
 typedef struct vtkn_closest_cell

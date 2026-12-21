@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the part topology query, the selection preview and the view API - the three things a caller
 #that cannot see the viewport needs. The cube is a single hexahedron, so its faces are known: six of
@@ -7,7 +7,7 @@
 #[0, 0, 1]. Finding that face by its reported normal, selecting it by the reported ID and having the
 #preview confirm the four nodes it covers is the whole point of the query.
 #
-#  PrePoMax.com -f cube.inp -u MM_TON_S_C --script Test_Api_Topology.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Api_Topology.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

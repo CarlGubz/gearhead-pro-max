@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the transition strip of a curved face whose patches cannot be kept: the two twin B-spline faces of the
 #boundary of gmsh's component8.step (vendored with the gmsh SDK), each a band of seven corners between transfinite faces:
@@ -16,7 +16,7 @@
 #    boundary, one element at every crown vertex and foot corner, two at every other node of the boundary, a worst
 #    corner sine as recorded, and no message about them.
 #
-#  PrePoMax.com --script Test_Model_Meshing_Curved_Strip.py -g No -x Yes -w <dir>
+#  GearheadProMax.com --script Test_Model_Meshing_Curved_Strip.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Captions, labels and the in-place updates of overlay annotations. Port of AddCaptionActor, AddLabelActor (both
 // overloads), AddActorCaption, SetAllCaptionPositions, ApplySelectionFormattingToCaptionActor,

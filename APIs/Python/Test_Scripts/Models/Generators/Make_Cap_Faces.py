@@ -1,8 +1,8 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Writes cap_faces.brep for Test_Model_Meshing_Cap.py: shell faces closed along a seam that ends in a pole, side by side,
 # one part each, and parts of several faces, through GmshCommon (OCC kernel). The parts start at x = 150 i.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Cap_Faces.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Cap_Faces.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

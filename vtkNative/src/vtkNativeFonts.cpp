@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The font files the text of every view is drawn with. VTK hands the path of a font file to FreeType, which opens
 // it with fopen, so every path is stored in a form that is plain ASCII.

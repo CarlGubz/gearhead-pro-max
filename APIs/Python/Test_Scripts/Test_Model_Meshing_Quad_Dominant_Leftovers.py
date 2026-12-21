@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the faces on which the quad-dominant recombination of a Gmsh shell kept triangles before its last passes: the
 #cleanup (QuadCleanup) pairs the triangles it has left by meshing their region again with quads only or by splitting
@@ -27,7 +27,7 @@
 #    structured faces then hold odd keeps one as well, its message naming them.
 #  With the environment variable PMX_QUAD_PLOT_DIR set, the meshes are written into that folder as PNG images.
 #
-#  PrePoMax.com -f quad_dominant_leftovers.brep -u MM_TON_S_C --script Test_Model_Meshing_Quad_Dominant_Leftovers.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f quad_dominant_leftovers.brep -u MM_TON_S_C --script Test_Model_Meshing_Quad_Dominant_Leftovers.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

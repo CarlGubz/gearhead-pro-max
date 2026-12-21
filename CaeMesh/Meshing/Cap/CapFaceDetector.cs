@@ -1,10 +1,9 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinšek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
-// Source code: https://github.com/PrePoMax/PrePoMax
+// Source code: https://github.com/CarlGubz/gearhead-pro-max
 //
-// Author: Matej Borovinšek
 // Contributors:
 
 using System;
@@ -15,7 +14,7 @@ namespace CaeMesh
 {
     /// <summary>
     /// Finds the faces of a part that are meshed as structured caps: faces closed along exactly one seam that ends in a
-    /// pole at one end and on one closed rim at the other, or in a pole at both ends with no other edge. PrePoMax's
+    /// pole at one end and on one closed rim at the other, or in a pole at both ends with no other edge. Gearhead Pro Max's
     /// topology does not list the degenerate edge of a pole (an edge of a length below 1E-9 times the square root of the
     /// face area is left out where it does), so a pole is the vertex of the seam that no other edge of the face reaches;
     /// the other edges must form exactly one closed loop through the other vertex of the seam, the rim, which starts at

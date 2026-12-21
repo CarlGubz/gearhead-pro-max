@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The element quality metrics of the Element Quality dialog, computed by Verdict (Sandia) where it defines them. The
 // angles and the warpage of a solid element are taken over its faces, as the commercial preprocessors report them.

@@ -1,9 +1,9 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Writes revolve_slice.brep for Test_Model_Meshing_Revolve.py through GmshCommon (OCC kernel): a slice of a ball, the
 # half disc of radius 33.5 in the plane y = 0 turned through 60 degrees about its diameter on the z axis. Every vertex
 # of the part lies on that axis, so no edge leaves a vertex of its source along the revolution.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Revolve_Slice.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Revolve_Slice.py -g No -x Yes -w <work folder>
 #  The file goes to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import os
 import sys

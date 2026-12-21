@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // Port of vtkMaxCoorSysGeometry: the projection of three axes onto the display with the shafts, the cones of the
 // positive ends, the disks of the negative ends and the origin, and the label positions. The triad widget draws

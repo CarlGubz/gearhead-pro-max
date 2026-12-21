@@ -1,4 +1,4 @@
-/* PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+/* Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
  *
  * vtkNative, the geometry area: parts and mesh actors, the port of vtkMaxActor and the geometry regions of
  * vtkControl. The conventions are those of vtkNativeCore.h.
@@ -160,7 +160,7 @@ typedef struct vtkn_section_view
 
 /* A mesh as arrays the caller owns for the duration of the call. coordinates: point_count * 3. cells: for each
    cell its node count followed by its point indices (the VTK legacy layout), cells_length values in total.
-   cell_types: cell_count VTK cell type codes. point_ids and cell_ids: the PrePoMax node and element ids, or null */
+   cell_types: cell_count VTK cell type codes. point_ids and cell_ids: the Gearhead Pro Max node and element ids, or null */
 typedef struct vtkn_mesh
 {
     const double* coordinates;

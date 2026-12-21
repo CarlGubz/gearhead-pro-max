@@ -1,8 +1,8 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Writes internal_edges.brep for Test_Model_Meshing_Internal_Edges.py through GmshCommon (OCC kernel): plane shell
 # faces side by side, one part each, 150 mm apart along x, every one with an edge or two lying inside it.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Internal_Edges.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Internal_Edges.py -g No -x Yes -w <work folder>
 #  The file goes to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 #
 #   0  a plate 100 x 40 with an edge from (30, 0) to (30, 12), which leaves a side at a right angle

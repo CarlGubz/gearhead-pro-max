@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the tube mapping: a shell face closed along exactly one seam and bounded by exactly two closed rims, the seam
 #running from one rim to the other, is meshed as a structured tube - a ring that does not lie flat. Both rims carry N
@@ -46,7 +46,7 @@
 #  With the environment variable PMX_TUBE_PLOT_DIR set, the meshes are written into that folder as PNG images, the faces
 #  unrolled about their axes with the seam drawn red.
 #
-#  PrePoMax.com -f tube_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Tube.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f tube_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Tube.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

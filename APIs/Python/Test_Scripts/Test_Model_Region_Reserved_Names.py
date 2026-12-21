@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the name the application keeps for itself. The node set, element set or surface a model item makes from
 #its selection is named Internal_Selection..., and the journal, the propagation of a step and the reader of the
@@ -11,7 +11,7 @@
 #working: they are listed, a model item names them as its region, a replace that gives no name keeps the name, and
 #a rename takes them out of the reserved names but not back in.
 #
-#  PrePoMax.com -f cube_reserved_names.inp -u MM_TON_S_C --script Test_Model_Region_Reserved_Names.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube_reserved_names.inp -u MM_TON_S_C --script Test_Model_Region_Reserved_Names.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

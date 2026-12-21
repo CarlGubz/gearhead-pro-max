@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the face offset: the picked surfaces are lifted out of the part that carries them and
 #added to the model as a new shell part, while that part is left exactly as it was. A non zero offset
@@ -14,7 +14,7 @@
 #the large box is split into that shared face and the rim around it, and the walls of the small box
 #stand on the boundary between the two.
 #
-#  PrePoMax.com -f blind_holes.brep -u MM_TON_S_C --script Test_Model_Offset_Face.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f blind_holes.brep -u MM_TON_S_C --script Test_Model_Offset_Face.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the quad-dominant recombination of a Gmsh shell on faces closed along a seam: GmshQuadMesher cuts such a face
 #open along its seams - a node on a seam appears once for every side of it, with the parameters of that side - converts
@@ -47,7 +47,7 @@
 #  With the environment variable PMX_QUAD_PLOT_DIR set, the meshes are written into that folder as PNG images, the
 #  faces unrolled in their parameters with the seams drawn red, Simple, Blossom and QuadDominant.
 #
-#  PrePoMax.com -f quad_dominant_seam_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Quad_Dominant_Seam.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f quad_dominant_seam_faces.brep -u MM_TON_S_C --script Test_Model_Meshing_Quad_Dominant_Seam.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

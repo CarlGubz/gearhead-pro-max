@@ -1,5 +1,5 @@
 <Project>
-  <!-- Shared by every SDK style project of PrePoMax.sln. A project file holds only what is its own. -->
+  <!-- Shared by every SDK style project of GearheadProMax.sln. A project file holds only what is its own. -->
   <PropertyGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true'">
     <EnableNETAnalyzers>false</EnableNETAnalyzers>
     <!-- SYSLIB0050/0051: the ISerializable constructors that LegacyImport reads old files through. WFO1000: the designer

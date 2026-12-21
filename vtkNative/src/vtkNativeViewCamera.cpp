@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The camera operations of vtkNative: the port of the Views region of vtkControl (standard, axis, vertical and
 // normal views, zoom to fit, box zoom, the reset of the camera over the base and the overlay layer) and of the

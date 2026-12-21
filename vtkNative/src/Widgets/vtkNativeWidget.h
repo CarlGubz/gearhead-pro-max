@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The object behind a vtkn_widget handle: one of the widgets of the widget layer, owned by its view, with the id
 // its events carry and the kind that tells which calls it takes.

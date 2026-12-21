@@ -1,10 +1,9 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinšek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
-// Source code: https://github.com/PrePoMax/PrePoMax
+// Source code: https://github.com/CarlGubz/gearhead-pro-max
 //
-// Author: Matej Borovinšek
 // Contributors:
 
 using System;
@@ -542,7 +541,7 @@ namespace CaeMesh
         /// joins two ends of the face - two of its boundary loops, a loop and a pole, or two poles, a pole being an
         /// edge without length - or closes a face that has no boundary at all. So the edges met from both sides are
         /// taken together where they share a vertex, and such a chain lies inside the face when it touches one loop or
-        /// pole at most and the face has a boundary. PrePoMax's topology does not list the edge of a pole, so on a
+        /// pole at most and the face has a boundary. Gearhead Pro Max's topology does not list the edge of a pole, so on a
         /// surface that can have one (CapFaceDetector.CanHavePole) such a chain may be a seam as well - that of a
         /// dome, which ends at its pole, or that of a sphere with a hole, which runs from pole to pole - and a face
         /// of such a surface keeps all its edges. The boundary loops of the face are made of the other edges, and a

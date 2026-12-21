@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the ring of quads around a round hole of a submapped face, on a plane and on a curved face, as a shell and as
 #the source of a sweep. A hole whose loop is a circle in its own plane is round (SubmapFaceDetector.IsRoundLoop): the
@@ -34,7 +34,7 @@
 #  - the centred plate, as a shell and as the source, is its own mirror image across both of its middle lines;
 #  - the band: its shell face and the source of its sweep are the same quads, up to 1 % of the element size.
 #
-#  PrePoMax.com --script Test_Model_Meshing_Submap_Hole_Ring.py -g No -x Yes -w <dir>
+#  GearheadProMax.com --script Test_Model_Meshing_Submap_Hole_Ring.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

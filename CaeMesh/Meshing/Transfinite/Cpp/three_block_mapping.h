@@ -1,13 +1,12 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinšek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
-// Source code: https://github.com/PrePoMax/PrePoMax
+// Source code: https://github.com/CarlGubz/gearhead-pro-max
 //
-// Author: Matej Borovinšek
 // Contributors:
 
-// The structured mapping of a three-sided face that PrePoMax, Netgen and QuadWild share. It is the C++ port of
+// The structured mapping of a three-sided face that Gearhead Pro Max, Netgen and QuadWild share. It is the C++ port of
 // CaeMesh/Meshing/Transfinite/ThreeBlockMapping.cs and must stay identical to it: the same arithmetic in the same
 // order, checked by three_block_vectors.txt, which the C# mapping writes and three_block_mapping_check.cpp reads.
 // A change here is a change there too, and the vectors are written again.
@@ -21,8 +20,8 @@
 // pattern search that only steps where it lowers the condition energy (|a|^2 + |b|^2) / (2 a x b) of the quad
 // corners the node changes, which is infinite for a folded corner.
 
-#ifndef PREPOMAX_THREE_BLOCK_MAPPING_H
-#define PREPOMAX_THREE_BLOCK_MAPPING_H
+#ifndef GEARHEADPROMAX_THREE_BLOCK_MAPPING_H
+#define GEARHEADPROMAX_THREE_BLOCK_MAPPING_H
 
 #include <algorithm>
 #include <array>

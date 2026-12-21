@@ -1,10 +1,9 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinšek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinšek (GPLv3)
 //
 // Licensed under the terms defined in the LICENSE file located in the root directory of this source code.
 //
-// Source code: https://github.com/PrePoMax/PrePoMax
+// Source code: https://github.com/CarlGubz/gearhead-pro-max
 //
-// Author: Matej Borovinšek
 // Contributors:
 
 using System;
@@ -14,7 +13,7 @@ using CaeGlobals;
 namespace vtkControl.Native
 {
     // A mesh as the flat arrays the C API takes: the coordinates, the cells in the VTK legacy layout, the cell types
-    // and the PrePoMax ids. Pin hands the native side a vtkn_mesh that points into these arrays until it is disposed
+    // and the Gearhead Pro Max ids. Pin hands the native side a vtkn_mesh that points into these arrays until it is disposed
     public sealed class VtkNativeMeshData
     {
         // Variables

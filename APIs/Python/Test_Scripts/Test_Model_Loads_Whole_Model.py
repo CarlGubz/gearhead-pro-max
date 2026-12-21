@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the WholeModel region of the gravity load, the centrifugal load and the body force. It names nothing and
 #is resolved whenever the solver input is written: to every active part, the cube's part included although it has
@@ -7,7 +7,7 @@
 #also to the mass elements of every mass section. A part or a mass section added later is loaded too, a
 #deactivated part is not, and every other item, a name and a missing name are refused.
 #
-#  PrePoMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Loads_Whole_Model.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Loads_Whole_Model.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 import os

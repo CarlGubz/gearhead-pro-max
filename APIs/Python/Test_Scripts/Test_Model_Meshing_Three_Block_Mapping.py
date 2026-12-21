@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks ThreeBlockMapping, the structured mapping of three-sided faces that gmsh, Netgen and QuadWild share, on
 #its own, without a mesher: the three sides are given as nodes along them, and the surface as a function.
@@ -15,7 +15,7 @@
 #    three_block_mapping.h must reproduce too (three_block_mapping_check.cpp). With the environment variable
 #    PMX_WRITE_THREE_BLOCK_VECTORS=1 the vectors are written instead, after a change to the mapping.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Test_Model_Meshing_Three_Block_Mapping.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -u MM_TON_S_C --script Test_Model_Meshing_Three_Block_Mapping.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 import io

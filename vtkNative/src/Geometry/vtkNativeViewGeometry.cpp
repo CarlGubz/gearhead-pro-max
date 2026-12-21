@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The geometry operations of a view: the actors of the three 3D layers and what vtkControl does with them. Port of
 // the regions Add geometry (AddCells, AddPoints, AddActor*), Highlight geometry, Hide/Show geometry and Clear, and of

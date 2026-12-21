@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the sub-parts of a shell compound. crossing_plates.brep holds two flat plates that cross along a line, one in
 #z = 0 and one in y = 30, made by Models/Generators/Make_Crossing_Plates.py.
@@ -13,7 +13,7 @@
 #  - Faces moved back to the sub-part of their plate leave the new sub-part empty, and that mesh drops it.
 #  - A renamed sub-part renames the mesh part it was meshed into.
 #
-#  PrePoMax.com -f crossing_plates.brep -u MM_TON_S_C --script Test_Model_Shell_Sub_Parts.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f crossing_plates.brep -u MM_TON_S_C --script Test_Model_Shell_Sub_Parts.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

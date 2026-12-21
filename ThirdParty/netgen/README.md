@@ -1,6 +1,6 @@
 # NetGenMesher (vendored binaries)
 
-The meshing and CAD utility PrePoMax shells out to for Netgen meshing and all OpenCASCADE geometry
+The meshing and CAD utility Gearhead Pro Max shells out to for Netgen meshing and all OpenCASCADE geometry
 operations. Built from https://github.com/PrePoMax/NetgenMesher (not part of this repository), so a
 clean checkout could not otherwise produce a working `Meshers\Netgen`.
 
@@ -49,15 +49,15 @@ them, and dividing one of them left the other without pcurves on those edges. It
 every face it could not
 triangulate. A face BRepMesh triangulated only in part, because the polylines of its edges cross in its
 parameter space, is meshed again with its edges divided finer, so a thin face along long curved edges reaches
-PrePoMax whole with all its edges. Its `BREP_MESH` reads the optional `transfinite_faces`, `transfinite_angle` and
-`transfinite_filename` entries of the mesh parameters file. The file names the structured faces PrePoMax
+Gearhead Pro Max whole with all its edges. Its `BREP_MESH` reads the optional `transfinite_faces`, `transfinite_angle` and
+`transfinite_filename` entries of the mesh parameters file. The file names the structured faces Gearhead Pro Max
 finds by the one definition all its meshers follow - every face with its sides as chains of edges, the
 numbers of elements set on edges and the names messages use - and Netgen then finds none of its own: it
 balances opposite sides to the coarser count without changing a set number - an edge bordering a face not
 given keeps at least 0.8 of its own count, the sides it is balanced with raised to it instead, unless the set
 numbers leave no room for that - meshes every given face as a
 structured grid - a 3-sided one as three blocks of quads around one inner node by the mapping all
-PrePoMax meshers share - quads when quad dominated, else triangles, their diagonals in the pattern the file may
+Gearhead Pro Max meshers share - quads when quad dominated, else triangles, their diagonals in the pattern the file may
 name for a face, counted from its first corner as Gmsh counts it - with no fallback, and refuses the meshing,
 naming the faces and edges, when the set numbers cannot agree or a grid folds. Without the file the older
 detection of 4-sided faces by `transfinite_faces` and `transfinite_angle` applies. Its `BREP_MERGE_SOLIDS`
@@ -94,5 +94,5 @@ solid where parts overlap once - the general fuse lists it in the image of every
 writes `<out.brep>.origins` beside the result, one line per solid listing every input solid it lies in,
 which is how a compound with a split part among its parts gathers its solids.
 
-The `PostBuildEvent` in `PrePoMax.csproj` copies this folder into `$(TargetDir)Meshers\Netgen`.
+The `PostBuildEvent` in `GearheadProMax.csproj` copies this folder into `$(TargetDir)Meshers\Netgen`.
 License texts are added separately from `Licenses/netgen/`.

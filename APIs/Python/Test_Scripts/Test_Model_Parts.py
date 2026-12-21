@@ -1,9 +1,9 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the geometry and model part collections. A meshed model must be open before the script runs.
 #
-#  PrePoMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Parts.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.inp -u MM_TON_S_C --script Test_Model_Parts.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

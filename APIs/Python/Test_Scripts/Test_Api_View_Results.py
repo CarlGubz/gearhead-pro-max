@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the part of the view API that needs an open result: which field is plotted, which increment,
 #how it is plotted, and the picture of it. A result must be open before the script runs, so this
@@ -9,7 +9,7 @@
 #replaced. The toolbar the API goes through falls back to the default increment for a combination its
 #list does not hold, which would show a script a different increment than the one it asked for.
 #
-#  PrePoMax.com -f PyTest_Job.frd --script Test_Api_View_Results.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f PyTest_Job.frd --script Test_Api_View_Results.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 
@@ -203,11 +203,11 @@ def test_the_picture():
     # A relative name lands where the screenshot tool of the automation server puts it, not in the
     # working directory of the process
     relative = pmx.view.save_image("PyTest_Relative.png")
-    expected = os.path.join(os.environ["TEMP"], "PrePoMax", "PyTest_Relative.png")
+    expected = os.path.join(os.environ["TEMP"], "GearheadProMax", "PyTest_Relative.png")
     check(os.path.exists(relative), "the relative image must exist: " + relative)
     # TEMP may hold the short form of the same folder, so the files are compared, not the spellings
     check(os.path.exists(expected) and os.path.samefile(relative, expected),
-          "a relative name must be placed in the PrePoMax temporary folder: " + relative)
+          "a relative name must be placed in the Gearhead Pro Max temporary folder: " + relative)
     os.remove(relative)
     check_refused(lambda: pmx.view.save_image("bad|name.png"), ["'file_name'"], "an invalid file name was accepted")
     pmx.view.set_parameters(camera)

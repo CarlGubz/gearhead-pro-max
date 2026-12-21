@@ -1,18 +1,14 @@
 ﻿# Gearhead Pro Max
 
 **Gearhead Pro Max** is a graphical pre- and post-processor for the free [CalculiX](http://www.calculix.de/) finite
-element solver on Windows. It is a rebranded and rethemed build of
-[PrePoMax](https://github.com/PrePoMax/PrePoMax) by Matej Borovinšek. **Every PrePoMax feature is still in it**:
-CAD import, geometry repair, meshing (Netgen, Gmsh, Mmg, QuadWild), materials, steps, loads, contact, CalculiX
-analyses, results, the Python API and the automation (MCP) server.
-
-On top of PrePoMax it adds:
+element solver on Windows: CAD import, geometry repair, meshing (Netgen, Gmsh, Mmg, QuadWild), materials, steps,
+loads, contact, CalculiX analyses, results, the Python API and the automation (MCP) server.
 
 | | |
 |---|---|
-| **New name** | *Gearhead Pro Max* in the title bar, the splash screen, the dialogs and messages, the file version info, the Python and MCP help texts, and two new launchers, `GearheadProMax.exe` and `GearheadProMax.com`. |
-| **New colors** | A gunmetal and signal orange interface: dark menu bar and status bar, light steel tool bars, orange hover and selection, a steel gradient behind the 3D view, new default part colors and highlight colors, a new application icon and splash header. |
-| **New file type** | `.ghpm`, the **Gearhead Pro Max model**: the native model file. It uses the same container as PrePoMax `.pmx` files, so the two formats are interchangeable both ways. |
+| **Name** | *Gearhead Pro Max* everywhere: the title bar, the splash screen, the dialogs and messages, the file version info, the Python and MCP help texts, the launchers `GearheadProMax.exe` and `GearheadProMax.com`, and the solution, projects, namespaces and assemblies. |
+| **Colors** | A gunmetal and signal orange interface: dark menu bar and status bar, light steel tool bars, orange hover and selection, a steel gradient behind the 3D view, new default part colors and highlight colors, a new application icon and splash header. |
+| **File type** | `.ghpm`, the **Gearhead Pro Max model**: the native model file. It uses the same container as `.pmx` files (PrePoMax models), so the two formats are interchangeable both ways. |
 
 ---
 
@@ -31,7 +27,7 @@ On top of PrePoMax it adds:
 11. [Python API and automation server](#python-api-and-automation-server)
 12. [Registering the file types in Windows](#registering-the-file-types-in-windows)
 13. [Repository layout](#repository-layout)
-14. [What changed compared with PrePoMax](#what-changed-compared-with-prepomax)
+14. [Renamed identifiers](#renamed-identifiers)
 15. [Compatibility notes](#compatibility-notes)
 16. [License and credits](#license-and-credits)
 
@@ -41,9 +37,9 @@ On top of PrePoMax it adds:
 
 1. Install **Visual Studio 2026** with the *.NET desktop development* and *Desktop development with C++* workloads.
    The second one must include *C++ CMake tools for Windows*.
-2. Open `PrePoMax.sln`. Set the platform to **x64** and press **Start**.
-3. Copy the `Models`, `Solver`, `Python`, `Tools` and `Help` folders from a released PrePoMax base folder into
-   `PrePoMax\bin\x64\<Configuration>`.
+2. Open `GearheadProMax.sln`. Set the platform to **x64** and press **Start**.
+3. Copy the `Models`, `Solver`, `Python`, `Tools` and `Help` folders of a released base folder into
+   `GearheadProMax\bin\x64\<Configuration>` (see [Running and setting up CalculiX](#running-and-setting-up-calculix)).
 4. Start `GearheadProMax.exe`. Set the CalculiX executable in **Tools → Settings → Solver**.
 5. Import a STEP or STL file, mesh it, add a material, a step, boundary conditions and loads, then run it.
    Save with **File → Save**: the model is written as a `.ghpm` file.
@@ -55,8 +51,8 @@ On top of PrePoMax it adds:
 | Extension | Name | Opened | Saved | Notes |
 |---|---|---|---|---|
 | **`.ghpm`** | Gearhead Pro Max model | ✔ | ✔ (default) | The native model file |
-| `.pmx` | PrePoMax model | ✔ | ✔ | Same format as `.ghpm`, kept for compatibility with PrePoMax |
-| `.pmh` | History (journal) | ✔ | ✔ | Shared with PrePoMax; replays the command history |
+| `.pmx` | PrePoMax model | ✔ | ✔ | Same format as `.ghpm`, kept for compatibility |
+| `.pmh` | History (journal) | ✔ | ✔ | Replays the command history |
 | `.pmp` | Parameters | import / export | ✔ | Unchanged |
 
 ### What a `.ghpm` file contains
@@ -68,7 +64,7 @@ A `.ghpm` file is a **PMX2 container**, chunk for chunk the same as a `.pmx` fil
 offset  size       content
 0       4          magic "PMX2"
 4       int32      container version
-8       32 bytes   name and version of the format, e.g. "PrePoMax v3.0.3" (ASCII, zero padded)
+8       32 bytes   name and version of the format, "PrePoMax v3.0.3" (ASCII, zero padded; see below)
 40      int64      offset of the chunk table
 48      int32      length of the chunk table
 52      uint32     CRC-32 of the chunk table
@@ -77,19 +73,21 @@ offset  size       content
                    - each compressed with Zstandard on its own and guarded by its own CRC-32
 ```
 
-The extension identifies the product. The header and chunks keep the PrePoMax format on purpose. As a result:
+The extension identifies the product. The header keeps the name the format was introduced under
+(`Globals.FileFormatProgramName`): the version of a file is read as the second word of that name, and keeping it
+keeps the files interchangeable with other programs that read the format. As a result:
 
 * Gearhead Pro Max opens `.ghpm` and `.pmx` files, and saves to either one.
 * Renaming a `.ghpm` file to `.pmx` lets PrePoMax of the same version open it, with no conversion.
-* A damaged chunk is reported by name, and the other chunks still load, as in PrePoMax.
+* A damaged chunk is reported by name, and the other chunks still load.
 * Older `.pmx` files, including the formats before the container and the binary formatter files read through
-  `PrePoMax.LegacyImport`, open as before.
+  `GearheadProMax.LegacyImport`, open as before.
 
 ### How the application uses it
 
 * **File → Open** lists *Gearhead Pro Max model (\*.ghpm)*, *PrePoMax model (\*.pmx)* and *Gearhead Pro Max history
   (\*.pmh)*, plus the result files (`.frd`, `.odb`, `.foam`, and `.dat` when the debugger is attached).
-* **File → Save As** offers `.ghpm` first. A model opened from a `.pmx` file is offered as `.pmx`, so a PrePoMax
+* **File → Save As** offers `.ghpm` first. A model opened from a `.pmx` file is offered as `.pmx`, so a `.pmx`
   file is not silently turned into another type. An imported model (`.step`, `.inp`, …) is offered with its source
   name and the `.ghpm` extension. If a name is typed without a model extension, the extension of the selected
   type is added.
@@ -153,8 +151,7 @@ keeps its own color.
 
 ## Features
 
-None of the features below were removed or changed. They are the PrePoMax feature set, listed so this README
-stands on its own.
+The full feature set:
 
 **Geometry**
 * Import STEP, IGES, BREP, STL, UNV, Netgen `.vol`, Abaqus/CalculiX `.inp`, Mmg `.mesh`, Wavefront `.obj` (debug)
@@ -194,7 +191,7 @@ stands on its own.
 * Full command history with undo/redo, history editing, regeneration (also with remeshing or other files) and
   recovery after a crash.
 * Python script editor, Python session journals, a documented Python API (`pmx`), batch runs with JSON reports.
-* Automation server and MCP endpoint for AI assistants (see [AgentSkill/prepomax/SKILL.md](AgentSkill/prepomax/SKILL.md)).
+* Automation server and MCP endpoint for AI assistants (see [AgentSkill/gearheadpromax/SKILL.md](AgentSkill/gearheadpromax/SKILL.md)).
 * Bidirectional mesh converter, `.odb` → `.frd` converter, Advisor.
 
 ---
@@ -215,27 +212,25 @@ stands on its own.
 ## Building in Visual Studio
 
 1. Download or clone this repository and extract it, for example to `C:\Dev\GearheadProMax`.
-2. Open the solution **`PrePoMax.sln`**. The solution and project names stay those of PrePoMax; see
-   [Compatibility notes](#compatibility-notes).
+2. Open the solution **`GearheadProMax.sln`**.
 3. Main menu **Build → Configuration Manager**: select **x64** as the *Active solution platform*.
 4. Press **Start**. The first build downloads the VTK SDK (see below), builds `vtkNative`, builds every project
    and starts the application.
 
-The output folder is `PrePoMax\bin\x64\<Configuration>`:
+The output folder is `GearheadProMax\bin\x64\<Configuration>`:
 
 ```
 GearheadProMax.exe        Gearhead Pro Max (window application)          ← start this
 GearheadProMax.com        Gearhead Pro Max (console host for batch runs)
-PrePoMax.exe / .com       the same hosts under the PrePoMax names, for existing scripts
 Register-GearheadFileTypes.ps1
-lib\                      PrePoMax.dll and every other assembly, VTK, Gmsh, HiGHS
+lib\                      GearheadProMax.dll and every other assembly, VTK, Gmsh, HiGHS
 Meshers\                  Netgen, Mmg, QuadWild
 Help\                     Python API help and the agent skill
 LICENSE
 ```
 
-`GearheadProMax.exe` and `GearheadProMax.com` are copies of the two apphosts made by the post-build step. Each
-starts `lib\PrePoMax.dll` exactly as `PrePoMax.exe` and `PrePoMax.com` do, and carries the Gearhead icon.
+`GearheadProMax.exe` and `GearheadProMax.com` are the two apphosts of the main project. Each starts
+`lib\GearheadProMax.dll` and carries the Gearhead icon.
 
 ---
 
@@ -247,19 +242,19 @@ once after a clone or a package change, and harmlessly on every build. Use the M
 `dotnet build`:
 
 ```
-"C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" PrePoMax.sln -restore -p:Configuration=Debug -p:Platform=x64 -m
+"C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" GearheadProMax.sln -restore -p:Configuration=Debug -p:Platform=x64 -m
 ```
 
 Every build and publish command, including a self-contained release that runs without .NET installed and working
 in VS Code, is in [BUILD_AND_PUBLISH.md](BUILD_AND_PUBLISH.md).
 
 Use `-p:Configuration=Release` for a release build. A Release build also compiles the assemblies ahead of time
-(ReadyToRun; turn it off with `-p:PrePoMaxReadyToRun=false`). Settings shared by all projects are in
+(ReadyToRun; turn it off with `-p:GearheadProMaxReadyToRun=false`). Settings shared by all projects are in
 [Directory.Build.props](Directory.Build.props).
 
 After every build, `PmxTool schema --check` compares the stored schema with
-[Schema_Snapshot.txt](Schema_Snapshot.txt). Gearhead Pro Max adds no stored type or field, so the snapshot is
-unchanged and `.ghpm`/`.pmx` files stay compatible.
+[Schema_Snapshot.txt](Schema_Snapshot.txt). Stored types are identified by number, not by name, so the
+`.ghpm`/`.pmx` format does not depend on the namespace names.
 
 Compiling produces a working meshing setup on its own. The Netgen, Mmg, Gmsh, HiGHS and QuadWild binaries are
 vendored in [ThirdParty/](ThirdParty/). The build copies them into `Meshers\…` and `lib`, together with the
@@ -300,8 +295,9 @@ This is only needed to change the VTK version or its patches.
 
 ## Running and setting up CalculiX
 
-Copy the rest of the base folder (`Models`, `Solver`, `Python`, `Tools`, `Help`) from the latest released
-PrePoMax base folder (https://prepomax.fs.um.si/) into the output folder. Then, in
+The build does not produce the `Models`, `Solver` (CalculiX), `Python` (an embedded Python 3.12 with
+`python312.dll`), `Tools` and `Help` folders. Copy them from a released base folder of the 3.x series, available at
+https://prepomax.fs.um.si/, into the output folder. Then, in
 **Tools → Settings → Solver**, set:
 
 * the **work directory**, or *Use model file folder as work directory* = Yes, and
@@ -314,7 +310,7 @@ Do not run it from `C:\Program Files`.
 
 ## Command line and batch mode
 
-Both launchers take the PrePoMax switches. Use the `.com` host from a shell: it waits for the run to finish and
+Both launchers take the same switches. Use the `.com` host from a shell: it waits for the run to finish and
 returns the exit code.
 
 ```bat
@@ -335,8 +331,8 @@ a double click on a `.ghpm` file starts the application.
 
 ## Python API and automation server
 
-* **View → Python Script Editor** runs scripts against the open model. The root object is `pmx`. Its class keeps
-  the name `PrePoMaxAPI`, so existing scripts run unchanged.
+* **View → Python Script Editor** runs scripts against the open model. The root object is `pmx`, an instance of
+  `GearheadProMaxAPI`. Scripts use `pmx` only, so scripts written before the rename run unchanged.
   ```python
   pmx.import_file("bracket.step")
   # ... mesh, materials, steps ...
@@ -345,7 +341,7 @@ a double click on a `.ghpm` file starts the application.
   ```
 * **File → Export → Python session journal** writes what you did by hand as a script.
 * **Tools → Automation Server** starts a local JSON-RPC/MCP endpoint that an AI assistant can drive. The agent
-  skill is in [AgentSkill/prepomax/SKILL.md](AgentSkill/prepomax/SKILL.md). The API is described in
+  skill is in [AgentSkill/gearheadpromax/SKILL.md](AgentSkill/gearheadpromax/SKILL.md). The API is described in
   [Python_API_Overview.md](Python_API_Overview.md), and the tests are in `APIs/Python/Test_Scripts`.
 
 ---
@@ -366,7 +362,7 @@ powershell -ExecutionPolicy Bypass -File .\Register-GearheadFileTypes.ps1 -Inclu
 powershell -ExecutionPolicy Bypass -File .\Register-GearheadFileTypes.ps1 -Unregister
 ```
 
-It registers these ProgIDs: `GearheadProMax.Model` (`.ghpm`), `GearheadProMax.PrePoMaxModel` (`.pmx`) and
+It registers these ProgIDs: `GearheadProMax.Model` (`.ghpm`), `GearheadProMax.PmxModel` (`.pmx`) and
 `GearheadProMax.History` (`.pmh`). All three use the Gearhead icon from `GearheadProMax.exe` and open with
 `"GearheadProMax.exe" "%1"`.
 
@@ -376,7 +372,7 @@ It registers these ProgIDs: `GearheadProMax.Model` (`.ghpm`), `GearheadProMax.Pr
 
 | Folder | Contents |
 |---|---|
-| `PrePoMax/` | The application: main form, dialogs, commands, controller, settings, Python engine, RPC/MCP server |
+| `GearheadProMax/` | The application: main form, dialogs, commands, controller, settings, Python engine, RPC/MCP server |
 | `UserControls/` | Shared WinForms controls; **`Theme/GearheadTheme.cs`** is the Gearhead color theme |
 | `CaeGlobals/` | Shared tools, storage (PMX2 container, journal); **`Storage/ModelFileFormat.cs`** is the file types |
 | `CaeMesh/`, `CaeModel/`, `CaeResults/`, `CaeJob/` | Geometry and meshing, FE model and CalculiX input, results, analysis jobs |
@@ -385,64 +381,59 @@ It registers these ProgIDs: `GearheadProMax.Model` (`.ghpm`), `GearheadProMax.Pr
 | `GmshCommon/`, `GmshCaller/` | Gmsh meshing |
 | `STL/`, `3MF/` | STL and 3MF readers and writers |
 | `PmxTool/` | Storage schema check and file dump tool (works on `.ghpm` and `.pmx`) |
-| `PrePoMax.LegacyImport/` | Reader of files written by old versions with the binary formatter |
+| `GearheadProMax.LegacyImport/` | Reader of files written by old versions with the binary formatter |
 | `AgentSkill/` | Skill for AI assistants using the MCP endpoint |
 | `Tools/` | `Register-GearheadFileTypes.ps1` |
 | `ThirdParty/`, `Licenses/` | Vendored mesher binaries and their licenses |
 
 ---
 
-## What changed compared with PrePoMax
+## Renamed identifiers
 
-| Area | Files | Change |
-|---|---|---|
-| Name | `PrePoMax/Globals.cs` | `ProductName` = "Gearhead Pro Max". `ProgramName` (title, splash, outputs) = "Gearhead Pro Max v3.0.3". New `FileProgramName` = "PrePoMax v3.0.3" is written into file headers. |
-| Name | about 45 source files | User-facing strings (dialogs, messages, settings descriptions, Python/MCP help, thread names) say Gearhead Pro Max |
-| Name | `PrePoMax/Properties/AssemblyInfo.cs`, `FrmMain.Designer.cs`, `FrmSplash*` | Title, product and description of the executable. Window title, splash title (white on gunmetal) and "Based on PrePoMax" link. |
-| Name | `PrePoMax/PrePoMax.csproj` | Post-build makes `GearheadProMax.exe`/`.com` and copies the registration script |
-| Colors | `UserControls/Theme/GearheadTheme.cs` (new), `Program.cs`, `FrmMain.cs` | Gunmetal/orange renderer for all strips and themed splitters |
-| Colors | `Settings/GraphicsSettings.cs`, `Settings/ColorSettings.cs` | Steel viewport gradient, new default part palette, orange/cyan/amber highlights |
-| Colors | `main.ico`, `main_beta.ico`, `frmMain.resx`, `FrmSplash.resx`, `Resources/Splash_0*.png` | New gear-and-mesh icon, recolored splash header |
-| File type | `CaeGlobals/Storage/ModelFileFormat.cs` (new) | `.ghpm` definition and every model-extension check |
-| File type | `Controller.cs`, `FrmMain.cs`, `SettingsContainer.cs`, `CommandsCollection.cs`, `COpenFile.cs`, `FrmEditCommands.cs`, `DocumentService.cs` | Open, save, save as, filters, recent files, recovery, work folder, regeneration, Python accept `.ghpm` |
-| Docs | `README.md`, `Python_API_Overview.md`, `AgentSkill/prepomax/SKILL.md`, help texts | Gearhead Pro Max name and the `.ghpm` type |
+Everything that carried the former product name now carries the Gearhead Pro Max name. Programs, scripts and
+agents set up against the former names must use the new ones:
 
-**Not changed**, on purpose:
+| What | Now |
+|---|---|
+| Solution, main project, legacy import project | `GearheadProMax.sln`, `GearheadProMax/GearheadProMax.csproj`, `GearheadProMax.LegacyImport/` |
+| Namespaces and assemblies | `GearheadProMax.*`, `lib\GearheadProMax.dll` |
+| Launchers | `GearheadProMax.exe`, `GearheadProMax.com` |
+| Python root class | `GearheadProMaxAPI` (scripts use `pmx` and are unaffected) |
+| Automation pipe and cancel event | `\\.\pipe\GearheadProMax.<pid>`, `GearheadProMax.Cancel.<pid>` |
+| Session discovery and temporary folders | `%LOCALAPPDATA%\GearheadProMax\sessions`, `%TEMP%\GearheadProMax` |
+| MCP server name and agent skill | `gearheadpromax`, [AgentSkill/gearheadpromax/SKILL.md](AgentSkill/gearheadpromax/SKILL.md) |
+| MSBuild properties | `GearheadProMaxReadyToRun` and the other `GearheadProMax*` properties |
+| `.pmx` ProgID | `GearheadProMax.PmxModel` (run `Register-GearheadFileTypes.ps1 -Unregister` with the old script first if you registered the old ProgID) |
 
-* Namespaces, class names, assembly names (`PrePoMax.dll`), the solution and project files, and the `PmxType`/`PmxKey`
-  storage attributes. Stored type names and the schema snapshot depend on them. Renaming them would break every
-  existing model file and history.
-* Internal identifiers that other programs rely on: `%LOCALAPPDATA%\PrePoMax\sessions` (automation session
-  discovery), `%TEMP%\PrePoMax` (screenshots and history exports), the `PrePoMax.Cancel.<pid>` event, the history
-  mutex, the clipboard format, the MCP tool names and the `prepomax` agent skill name.
-* `PrePoMax.exe` and `PrePoMax.com` are still produced next to the new launchers, so existing batch scripts and the
-  Python test runner keep working.
+Kept on purpose:
+
+* The format name in the header of every model file (`Globals.FileFormatProgramName`) and the *PrePoMax model*
+  label of `.pmx` files. They describe the file format, not this product. See [The .ghpm file type](#the-ghpm-file-type).
+* Model, history and settings files saved before the rename store the former namespace and assembly name. Every
+  reader resolves those names through [`CaeGlobals/Serialization/LegacyProductName.cs`](CaeGlobals/Serialization/LegacyProductName.cs),
+  so they open as before.
+* The download location of the VTK SDK in `vtkControl/vtkControl.csproj` and the source locations of the vendored
+  third-party binaries in [ThirdParty/](ThirdParty/) and [Licenses/](Licenses/).
 
 ---
 
 ## Compatibility notes
 
-* **Files:** `.ghpm` and `.pmx` files are byte-compatible. The header of a saved file names the format as
-  `PrePoMax v<version>`, as PrePoMax writes it. PrePoMax reads the file version from that name, so PrePoMax and
-  Gearhead Pro Max of the same version open each other's files without a version warning. Opening a file of
-  another version shows the usual warning, and saving over an older file keeps a versioned backup
-  (`model_v2.4.0.ghpm`), as in PrePoMax.
+* **Files:** `.ghpm` and `.pmx` files are byte-compatible. The header names the format and its version. Opening a
+  file of another version shows the usual warning, and saving over an older file keeps a versioned backup
+  (`model_v2.4.0.ghpm`).
 * **Settings:** `settings.json` keeps its format. Old settings load, and their stored colors win over the new
   defaults until you reset them.
-* **Scripts:** Python scripts, session journals, `.pmh` histories and MCP clients written for PrePoMax work
-  unchanged.
-* **Not built here:** this fork was prepared without a Windows build machine. After pulling it, do one full build
-  with the command in [Building from the command line](#building-from-the-command-line) and run
-  `APIs/Python/Test_Scripts/Run_Tests.py` before you ship it.
+* **Scripts:** Python scripts and session journals run unchanged. Batch files and MCP clients must call
+  `GearheadProMax.com` and use the names in [Renamed identifiers](#renamed-identifiers).
 
 ---
 
 ## License and credits
 
-Gearhead Pro Max is a modified version of **PrePoMax**, Copyright © 2016–2026 Matej Borovinšek and
-contributors (https://github.com/PrePoMax/PrePoMax). It is licensed under the **GNU General Public License v3**.
-See [LICENSE](LICENSE). The copyright notices in the source files are kept. If you distribute a build, you must
-also make the source code, with these modifications, available under the GPL v3.
+Gearhead Pro Max is based on code Copyright © 2016–2026 Matej Borovinšek and contributors. It is licensed under
+the **GNU General Public License v3**. See [LICENSE](LICENSE). The copyright notices in the source files are kept.
+If you distribute a build, you must also make the source code, with these modifications, available under the GPL v3.
 
 It ships third-party binaries that are not built from this repository: Gmsh (GPL-2.0-or-later, with an exception),
 Mmg (LGPL-3.0-or-later), HiGHS (MIT), QuadWild-BiMDF (GPL-3.0) and NetGenMesher (LGPL-2.1,
@@ -451,5 +442,5 @@ LGPL-2.1). Their license texts live in [Licenses/](Licenses/), and the build cop
 cover. The 3D view ships VTK 9.7.1 (BSD-3-Clause) and the libraries bundled in it. Their license texts are copied
 into `lib\vtk-licenses`.
 
-PrePoMax is supported by its sponsors and technology contributors, who are listed on its splash screen (KIMM,
+The splash screen keeps the acknowledgement of the sponsors and technology contributors of the code base (KIMM,
 SmartDO, Capgemini NL). CalculiX is © Guido Dhondt and Klaus Wittig.

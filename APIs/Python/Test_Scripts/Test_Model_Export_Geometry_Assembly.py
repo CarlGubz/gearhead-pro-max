@@ -1,12 +1,12 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks that export_geometry writes one file per part for the "Step" and "Brep" formats and a single
 #joined file for "StepAssembly" and "BrepAssembly", and that the joined file still holds every part.
 #A CAD geometry of more than one part must be open before the script runs, so box_and_cylinder.brep
 #is imported.
 #
-#  PrePoMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Export_Geometry_Assembly.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f box_and_cylinder.brep -u MM_TON_S_C --script Test_Model_Export_Geometry_Assembly.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

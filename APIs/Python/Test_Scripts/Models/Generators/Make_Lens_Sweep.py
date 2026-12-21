@@ -1,9 +1,9 @@
-#PrePoMax Python Script
+#Gearhead Pro Max Python Script
 # Writes lens_sweep.brep for Test_Model_Meshing_Lens_Sweep.py through GmshCommon (OCC kernel): prisms extruded along +y
 # from plane faces in y = 0 whose source is a lens face, one part per shape at x = 150 i, and two compounds. The helpers
 # of Make_Cap_Faces.py beside this script are used.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Make_Lens_Sweep.py -g No -x Yes -w <work folder>
+#  GearheadProMax.com -u MM_TON_S_C --script Make_Lens_Sweep.py -g No -x Yes -w <work folder>
 #  The files go to the folder in PMX_MODEL_DIR, or to the Models folder above this script when it is not set.
 import math
 import os

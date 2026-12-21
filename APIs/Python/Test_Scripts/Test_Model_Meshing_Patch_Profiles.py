@@ -1,11 +1,11 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 # Eleven perforated plates, narrow webs and a chamfered step from Models/Generators/Make_Patch_Profiles.py.
 # Check the actual shell mesh, including the bore, tab, clearances and all window boundaries. On the tab
 # measure bow in the four columns just outside the five-valent nodes, at both ends of each column.
 #
-# PrePoMax.com -f patch_profiles.brep -u MM_TON_S_C --script Test_Model_Meshing_Patch_Profiles.py -g No -x Yes -w <dir>
+# GearheadProMax.com -f patch_profiles.brep -u MM_TON_S_C --script Test_Model_Meshing_Patch_Profiles.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

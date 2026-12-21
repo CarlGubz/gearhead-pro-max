@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the submapped faces with holes that have corners. Every boundary loop of a face is classified by the rules of
 #SubmapFaceDetector, a hole by the turn -4 instead of +4, the directions of a hole are turned into the logical frame of
@@ -40,7 +40,7 @@
 #  their holes as further curve loops, the solids extruded by 30 mm.
 #  With the environment variable PMX_SUBMAP_PLOT_DIR set, the meshes are written into that folder as PNG images.
 #
-#  PrePoMax.com -f submap_holes.brep -u MM_TON_S_C --script Test_Model_Meshing_Submap_Holes.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f submap_holes.brep -u MM_TON_S_C --script Test_Model_Meshing_Submap_Holes.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

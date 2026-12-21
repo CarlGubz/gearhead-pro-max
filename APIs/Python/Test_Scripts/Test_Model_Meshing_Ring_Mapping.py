@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks RingMapping, the structured mapping of a face of two boundary loops that run roughly parallel, on its own,
 #without a mesher: each loop is given as its nodes, as parameters and coordinates, the two the same way round with as
@@ -25,7 +25,7 @@
 #  With the environment variable PMX_RING_PLOT_DIR set, the named cases and the worst case of the sweep are written into
 #  that folder as SVG drawings of the loops and the quads.
 #
-#  PrePoMax.com -u MM_TON_S_C --script Test_Model_Meshing_Ring_Mapping.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -u MM_TON_S_C --script Test_Model_Meshing_Ring_Mapping.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 import io

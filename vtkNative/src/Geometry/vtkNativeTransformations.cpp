@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The transformations and the exploded view of a view: symmetries and patterns add transformed copies of the base
 // actors, and an exploded view moves parts by offsets. Port of the regions Transformations and Exploded view of

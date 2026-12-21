@@ -1,4 +1,4 @@
-// PrePoMax - Copyright (C) 2016-2026 Matej Borovinsek
+// Gearhead Pro Max - based on code Copyright (C) 2016-2026 Matej Borovinsek (GPLv3)
 //
 // The screen space ambient occlusion of the base layer: vtkSSAOPass with a sampling of the depth that does not change
 // with the zoom. vtkSSAOPass reads the depth of a sample from a mipmap level of 40 times the distance of the sample

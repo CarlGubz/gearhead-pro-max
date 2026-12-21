@@ -1,12 +1,12 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks that the source based exports - export_geometry, export_mesh, export_model and
 #export_results - pick the format from the extension, refuse an extension that names none, and
 #refuse a part their source does not hold: the geometry, the model mesh or the current result. A
 #geometry must be open before the script runs.
 #
-#  PrePoMax.com -f cube.stl -u MM_TON_S_C --script Test_Model_Export_Sources.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.stl -u MM_TON_S_C --script Test_Model_Export_Sources.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

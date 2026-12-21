@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks the mesh setup item collection and the meshing call. A geometry part must be present, so the
 #script is run against an imported geometry rather than an imported mesh. A sweep mesh item is only
@@ -11,7 +11,7 @@
 #maximum element size, a number of elements making them shorter than the minimum, and sizes that the structured
 #faces of the gmsh tetrahedral mesh cannot all keep on the edges they link are refused.
 #
-#  PrePoMax.com -f cube.stl -u MM_TON_S_C --script Test_Model_Meshing.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f cube.stl -u MM_TON_S_C --script Test_Model_Meshing.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 

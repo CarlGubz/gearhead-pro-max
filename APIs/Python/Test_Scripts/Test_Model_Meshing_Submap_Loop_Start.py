@@ -1,5 +1,5 @@
-#PrePoMax Python Script
-#The PrePoMax object is available as 'pmx'
+#Gearhead Pro Max Python Script
+#The Gearhead Pro Max object is available as 'pmx'
 #
 #Checks that the structured meshing of a shell face does not depend on where the boundary loop of the face starts or
 #which way it runs. The submap detection starts the loop of a face of one loop at its vertex lowest in x, then y, then
@@ -30,7 +30,7 @@
 #  The model was made by gmsh's OCC kernel through GmshCommon: lines and circle arcs, one plane surface each (generator
 #  Models/Generators/Make_Submap_Loop_Start.py).
 #
-#  PrePoMax.com -f submap_loop_start.brep -u MM_TON_S_C --script Test_Model_Meshing_Submap_Loop_Start.py -g No -x Yes -w <dir>
+#  GearheadProMax.com -f submap_loop_start.brep -u MM_TON_S_C --script Test_Model_Meshing_Submap_Loop_Start.py -g No -x Yes -w <dir>
 #
 #Expected process exit code 0.
 
