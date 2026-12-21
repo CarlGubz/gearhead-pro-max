@@ -83,7 +83,7 @@
             this.llHomePage.Size = new System.Drawing.Size(74, 20);
             this.llHomePage.TabIndex = 4;
             this.llHomePage.TabStop = true;
-            this.llHomePage.Text = "Home page";
+            this.llHomePage.Text = "Gearhead Pro Max";
             this.llHomePage.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.llHomePage_LinkClicked);
             // 
             // llClose

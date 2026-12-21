@@ -516,4 +516,4 @@ not precompiled. Build with `-restore`, which downloads crossgen2, or turn it of
   with your changes available under the GPL v3, for example by pushing it to the public repository. The third-party
   license texts are already copied into the release by the build.
 * **Version.** `GearheadProMax.com --version` prints the version the release was built with. Name the zip after it,
-  for example `GearheadProMax-3.0.3.0-win-x64.zip`.
+  for example `GearheadProMax-3.1.0.0-win-x64.zip`.

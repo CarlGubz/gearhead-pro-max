@@ -91,6 +91,9 @@ namespace GearheadProMax.Forms
             {
                 llHomePage.Visible = value;
                 llClose.Visible = value;
+                // The copyright notice of the code base (GPLv3 Appropriate Legal Notices) is shown in Help - About,
+                // not on the startup splash
+                lCopyRight.Visible = value;
                 //progressBar.Visible = !value;
                 if (value) progressBar.Style = ProgressBarStyle.Continuous;
                 else progressBar.Style = ProgressBarStyle.Marquee;
