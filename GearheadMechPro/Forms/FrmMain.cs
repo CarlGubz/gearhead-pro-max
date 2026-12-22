@@ -511,9 +511,13 @@ namespace GearheadMechPro
                 _modelTree.RenderingOn += () => _vtk.RenderingOn = true;
                 // Strip menus
                 tsFile.Location = new Point(0, 0);
-                tsSymbols.Location = new Point(tsFile.Left + tsFile.Width, 0);
                 tsResultDeformation.Location = new Point(0, tsFile.Height);
                 tsResults.Location = new Point(tsResultDeformation.Left + tsResultDeformation.Width, tsFile.Height);
+                // Color by and Symbols share the row of the result tool bars, or have a row of their own under it
+                // when the window is too narrow for both
+                tsSymbols.Location = new Point(tsResults.Left + tsResults.Width, tsFile.Height);
+                toolStripContainer1.TopToolStripPanel.SizeChanged += (sender, e) => PlaceSymbolsToolStrip();
+                PlaceSymbolsToolStrip();
                 tscbSymbols.SelectedIndexChanged += tscbSymbols_SelectedIndexChanged;
                 tscbColorBy.SelectedIndex = 0;
                 tscbColorBy.SelectedIndexChanged += tscbColorBy_SelectedIndexChanged;
@@ -1590,6 +1594,27 @@ namespace GearheadMechPro
             // Buttons are shown and hidden with the view of geometry, mesh or results
             tsViews.Layout += (sender, e) => PositionViewsToolStrip();
             PositionViewsToolStrip();
+        }
+        private bool _placingSymbolsToolStrip;
+        private void PlaceSymbolsToolStrip()
+        {
+            if (_placingSymbolsToolStrip) return;
+            _placingSymbolsToolStrip = true;
+            try
+            {
+                ToolStripPanel panel = toolStripContainer1.TopToolStripPanel;
+                int width = tsSymbols.GetPreferredSize(Size.Empty).Width + tsSymbols.Margin.Horizontal;
+                bool fits = tsResults.Right + tsResults.Margin.Right + width <= panel.ClientSize.Width;
+                bool inResultsRow = tsSymbols.Top == tsResults.Top;
+                if (fits && !inResultsRow)
+                    panel.Join(tsSymbols, new Point(tsResults.Right + tsResults.Margin.Right, tsResults.Top));
+                else if (!fits && inResultsRow)
+                    panel.Join(tsSymbols, new Point(0, tsResults.Bottom + tsResults.Margin.Bottom));
+            }
+            finally
+            {
+                _placingSymbolsToolStrip = false;
+            }
         }
         private bool _positioningViewsToolStrip;
         private void PositionViewsToolStrip()
