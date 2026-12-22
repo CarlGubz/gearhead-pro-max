@@ -11836,10 +11836,9 @@ namespace GearheadMechPro
         }
         private void tsmiAbout_Click(object sender, EventArgs e)
         {
-            using (FrmSplash frmSplash = new FrmSplash())
+            using (FrmAbout frmAbout = new FrmAbout())
             {
-                frmSplash.ShowHelp = true;
-                frmSplash.ShowDialog(this);
+                frmAbout.ShowDialog(this);
             }
         }
         
