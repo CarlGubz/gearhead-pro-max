@@ -430,6 +430,8 @@ namespace GearheadMechPro
                 _vtk.ViewAnimationEnabled = _cmdOptions.ShowGui != "No";
                 panelControl.Parent.Controls.Add(_vtk);
                 panelControl.SendToBack();
+                // The view tool bar floats over the right side of the 3D view
+                InitializeFloatingViewsToolStrip();
                 // Menu
                 tsmiColorAnnotations.DropDown.Closing += DropDown_Closing;
                 tsmiViewItems.DropDown.Closing += DropDown_Closing;
@@ -509,8 +511,7 @@ namespace GearheadMechPro
                 _modelTree.RenderingOn += () => _vtk.RenderingOn = true;
                 // Strip menus
                 tsFile.Location = new Point(0, 0);
-                tsViews.Location = new Point(tsFile.Left + tsFile.Width, 0);
-                tsSymbols.Location = new Point(tsViews.Left + tsViews.Width, 0);
+                tsSymbols.Location = new Point(tsFile.Left + tsFile.Width, 0);
                 tsResultDeformation.Location = new Point(0, tsFile.Height);
                 tsResults.Location = new Point(tsResultDeformation.Left + tsResultDeformation.Width, tsFile.Height);
                 tscbSymbols.SelectedIndexChanged += tscbSymbols_SelectedIndexChanged;
@@ -1569,6 +1570,47 @@ namespace GearheadMechPro
             Rectangle bounds = panelControl.Bounds;
             bounds.Inflate(-2, -2);
             if (_vtk.Bounds != bounds) _vtk.Bounds = bounds;
+            PositionViewsToolStrip();
+        }
+        // The view tool bar leaves the tool bars under the ribbon and floats, as a column, over the right side of the
+        // 3D view. Above the 3D view in the z-order, it stays drawn over it.
+        private void InitializeFloatingViewsToolStrip()
+        {
+            toolStripContainer1.TopToolStripPanel.Controls.Remove(tsViews);
+            tsViews.LayoutStyle = ToolStripLayoutStyle.VerticalStackWithOverflow;
+            tsViews.GripStyle = ToolStripGripStyle.Hidden;
+            tsViews.AutoSize = false;
+            tsViews.Padding = new Padding(2);
+            tsViews.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            panelControl.Parent.Controls.Add(tsViews);
+            tsViews.BringToFront();
+            //
+            panelControl.SizeChanged += (sender, e) => PositionViewsToolStrip();
+            panelControl.LocationChanged += (sender, e) => PositionViewsToolStrip();
+            // Buttons are shown and hidden with the view of geometry, mesh or results
+            tsViews.Layout += (sender, e) => PositionViewsToolStrip();
+            PositionViewsToolStrip();
+        }
+        private bool _positioningViewsToolStrip;
+        private void PositionViewsToolStrip()
+        {
+            if (_positioningViewsToolStrip || tsViews.Parent == null || tsViews.Parent != panelControl.Parent) return;
+            _positioningViewsToolStrip = true;
+            try
+            {
+                const int margin = 8;
+                Rectangle view = panelControl.Bounds;
+                // As tall as its buttons, or as the view allows: the buttons that do not fit go to its overflow button
+                Size preferred = tsViews.GetPreferredSize(Size.Empty);
+                int height = Math.Max(48, Math.Min(preferred.Height, view.Height - 2 * margin));
+                Rectangle bounds = new Rectangle(view.Right - preferred.Width - margin, view.Top + margin,
+                                                 preferred.Width, height);
+                if (tsViews.Bounds != bounds) tsViews.Bounds = bounds;
+            }
+            finally
+            {
+                _positioningViewsToolStrip = false;
+            }
         }
         private bool TestWriteAccess()
         {

@@ -40,10 +40,13 @@ namespace GearheadMechPro
 
 
         // Methods                                                                                                                  
+        // allowConcurrentRuns skips the wait for the executable to be unlocked, which never ends for the executable of
+        // the application itself while it runs
         public JobStatus Run(string name, string executable, string argument, string workDirectory,
-                             Action<string> appendOutput)
+                             Action<string> appendOutput, bool allowConcurrentRuns = false)
         {
             _executableJob = new ExecutableJob(name, executable, argument, workDirectory);
+            _executableJob.AllowConcurrentRuns = allowConcurrentRuns;
             _executableJob.TimeLimit = _getTimeLimit();
             // A job run from the user interface thread holds that thread until the job ends, while the output
             // the job reports from its reading thread is marshalled to the output window on it - which waits
