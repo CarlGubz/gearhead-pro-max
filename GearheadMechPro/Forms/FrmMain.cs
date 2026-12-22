@@ -1108,7 +1108,8 @@ namespace GearheadMechPro
                 Environment.NewLine + "The open model stays open; " + Globals.ProductName +
                 " is locked until an account signs in again.") != DialogResult.OK) return;
             //
-            try { LocalAccountStore.SignOut(); } catch (Exception) { }
+            // Ends the session on the account server in the background; the account is forgotten on this computer at once
+            Task signOut = AccountService.SignOutAsync(AccountSession.Current);
             AccountSession.Current = null;
             //
             AccountInfo account;
@@ -9694,6 +9695,7 @@ namespace GearheadMechPro
             _ribbon.GetAccountName = () => AccountSession.Current?.FullName;
             _ribbon.GetAccountEmail = () => AccountSession.Current?.Email;
             _ribbon.GetAccountInitials = () => AccountSession.Current?.Initials;
+            _ribbon.GetAccountStatus = () => AccountSession.Current?.StatusText;
             _ribbon.SignOutRequested += (s, e) => SignOut();
             // Sign Out in the File menu as well, before Exit
             ToolStripMenuItem signOutMenuItem = new ToolStripMenuItem();
@@ -9704,9 +9706,27 @@ namespace GearheadMechPro
             AccountSession.Changed += (s, e) => signOutMenuItem.Available = AccountSession.Current != null;
             tsmiFile.DropDownItems.Insert(tsmiFile.DropDownItems.IndexOf(tsmiExit), signOutMenuItem);
             // Workspaces: the three views of the model tree
-            _ribbon.Workspaces.Add(new RibbonWorkspace { Text = "Geometry", Glyph = RibbonGlyph.Cube, TabText = "Geometry" });
-            _ribbon.Workspaces.Add(new RibbonWorkspace { Text = "FE Model", Glyph = RibbonGlyph.Mesh, TabText = "Model" });
-            _ribbon.Workspaces.Add(new RibbonWorkspace { Text = "Results", Glyph = RibbonGlyph.Results, TabText = "Results" });
+            _ribbon.Workspaces.Add(new RibbonWorkspace
+            {
+                Text = "Geometry", Glyph = RibbonGlyph.Cube, TabText = "Geometry",
+                Description = "Import, repair and prepare CAD and STL geometry",
+                Tabs = "Geometry · Edit · View · Tools",
+                AccentColor = Color.FromArgb(44, 143, 152),     // teal
+            });
+            _ribbon.Workspaces.Add(new RibbonWorkspace
+            {
+                Text = "FE Model", Glyph = RibbonGlyph.Mesh, TabText = "Model",
+                Description = "Mesh, materials, sections, contact, steps, loads and analyses",
+                Tabs = "Mesh · Model · Property · Interaction · Step · Analysis",
+                AccentColor = Color.FromArgb(48, 118, 186),     // blue
+            });
+            _ribbon.Workspaces.Add(new RibbonWorkspace
+            {
+                Text = "Results", Glyph = RibbonGlyph.Results, TabText = "Results",
+                Description = "Contour plots, animations, XY plots and result exports",
+                Tabs = "Results · View · Tools",
+                AccentColor = Color.FromArgb(176, 48, 110),     // magenta
+            });
             _ribbon.GetWorkspace = () =>
             {
                 if (_controller == null) return -1;

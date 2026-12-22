@@ -66,6 +66,10 @@ namespace UserControls
         public string Text { get; set; }
         public RibbonGlyph Glyph { get; set; }
         public string TabText { get; set; }   // the tab selected when the workspace is entered
+        // Shown in the workspace drop down
+        public string Description { get; set; }
+        public string Tabs { get; set; }       // the ribbon tabs of the workspace, as "Mesh · Model · Step"
+        public Color AccentColor { get; set; } // the bar and tile of its row; the theme accent when empty
     }
 
     // The ribbon of the main window: a header bar with the product name, the File menu, Save, Undo, Redo and the name
@@ -136,6 +140,8 @@ namespace UserControls
         public Func<string> GetAccountName { get; set; }
         public Func<string> GetAccountEmail { get; set; }
         public Func<string> GetAccountInitials { get; set; }
+        // A line under the email in the drop down, such as "Online account" or "Signed in offline"
+        public Func<string> GetAccountStatus { get; set; }
         // Raised by Sign Out in the account drop down
         public event EventHandler SignOutRequested;
         public string SelectedTabText
@@ -609,7 +615,11 @@ namespace UserControls
             ToolStripLabel name = new ToolStripLabel(_accountName) { Font = new Font("Segoe UI Semibold", 9.75f), Padding = new Padding(4, 4, 12, 0) };
             menu.Items.Add(name);
             if (!string.IsNullOrEmpty(_accountEmail))
-                menu.Items.Add(new ToolStripLabel(_accountEmail) { ForeColor = GearheadTheme.DarkTextDim, Padding = new Padding(4, 0, 12, 4) });
+                menu.Items.Add(new ToolStripLabel(_accountEmail) { ForeColor = GearheadTheme.DarkTextDim, Padding = new Padding(4, 0, 12, 2) });
+            string status = null;
+            try { status = GetAccountStatus?.Invoke(); } catch (Exception) { }
+            if (!string.IsNullOrEmpty(status))
+                menu.Items.Add(new ToolStripLabel(status) { ForeColor = GearheadTheme.Accent, Padding = new Padding(4, 0, 12, 4) });
             menu.Items.Add(new ToolStripSeparator());
             ToolStripMenuItem signOut = new ToolStripMenuItem("Sign Out");
             signOut.Click += (s, e) =>
@@ -972,23 +982,22 @@ namespace UserControls
                     }
             }
         }
+        // A card with a row for each workspace, see WorkspaceMenuPanel
         private void ShowWorkspaceMenu()
         {
-            ToolStripDropDownMenu menu = NewDropDown();
-            for (int i = 0; i < _workspaces.Count; i++)
+            WorkspaceMenuPanel panel = new WorkspaceMenuPanel(_workspaces, _lastWorkspace, S);
+            ToolStripControlHost host = new ToolStripControlHost(panel) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = panel.Size };
+            ToolStripDropDown dropDown = new ToolStripDropDown { Padding = Padding.Empty, DropShadowEnabled = true, BackColor = panel.BackColor };
+            dropDown.Items.Add(host);
+            panel.WorkspacePicked += index =>
             {
-                int index = i;
-                ToolStripMenuItem item = new ToolStripMenuItem(_workspaces[i].Text, ThemeImages.Glyph(_workspaces[i].Glyph, 16));
-                item.Checked = i == _lastWorkspace;
-                item.Click += (s, e) =>
-                {
-                    if (Blocked()) return;
-                    SetWorkspace?.Invoke(index);
-                    RefreshState();
-                };
-                menu.Items.Add(item);
-            }
-            ShowDropDown(menu, _workspaceBounds);
+                dropDown.Close(ToolStripDropDownCloseReason.ItemClicked);
+                if (Blocked()) return;
+                SetWorkspace?.Invoke(index);
+                RefreshState();
+            };
+            ShowDropDown(dropDown, _workspaceBounds);
+            panel.Focus();
         }
 
         // Drop downs                                                                                                            

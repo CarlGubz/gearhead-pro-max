@@ -23,6 +23,22 @@ namespace GearheadMechPro.Accounts
         public string Id { get; }
         public string FullName { get; }
         public string Email { get; }
+        // The id of the account on the account server (Supabase); null for an account that exists on this computer only
+        public string RemoteId { get; internal set; }
+        // Signed in from the copy on this computer because the account server could not be reached
+        public bool IsOffline { get; internal set; }
+        // The session of the account server - kept in memory only, for later calls to it
+        public string AccessToken { get; internal set; }
+        public string RefreshToken { get; internal set; }
+        public bool IsCloudAccount { get { return RemoteId != null; } }
+        public string StatusText
+        {
+            get
+            {
+                if (RemoteId == null) return "Local account - this computer only";
+                return IsOffline || AccessToken == null ? "Online account - signed in offline" : "Online account";
+            }
+        }
         public string Initials
         {
             get
@@ -50,6 +66,12 @@ namespace GearheadMechPro.Accounts
         public AccountInfo Account { get; private set; }
         public string Error { get; private set; }
         public AccountField Field { get; private set; }
+        // Not an error but news, such as "confirm your email": shown in the accent color
+        public bool IsInformation { get; private set; }
+        public static AccountResult Information(string message)
+        {
+            return new AccountResult { Success = false, Error = message, IsInformation = true };
+        }
         public static AccountResult Ok(AccountInfo account) { return new AccountResult { Success = true, Account = account }; }
         public static AccountResult Fail(string error, AccountField field = AccountField.None)
         {
@@ -80,7 +102,8 @@ namespace GearheadMechPro.Accounts
     // only a salted PBKDF2-SHA256 hash of it. "Keep me signed in" stores the id of the account, so the next start signs
     // it in without asking.
     //
-    // There is no server: an account opens Gearhead Mech Pro on this computer for this Windows user only.
+    // The file is also the offline copy of the accounts of the account server (see AccountService): an account with a
+    // RemoteId was signed in on Supabase at least once, and its hash is that of the last password Supabase accepted.
     public static class LocalAccountStore
     {
         // Variables
@@ -275,6 +298,67 @@ namespace GearheadMechPro.Accounts
                 TryWrite(file);
             }
         }
+        // An account Supabase accepted: kept here, so that it can sign in while Supabase cannot be reached. The password
+        // Supabase accepted becomes the local one
+        public static AccountInfo SaveRemoteAccount(string remoteId, string fullName, string email, string password,
+                                                    bool keepSignedIn)
+        {
+            if (string.IsNullOrEmpty(remoteId)) throw new ArgumentException("The remote id is missing.", nameof(remoteId));
+            string normalizedEmail = NormalizeEmail(email);
+            byte[] salt = RandomNumberGenerator.GetBytes(SaltSize);
+            byte[] hash = Hash(password, salt, Iterations);
+            lock (_lock)
+            {
+                AccountFile file = Read();
+                AccountRecord record = file.Accounts.FirstOrDefault(a => a.RemoteId == remoteId) ??
+                                       file.Accounts.FirstOrDefault(a => a.Email == normalizedEmail);
+                if (record == null)
+                {
+                    record = new AccountRecord { Id = Guid.NewGuid().ToString("N"), CreatedUtc = DateTime.UtcNow };
+                    file.Accounts.Add(record);
+                }
+                record.RemoteId = remoteId;
+                record.Email = normalizedEmail;
+                if (!string.IsNullOrWhiteSpace(fullName)) record.FullName = fullName.Trim();
+                else if (string.IsNullOrWhiteSpace(record.FullName)) record.FullName = normalizedEmail.Split('@')[0];
+                record.PasswordHash = Convert.ToBase64String(hash);
+                record.Salt = Convert.ToBase64String(salt);
+                record.Iterations = Iterations;
+                record.LastSignInUtc = DateTime.UtcNow;
+                file.RememberedAccountId = keepSignedIn ? record.Id : null;
+                _failedAttempts.Remove(normalizedEmail);
+                _lockedUntil.Remove(normalizedEmail);
+                Write(file);
+                return ToInfo(record);
+            }
+        }
+        // True for an account created while Supabase could not be reached, which Supabase does not know yet
+        public static bool IsLocalOnly(string email)
+        {
+            string normalizedEmail = NormalizeEmail(email);
+            lock (_lock)
+            {
+                AccountRecord record = Read().Accounts.FirstOrDefault(a => a.Email == normalizedEmail);
+                return record != null && record.RemoteId == null;
+            }
+        }
+        public static void LinkRemote(string email, string remoteId)
+        {
+            string normalizedEmail = NormalizeEmail(email);
+            lock (_lock)
+            {
+                AccountFile file = Read();
+                AccountRecord record = file.Accounts.FirstOrDefault(a => a.Email == normalizedEmail);
+                if (record == null || record.RemoteId == remoteId) return;
+                record.RemoteId = remoteId;
+                TryWrite(file);
+            }
+        }
+        public static string GetFullName(string email)
+        {
+            string normalizedEmail = NormalizeEmail(email);
+            lock (_lock) return Read().Accounts.FirstOrDefault(a => a.Email == normalizedEmail)?.FullName;
+        }
         // The email of the account used last, to fill in the sign in form
         public static string GetLastUsedEmail()
         {
@@ -287,7 +371,7 @@ namespace GearheadMechPro.Accounts
         //
         private static AccountInfo ToInfo(AccountRecord record)
         {
-            return new AccountInfo(record.Id, record.FullName, record.Email);
+            return new AccountInfo(record.Id, record.FullName, record.Email) { RemoteId = record.RemoteId };
         }
         private static byte[] Hash(string password, byte[] salt, int iterations)
         {
@@ -363,6 +447,7 @@ namespace GearheadMechPro.Accounts
         private sealed class AccountRecord
         {
             public string Id { get; set; }
+            public string RemoteId { get; set; }
             public string FullName { get; set; }
             public string Email { get; set; }
             public string PasswordHash { get; set; }

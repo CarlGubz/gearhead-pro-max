@@ -8,7 +8,7 @@ loads, contact, CalculiX analyses, results, the Python API and the automation (M
 |---|---|
 | **Name** | *Gearhead Mech Pro* (formerly *Gearhead Pro Max*) everywhere: the title bar, the sign-in window, the About screen, the dialogs and messages, the file version info, the Python and MCP help texts, the launchers `GearheadMechPro.exe` and `GearheadMechPro.com`, and the solution, projects, namespaces and assemblies. See [Renamed identifiers](#renamed-identifiers). |
 | **Ribbon and colors** | A dark ribbon in place of the menu bar - header bar, workspace box, tabs and groups of large buttons - in charcoal with a teal accent, a steel gradient behind the 3D view, new default part colors and highlight colors, a new application icon and splash header. |
-| **Sign in** | One modern modal, with *Sign in* and *Create account* tabs, replaces the startup splash. The application loads behind it, and *Keep me signed in* makes later starts as quick as the splash was. The signed-in account is shown in the ribbon header, with **Sign Out**. See [Signing in](#signing-in). |
+| **Sign in** | One modern modal, with *Sign in* and *Create account* tabs, replaces the startup splash. The application loads behind it, and *Keep me signed in* makes later starts as quick as the splash was. The signed-in account is shown in the ribbon header, with **Sign Out**. Accounts live in **Supabase**, and sign-in falls back to this computer when Supabase cannot be reached. See [Signing in](#signing-in). |
 | **File type** | `.ghp`, the **Gearhead Mech Pro model**: the native model file. `.ghpm` files (Gearhead Pro Max models) and `.pmx` files (PrePoMax models) use the same container, so all three are interchangeable both ways. |
 
 ---
@@ -89,23 +89,83 @@ Sign Out stops keeping the account signed in and **locks the application** with 
 stays open. Sign in again with any account to continue, or close the window to exit. Exit still asks about unsaved
 changes.
 
-### Where accounts are kept
+### Where accounts are kept: Supabase, with a local fallback
 
-Accounts are **local**. They are kept for the current Windows user in
-`%LOCALAPPDATA%\GearheadMechPro\accounts.json`, outside the application folder, so a copied or zipped application
-folder never carries them along. There is no server and no network access.
+User accounts live in **[Supabase](https://supabase.com) Auth**. A copy of each account is kept on the computer, so
+sign-in still works when Supabase cannot be reached.
+
+> **Placeholder.** The Supabase project is not set up yet. While the URL and key are placeholders, Supabase counts as
+> unreachable, so every account is a local one and the application works exactly as before.
+
+#### Setting up the Supabase project
+
+1. Create a project at supabase.com. In **Authentication → Providers**, keep **Email** enabled. Choose whether
+   **Confirm email** is on: if it is, a new account must open the link in its email before its first sign-in.
+2. In **Project Settings → API**, copy the **Project URL** and the **anon / publishable key**. Never use the
+   `service_role` key: it bypasses every security rule and must not ship in a desktop application.
+3. Give the two values to the application in one of these ways (the first one found wins):
+   * the environment variables `GEARHEAD_SUPABASE_URL` and `GEARHEAD_SUPABASE_ANON_KEY`;
+   * a `supabase.json` file beside `GearheadMechPro.exe`:
+     ```json
+     { "url": "https://abcd1234.supabase.co", "anonKey": "eyJ...", "timeoutSeconds": 8 }
+     ```
+   * the constants `PlaceholderUrl` and `PlaceholderAnonKey` in
+     [`SupabaseConfig.cs`](GearheadMechPro/Accounts/SupabaseConfig.cs), compiled into the build.
+
+The client calls the Supabase Auth REST API directly (no extra NuGet package). Sign-in is
+`POST /auth/v1/token?grant_type=password`, sign-up is `POST /auth/v1/signup` (the full name goes into
+`user_metadata.full_name`), and Sign Out is `POST /auth/v1/logout`. Every request sends the anon key in the `apikey`
+header and must use `https`.
+
+#### When it falls back to local
+
+The fallback happens only when Supabase **cannot be reached**: it is not configured, there is no network, the request
+times out (`timeoutSeconds`, 8 by default), Supabase answers with a 5xx error, or the URL is wrong (404). When
+Supabase **answers**, its answer counts, even if it is "no":
+
+| Supabase | Sign in | Create account |
+|---|---|---|
+| Accepts | Signed in. The account and this password are saved on the computer for offline use. | Created and signed in, and saved on the computer. |
+| Wants the email confirmed | Refused: *Confirm your email address first.* | Created. The window switches to *Sign in* and asks you to confirm the email. |
+| Refuses (wrong password, email taken, too many attempts) | Refused. The local copy is **not** tried, so an old password can't get round a password changed or an account removed on Supabase. One exception: an account created offline (below). | Refused (for example *An account with this email already exists*). |
+| **Cannot be reached** | **Signed in from the local copy**, with the last password Supabase accepted. | **Created on this computer only** (a local account). |
+
+An account created while offline is **local only**. At its first sign-in while Supabase is reachable, it signs in with
+its local password and is created on Supabase with the same name, email and password. From then on it is an online
+account. If Supabase wants the email confirmed, the account stays local until it is.
+
+The ribbon account drop-down shows which kind of sign-in it was: *Online account*, *Online account – signed in
+offline*, or *Local account – this computer only*. The bottom line of the sign-in window says whether online
+accounts are configured.
+
+#### The local copy
+
+The local copy is kept for the current Windows user in `%LOCALAPPDATA%\GearheadMechPro\accounts.json`, outside the
+application folder, so a copied or zipped application folder never carries it along. Each account there has a
+`remoteId`: the Supabase user id, or `null` for an account that exists only on this computer.
 
 * Passwords are never stored. Only a salted **PBKDF2-HMAC-SHA256** hash is kept (600,000 iterations, 16-byte random
-  salt, compared in constant time). The iteration count is stored with each account, so it can be raised later.
-* After **5 failed attempts** for an email, sign-in for that email is blocked for 30 seconds.
-* *Keep me signed in* stores only the id of the account.
+  salt, compared in constant time). For an online account it is the hash of the last password Supabase accepted.
+* Supabase session tokens (access and refresh) are kept **in memory only** and are never written to disk.
+* After **5 failed offline attempts** for an email, offline sign-in for that email is blocked for 30 seconds.
+  Supabase applies its own rate limits online.
+* *Keep me signed in* stores only the id of the account. A remembered start signs in from the local copy without
+  calling Supabase.
 * The file is written to a temporary file first and then moved into place. A damaged file is renamed
-  `accounts.json.damaged-<time>` and the window says so; the accounts then start fresh.
-* There is no password reset, because without a server it would let anyone take over an account. To remove
-  every account on the computer, delete `accounts.json`. The next start then opens on *Create account*.
+  `accounts.json.damaged-<time>` and the window says so; the local accounts then start fresh. Online accounts come
+  back at their next online sign-in.
 
-This is a local gate for the desktop application. It does not protect the model files themselves, so it is not a
-replacement for Windows accounts or file permissions.
+#### Not done yet (placeholder)
+
+* Keeping the Supabase session between starts (the refresh token encrypted with Windows DPAPI) and refreshing it
+  (`grant_type=refresh_token`). Until then, a remembered start is an offline sign-in.
+* Password reset (`POST /auth/v1/recover`) and a *Forgot password?* link. There is no reset for local-only accounts:
+  without a server it would let anyone take over an account.
+* A `profiles` table with Row Level Security, for data beyond the name.
+* Pushing a password changed while offline to Supabase. The password on Supabase always wins.
+
+The sign-in controls who can open the application on a computer. It does not protect the model files themselves, so
+it is not a replacement for Windows accounts or file permissions.
 
 ### Runs without a person
 
@@ -121,7 +181,10 @@ acknowledgements of the sponsors and technology contributors.
 
 | File | Contents |
 |---|---|
-| [`GearheadMechPro/Accounts/LocalAccountStore.cs`](GearheadMechPro/Accounts/LocalAccountStore.cs) | Account storage, validation, hashing, lockout, *Keep me signed in*; `AccountSession.Current` is the signed-in account |
+| [`GearheadMechPro/Accounts/AccountService.cs`](GearheadMechPro/Accounts/AccountService.cs) | Sign in, sign up and sign out: Supabase first, local when Supabase cannot be reached (the table above) |
+| [`GearheadMechPro/Accounts/SupabaseAuthClient.cs`](GearheadMechPro/Accounts/SupabaseAuthClient.cs) | `IRemoteAuthProvider` and its Supabase Auth REST client; turns Supabase's answers into *success*, *confirm email*, *rejected* or *unreachable* |
+| [`GearheadMechPro/Accounts/SupabaseConfig.cs`](GearheadMechPro/Accounts/SupabaseConfig.cs) | The project URL, anon key and timeout: placeholders, `supabase.json` or environment variables |
+| [`GearheadMechPro/Accounts/LocalAccountStore.cs`](GearheadMechPro/Accounts/LocalAccountStore.cs) | The local copy: storage, validation, hashing, lockout, *Keep me signed in*; `AccountSession.Current` is the signed-in account |
 | [`GearheadMechPro/Forms/00_Account/FrmSignIn.cs`](GearheadMechPro/Forms/00_Account/FrmSignIn.cs) | The sign-in window: its views, the startup thread and the hand-over to the main form (`Completion`, `NotifyApplicationReady`) |
 | [`GearheadMechPro/Forms/00_Account/AuthControls.cs`](GearheadMechPro/Forms/00_Account/AuthControls.cs) | Its painted controls: text field, button, segmented tabs, check box, avatar, strength meter, brand panel |
 | [`GearheadMechPro/Forms/FrmMain.cs`](GearheadMechPro/Forms/FrmMain.cs) | `CompleteStartupSignInAsync` (holds the start until sign-in), `SignOut` |
@@ -219,7 +282,12 @@ The main window has a ribbon in place of the menu bar:
 * **Header bar**: logo and product name, **File** (the whole File menu), Save, Undo, Redo and a tab with the name of
   the open document. On the right is the signed-in account (initials and name), whose drop-down has **Sign Out**.
 * **Workspace box**: *Geometry*, *FE Model* or *Results*, the same views as the tabs of the model tree. Choosing one
-  switches the view and selects the matching ribbon tab.
+  switches the view and selects the matching ribbon tab. The box opens a **workspace card** with one row per workspace:
+  a colored accent bar (teal, blue, magenta), an icon tile, the name with a *Current* badge, a short description and
+  the ribbon tabs it uses. A note at the bottom says that every workspace works on the same model. Click a row, or use
+  **↑ ↓** and **Enter**; **Esc** closes it. The card follows the light and dark modes. It is drawn by
+  [`WorkspaceMenu.cs`](UserControls/Theme/WorkspaceMenu.cs), and each workspace's text and color are set in
+  `FrmMain.InitializeRibbon`.
 * **Tabs**: one for each menu (Edit, View, Geometry, Mesh, Model, Property, Interaction, Distribution, Amplitude,
   Initial Condition, Step, Analysis, Results, Tools, Help). A sub menu is a group of its own, captioned with its
   name, that shows up to four large buttons (Create, Edit, Duplicate and Delete first). The caption under a group
@@ -311,7 +379,8 @@ The full feature set:
 * Capture of the viewport and export of deformed parts.
 
 **Workflow**
-* Sign in and account creation at start, *Keep me signed in*, and Sign Out (see [Signing in](#signing-in)).
+* Sign in and account creation at start, with Supabase accounts and an offline fallback, *Keep me signed in*, and
+  Sign Out (see [Signing in](#signing-in)).
 * Full command history with undo/redo, history editing, regeneration (also with remeshing or other files) and
   recovery after a crash.
 * Python script editor, Python session journals, a documented Python API (`pmx`), batch runs with JSON reports.
@@ -573,8 +642,8 @@ Kept on purpose:
 * **Settings:** `settings.json` keeps its format. Old settings load, and their stored colors win over the new
   defaults until you reset them.
 * **Sign in:** a person starting the application now signs in, or creates an account at the first start. Unattended
-  runs (`-g No`, regeneration, `--script`) are not affected. Accounts are per Windows user and are not part of the
-  application folder or of `settings.json`.
+  runs (`-g No`, regeneration, `--script`) are not affected. Accounts live in Supabase once it is configured, with a
+  per-Windows-user local copy that is not part of the application folder or of `settings.json`.
 * **Scripts:** Python scripts and session journals run unchanged. Batch files and MCP clients must call
   `GearheadMechPro.com` and use the names in [Renamed identifiers](#renamed-identifiers). A script that saves to a
   `.ghpm` name keeps writing `.ghpm` files; change the name to `.ghp` to use the native type.

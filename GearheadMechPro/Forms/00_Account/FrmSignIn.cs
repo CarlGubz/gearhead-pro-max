@@ -259,7 +259,9 @@ namespace GearheadMechPro.Forms
             //
             _notice = NewLabel(new Rectangle(ContentLeft, FormHeight - 34, ContentWidth, 22), AuthStyle.FontName, 8.25f, AuthStyle.TextDim);
             _notice.TextAlign = ContentAlignment.MiddleCenter;
-            _notice.Text = "Accounts are kept on this computer for this Windows user.";
+            _notice.Text = AccountService.IsRemoteConfigured
+                         ? "Online accounts. When the account server cannot be reached, you sign in offline."
+                         : "Accounts are kept on this computer for this Windows user.";
             _content.Controls.Add(_notice);
             //
             BuildSignIn();
@@ -513,7 +515,8 @@ namespace GearheadMechPro.Forms
             _welcomeName.Text = account.FullName;
             _welcomeEmail.Text = account.Email;
             _welcomeSwitch.Visible = remembered;
-            _welcomeStatus.Text = _applicationReady ? "Opening your workspace…" : "Preparing your workspace…";
+            _welcomeStatus.Text = account.IsOffline ? "Account server unreachable - signed in offline. Preparing your workspace…"
+                                : _applicationReady ? "Opening your workspace…" : "Preparing your workspace…";
             ShowView(View.Welcome);
         }
         private void UseDifferentAccount()
@@ -542,7 +545,7 @@ namespace GearheadMechPro.Forms
             AccountResult result;
             try
             {
-                result = await Task.Run(() => LocalAccountStore.SignIn(email, password, keep));
+                result = await AccountService.SignInAsync(email, password, keep);
             }
             catch (Exception ex)
             {
@@ -581,7 +584,7 @@ namespace GearheadMechPro.Forms
             AccountResult result;
             try
             {
-                result = await Task.Run(() => LocalAccountStore.SignUp(name, email, password, keep));
+                result = await AccountService.SignUpAsync(name, email, password, keep);
             }
             catch (Exception ex)
             {
@@ -590,6 +593,16 @@ namespace GearheadMechPro.Forms
             if (IsDisposed) return;
             SetBusy(_signUpButton, false, "Create account");
             //
+            // Created on the account server, which wants the email confirmed before the first sign in
+            if (result.IsInformation)
+            {
+                _signInEmail.Text = email.Trim();
+                _signUpPassword.Text = "";
+                _signUpConfirm.Text = "";
+                ShowView(View.SignIn);
+                ShowError(_signInError, result.Error, true);
+                return;
+            }
             if (!result.Success)
             {
                 AuthTextField field = result.Field == AccountField.FullName ? _signUpName
@@ -610,8 +623,9 @@ namespace GearheadMechPro.Forms
             ShowError(field.Parent == _signInPanel ? _signInError : _signUpError, error);
             field.SelectAllText();
         }
-        private static void ShowError(Label label, string error)
+        private static void ShowError(Label label, string error, bool information = false)
         {
+            label.ForeColor = information ? AuthStyle.AccentPressed : AuthStyle.Error;
             label.Text = error;
         }
         private static void ClearError(AuthTextField field, Label label)
