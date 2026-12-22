@@ -25,10 +25,11 @@ namespace UserControls
         // Palette
         // The frame of the main window - the ribbon, the tool bars under it and the status bar - follows the mode. The
         // header bar is dark in both modes. The names say "Dark" for the frame colors, whichever the mode.
-        public static Color Header { get { return IsDark ? Color.FromArgb(33, 30, 28) : Color.FromArgb(58, 54, 52); } }          // #211E1C / #3A3634
-        public static Color HeaderText { get { return IsDark ? Color.FromArgb(237, 233, 230) : Color.FromArgb(224, 221, 218); } } // #EDE9E6 / #E0DDDA
-        public static Color HeaderTextDim { get { return IsDark ? Color.FromArgb(110, 105, 100) : Color.FromArgb(113, 110, 107); } }
-        public static Color HeaderHover { get { return IsDark ? Color.FromArgb(64, 59, 55) : Color.FromArgb(78, 74, 71); } }
+        // The banner on top is dark in the dark mode and light in the light one
+        public static Color Header { get { return IsDark ? Color.FromArgb(33, 30, 28) : Color.FromArgb(245, 245, 246); } }        // #211E1C / #F5F5F6
+        public static Color HeaderText { get { return IsDark ? Color.FromArgb(237, 233, 230) : Color.FromArgb(46, 46, 48); } }    // #EDE9E6 / #2E2E30
+        public static Color HeaderTextDim { get { return IsDark ? Color.FromArgb(110, 105, 100) : Color.FromArgb(166, 166, 168); } }
+        public static Color HeaderHover { get { return IsDark ? Color.FromArgb(64, 59, 55) : Color.FromArgb(228, 230, 232); } }
         public static Color Frame { get { return IsDark ? Color.FromArgb(55, 50, 46) : Color.FromArgb(234, 233, 232); } }        // #37322E / #EAE9E8
         public static Color DarkPanel { get { return IsDark ? Color.FromArgb(46, 42, 39) : Color.FromArgb(246, 247, 249); } }    // #2E2A27 / #F6F7F9
         public static Color DarkBorder { get { return IsDark ? Color.FromArgb(73, 68, 63) : Color.FromArgb(220, 218, 219); } }   // #49443F / #DCDADB
@@ -39,7 +40,7 @@ namespace UserControls
         public static Color DarkTextBright { get { return HeaderText; } }
         public static Color DarkTextDim { get { return IsDark ? Color.FromArgb(159, 154, 149) : Color.FromArgb(142, 142, 144); } } // #9F9A95 / #8E8E90
         public static Color DarkTextDisabled { get { return IsDark ? Color.FromArgb(110, 105, 100) : Color.FromArgb(166, 166, 168); } }
-        public static Color DocumentTab { get { return IsDark ? Color.FromArgb(45, 62, 66) : Color.FromArgb(78, 88, 91); } }     // #2D3E42 / #4E585B
+        public static Color DocumentTab { get { return IsDark ? Color.FromArgb(45, 62, 66) : Color.White; } }                    // #2D3E42 / #FFFFFF
         public static Color StatusBack { get { return IsDark ? Color.FromArgb(33, 30, 28) : Color.FromArgb(246, 247, 249); } }
         public static Color FieldBack { get { return IsDark ? Color.FromArgb(38, 35, 32) : Color.White; } }
         // Accent

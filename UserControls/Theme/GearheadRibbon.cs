@@ -497,6 +497,10 @@ namespace UserControls
         {
             Rectangle header = new Rectangle(0, 0, ClientSize.Width, HeaderHeight);
             using (SolidBrush brush = new SolidBrush(GearheadTheme.Header)) g.FillRectangle(brush, header);
+            // A light banner is parted from the tabs under it by a line
+            if (!GearheadTheme.IsDark)
+                using (Pen pen = new Pen(GearheadTheme.DarkBorder))
+                    g.DrawLine(pen, 0, HeaderHeight - 1, ClientSize.Width, HeaderHeight - 1);
             int mid = HeaderHeight / 2;
             int x = S(10);
             if (Logo != null) g.DrawImage(Logo, new Rectangle(x, mid - S(10), S(20), S(20)));
@@ -522,7 +526,7 @@ namespace UserControls
                 bool enabled;
                 if (!_headerEnabled.TryGetValue(item, out enabled)) enabled = IsUsable(item);
                 if (enabled) PaintHeaderHover(g, bounds, HitKind.HeaderCommand, item);
-                Image image = item.Image != null ? ThemeImages.Scaled(item.Image, S(18), true) : ThemeImages.Glyph(RibbonGlyph.Generic, S(18));
+                Image image = item.Image != null ? ThemeImages.Scaled(item.Image, S(18), GearheadTheme.IsDark) : ThemeImages.Glyph(RibbonGlyph.Generic, S(18));
                 if (!enabled) image = ThemeImages.Disabled(image);
                 g.DrawImage(image, new Rectangle(bounds.X + (bounds.Width - S(18)) / 2, bounds.Y + (bounds.Height - S(18)) / 2, S(18), S(18)));
             }
@@ -533,8 +537,11 @@ namespace UserControls
             using (Pen pen = new Pen(GearheadTheme.DarkBorder))
                 g.DrawLine(pen, _documentBounds.X - S(6), mid - S(9), _documentBounds.X - S(6), mid + S(9));
             using (GraphicsPath path = GearheadTheme.RoundedRectangle(_documentBounds, S(4)))
-            using (SolidBrush brush = new SolidBrush(GearheadTheme.DocumentTab))
-                g.FillPath(brush, path);
+            {
+                using (SolidBrush brush = new SolidBrush(GearheadTheme.DocumentTab)) g.FillPath(brush, path);
+                // A white tab on the light banner has an outline
+                if (!GearheadTheme.IsDark) using (Pen pen = new Pen(GearheadTheme.DarkBorder)) g.DrawPath(pen, path);
+            }
             Size document = TextRenderer.MeasureText(g, _documentName, _fontHeader, Size.Empty, TextFlags);
             TextRenderer.DrawText(g, _documentName, _fontHeader,
                                   new Point(_documentBounds.X + (_documentBounds.Width - document.Width) / 2, mid - document.Height / 2),
