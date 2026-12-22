@@ -12,6 +12,7 @@ using CaeMesh;
 using CaeModel;
 using CaeResults;
 using FileInOut.Output;
+using GearheadMechPro.Accounts;
 using GearheadMechPro.Commands;
 using GearheadMechPro.Forms;
 using GearheadMechPro.Python;
@@ -63,6 +64,7 @@ namespace GearheadMechPro
         private const int WS_EX_TOOLWINDOW = 0x00000080;
         //
         FrmSplash _splash;
+        FrmSignIn _signIn;
         //
         private vtkControl.vtkControl _vtk;
         private ModelTree _modelTree;
@@ -276,12 +278,18 @@ namespace GearheadMechPro
         // Constructors                                                                                                             
         public FrmMain(CommandLineOptions cmdOptions)
         {
-            // The splash is shown before the form is built, so that it appears while the application that started
-            // Gearhead Mech Pro is still the one in the foreground
+            // The startup window is shown before the form is built, so that it appears while the application that started
+            // Gearhead Mech Pro is still the one in the foreground. A person starting the application signs in: the sign in
+            // window takes the place of the splash and shows the progress of the start. A batch run - a regeneration or a
+            // script - has nobody to sign in and keeps the splash
             if (cmdOptions.ShowGui == "Yes")
             {
-                _splash = new FrmSplash { TopMostWhileApplicationIsInForeground = true };
-                Task.Run(() => _splash.ShowDialog());
+                if (cmdOptions.GetIsBatchMode())
+                {
+                    _splash = new FrmSplash { TopMostWhileApplicationIsInForeground = true };
+                    Task.Run(() => _splash.ShowDialog());
+                }
+                else _signIn = FrmSignIn.StartOnOwnThread();
             }
             // Initialize - the drop downs of the menu are laid out once all their items are set
             DeferredLayoutToolStripMenuItem.SuspendDropDownLayouts();
@@ -1049,18 +1057,76 @@ namespace GearheadMechPro
                 }
             });
         }
+        // Closes the startup window - the splash, or the sign in window when the start failed
         internal void CloseSplash()
         {
-            if (_splash == null) return;
+            if (_splash == null && _signIn == null) return;
             // Closing the active splash would otherwise leave the choice of the next active window to Windows
             if (IsHandleCreated && Visible) ActivateIfApplicationIsInForeground();
-            _splash.CloseThreadSafe();
+            _splash?.CloseThreadSafe();
+            _signIn?.CloseThreadSafe();
         }
         protected override void OnActivated(EventArgs e)
         {
             base.OnActivated(e);
             _openBehindAnotherApplication = false;
             MaximizeIfPostponed();
+            // Until an account is signed in, the sign in window is the one that takes the input
+            FrmSignIn signIn = _signIn;
+            if (signIn != null && !signIn.Completion.IsCompleted) signIn.BringToFrontThreadSafe();
+        }
+        // The application is ready: it waits, disabled, until the sign in window has an account. False when the window was
+        // closed without one, which closes the application
+        private async Task<bool> CompleteStartupSignInAsync()
+        {
+            FrmSignIn signIn = _signIn;
+            if (signIn == null) return true;
+            //
+            Enabled = false;
+            signIn.NotifyApplicationReady();
+            if (!signIn.Completion.IsCompleted) signIn.BringToFrontThreadSafe();
+            AccountInfo account = await signIn.Completion;
+            _signIn = null;
+            if (IsDisposed) return false;
+            Enabled = true;
+            //
+            if (account == null)
+            {
+                Close();
+                return false;
+            }
+            AccountSession.Current = account;
+            ActivateIfApplicationIsInForeground();
+            return true;
+        }
+        // Sign Out: the account is no longer kept signed in, and the sign in window locks the application until an account
+        // signs in again; closing it closes the application, which asks about unsaved changes as Exit does
+        private void SignOut()
+        {
+            if (AccountSession.Current == null) return;
+            if (MessageBoxes.ShowWarningQuestionOKCancel("Sign out of " + Globals.ProductName + "?" + Environment.NewLine +
+                Environment.NewLine + "The open model stays open; " + Globals.ProductName +
+                " is locked until an account signs in again.") != DialogResult.OK) return;
+            //
+            try { LocalAccountStore.SignOut(); } catch (Exception) { }
+            AccountSession.Current = null;
+            //
+            AccountInfo account;
+            using (FrmSignIn signIn = new FrmSignIn(true))
+            {
+                signIn.ShowDialog(this);
+                account = signIn.Result;
+            }
+            if (account == null)
+            {
+                Close();
+                return;
+            }
+            AccountSession.Current = account;
+        }
+        private void tsmiSignOut_Click(object sender, EventArgs e)
+        {
+            SignOut();
         }
         private async void FrmMain_Shown(object sender, EventArgs e)
         {
@@ -1092,8 +1158,12 @@ namespace GearheadMechPro
             if (IsDisposed) return;
             _vtk.Visible = false;
             _vtk.Left = left;
-            // Close splash
-            CloseSplash();
+            // Close splash - or wait for the sign in, which closes its window
+            if (_signIn != null)
+            {
+                if (!await CompleteStartupSignInAsync()) return;
+            }
+            else CloseSplash();
             // At the end when vtk is loaded open the file
             string fileName = null;
             UnitSystemType unitSystemType = UnitSystemType.Undefined;
@@ -9620,6 +9690,19 @@ namespace GearheadMechPro
             _ribbon.HeaderCommands = new ToolStripMenuItem[] { tsmiSave, tsmiUndo, tsmiRedo };
             _ribbon.IsBlocked = () => menuStripMain.DisableMouseButtons || IsBusyForUserInput();
             _ribbon.GetDocumentName = GetRibbonDocumentName;
+            // The signed in account, at the right of the header
+            _ribbon.GetAccountName = () => AccountSession.Current?.FullName;
+            _ribbon.GetAccountEmail = () => AccountSession.Current?.Email;
+            _ribbon.GetAccountInitials = () => AccountSession.Current?.Initials;
+            _ribbon.SignOutRequested += (s, e) => SignOut();
+            // Sign Out in the File menu as well, before Exit
+            ToolStripMenuItem signOutMenuItem = new ToolStripMenuItem();
+            signOutMenuItem.Name = "tsmiSignOut";
+            signOutMenuItem.Text = "Sign Out";
+            signOutMenuItem.Click += tsmiSignOut_Click;
+            signOutMenuItem.Available = AccountSession.Current != null;
+            AccountSession.Changed += (s, e) => signOutMenuItem.Available = AccountSession.Current != null;
+            tsmiFile.DropDownItems.Insert(tsmiFile.DropDownItems.IndexOf(tsmiExit), signOutMenuItem);
             // Workspaces: the three views of the model tree
             _ribbon.Workspaces.Add(new RibbonWorkspace { Text = "Geometry", Glyph = RibbonGlyph.Cube, TabText = "Geometry" });
             _ribbon.Workspaces.Add(new RibbonWorkspace { Text = "FE Model", Glyph = RibbonGlyph.Mesh, TabText = "Model" });

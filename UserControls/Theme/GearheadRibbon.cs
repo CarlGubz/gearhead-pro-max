@@ -73,7 +73,7 @@ namespace UserControls
     public class GearheadRibbon : Control
     {
         // Variables
-        private enum HitKind { None, Tab, Command, Caption, Workspace, File, HeaderCommand, ThemeToggle }
+        private enum HitKind { None, Tab, Command, Caption, Workspace, File, HeaderCommand, ThemeToggle, Account }
         private sealed class Hit
         {
             public HitKind Kind;
@@ -97,6 +97,11 @@ namespace UserControls
         private Rectangle _fileBounds;
         private Rectangle _documentBounds;
         private Rectangle _themeBounds;
+        private Rectangle _accountBounds;
+        private bool _accountCompact;
+        private string _accountName;
+        private string _accountEmail;
+        private string _accountInitials;
         private readonly Dictionary<ToolStripMenuItem, Rectangle> _headerBounds = new Dictionary<ToolStripMenuItem, Rectangle>();
         private string _documentName = "Untitled";
         private bool _headerFileEnabled = true;
@@ -127,6 +132,12 @@ namespace UserControls
         public Func<int> GetWorkspace { get; set; }
         public Action<int> SetWorkspace { get; set; }
         public Func<string> GetDocumentName { get; set; }
+        // The signed in account, shown at the right of the header; nothing is shown while GetAccountName gives null
+        public Func<string> GetAccountName { get; set; }
+        public Func<string> GetAccountEmail { get; set; }
+        public Func<string> GetAccountInitials { get; set; }
+        // Raised by Sign Out in the account drop down
+        public event EventHandler SignOutRequested;
         public string SelectedTabText
         {
             get { return _selectedTab == null ? null : _selectedTab.Text; }
@@ -238,6 +249,17 @@ namespace UserControls
                 string documentName = GetDocumentName != null ? GetDocumentName() : null;
                 if (string.IsNullOrEmpty(documentName)) documentName = "Untitled";
                 if (documentName != _documentName) { _documentName = documentName; relayout = true; }
+                // Account
+                string accountName = GetAccountName != null ? GetAccountName() : null;
+                string accountEmail = GetAccountEmail != null ? GetAccountEmail() : null;
+                string accountInitials = GetAccountInitials != null ? GetAccountInitials() : null;
+                if (accountName != _accountName || accountEmail != _accountEmail || accountInitials != _accountInitials)
+                {
+                    _accountName = accountName;
+                    _accountEmail = accountEmail;
+                    _accountInitials = accountInitials;
+                    relayout = true;
+                }
                 // Header
                 if (FileMenu != null)
                 {
@@ -361,6 +383,20 @@ namespace UserControls
             x += S(10);
             Size document = TextRenderer.MeasureText(g, _documentName, _fontHeader, Size.Empty, TextFlags);
             _documentBounds = new Rectangle(x, headerMid - S(14), Math.Max(S(90), document.Width + S(28)), S(28));
+            // Account: the initials on a disc, the name and a chevron, at the right; only the disc where it is narrow
+            _accountBounds = Rectangle.Empty;
+            if (!string.IsNullOrEmpty(_accountName))
+            {
+                Size name = TextRenderer.MeasureText(g, _accountName, _fontHeader, Size.Empty, TextFlags);
+                int full = S(6) + S(24) + S(8) + name.Width + S(8) + S(8) + S(8);
+                int compact = S(6) + S(24) + S(6);
+                _accountCompact = width - S(10) - full < _documentBounds.Right + S(16);
+                int accountWidth = _accountCompact ? compact : full;
+                _accountBounds = new Rectangle(width - S(10) - accountWidth, headerMid - S(15), accountWidth, S(30));
+                if (_accountBounds.X > _documentBounds.Right + S(4))
+                    _hits.Add(new Hit { Kind = HitKind.Account, Bounds = _accountBounds });
+                else _accountBounds = Rectangle.Empty;
+            }
             // Body
             int top = HeaderHeight + S(4);
             _workspaceBounds = new Rectangle(S(4), top, S(96), PanelHeight);
@@ -546,6 +582,47 @@ namespace UserControls
             TextRenderer.DrawText(g, _documentName, _fontHeader,
                                   new Point(_documentBounds.X + (_documentBounds.Width - document.Width) / 2, mid - document.Height / 2),
                                   GearheadTheme.HeaderText, TextFlags);
+            PaintAccount(g, mid);
+        }
+        private void PaintAccount(Graphics g, int mid)
+        {
+            if (_accountBounds.IsEmpty) return;
+            PaintHeaderHover(g, _accountBounds, HitKind.Account, null);
+            SmoothingMode smoothing = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            Rectangle disc = new Rectangle(_accountBounds.X + S(6), mid - S(12), S(24), S(24));
+            using (SolidBrush brush = new SolidBrush(GearheadTheme.Accent)) g.FillEllipse(brush, disc);
+            g.SmoothingMode = smoothing;
+            using (Font font = new Font("Segoe UI Semibold", 8f))
+                TextRenderer.DrawText(g, _accountInitials ?? "", font, disc, Color.White,
+                                      TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFlags);
+            if (_accountCompact) return;
+            Size name = TextRenderer.MeasureText(g, _accountName, _fontHeader, Size.Empty, TextFlags);
+            int x = disc.Right + S(8);
+            TextRenderer.DrawText(g, _accountName, _fontHeader, new Point(x, mid - name.Height / 2), GearheadTheme.HeaderText, TextFlags);
+            DrawChevron(g, new Point(x + name.Width + S(9), mid), GearheadTheme.HeaderText, S(3));
+        }
+        private void ShowAccountMenu()
+        {
+            ToolStripDropDownMenu menu = NewDropDown();
+            menu.ShowImageMargin = false;
+            ToolStripLabel name = new ToolStripLabel(_accountName) { Font = new Font("Segoe UI Semibold", 9.75f), Padding = new Padding(4, 4, 12, 0) };
+            menu.Items.Add(name);
+            if (!string.IsNullOrEmpty(_accountEmail))
+                menu.Items.Add(new ToolStripLabel(_accountEmail) { ForeColor = GearheadTheme.DarkTextDim, Padding = new Padding(4, 0, 12, 4) });
+            menu.Items.Add(new ToolStripSeparator());
+            ToolStripMenuItem signOut = new ToolStripMenuItem("Sign Out");
+            signOut.Click += (s, e) =>
+            {
+                if (Blocked()) return;
+                SignOutRequested?.Invoke(this, EventArgs.Empty);
+            };
+            menu.Items.Add(signOut);
+            menu.Disposed += (s, e) => name.Font.Dispose();
+            // Under the right end of the chip, so that the drop down stays inside the window
+            Size size = menu.GetPreferredSize(Size.Empty);
+            int x = Math.Max(0, _accountBounds.Right - size.Width);
+            ShowDropDown(menu, new Rectangle(x, _accountBounds.Y, size.Width, _accountBounds.Height));
         }
         private void PaintHeaderHover(Graphics g, Rectangle bounds, HitKind kind, object tag)
         {
@@ -822,6 +899,7 @@ namespace UserControls
                 case HitKind.Caption: return "All " + ((RibbonGroup)hit.Tag).Caption + " commands";
                 case HitKind.Workspace: return "Switch workspace";
                 case HitKind.ThemeToggle: return GearheadTheme.IsDark ? "Switch to the light mode" : "Switch to the dark mode";
+                case HitKind.Account: return _accountEmail != null ? "Signed in as " + _accountEmail : "Account";
                 default: return null;
             }
         }
@@ -847,6 +925,10 @@ namespace UserControls
                     return;
                 case HitKind.ThemeToggle:
                     GearheadTheme.Mode = GearheadTheme.IsDark ? ThemeMode.Light : ThemeMode.Dark;
+                    return;
+                case HitKind.Account:
+                    if (Blocked()) return;
+                    ShowAccountMenu();
                     return;
                 case HitKind.File:
                     if (Blocked() || FileMenu == null || !FileMenu.Enabled) return;

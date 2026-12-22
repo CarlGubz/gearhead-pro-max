@@ -6,8 +6,9 @@ loads, contact, CalculiX analyses, results, the Python API and the automation (M
 
 | | |
 |---|---|
-| **Name** | *Gearhead Mech Pro* (formerly *Gearhead Pro Max*) everywhere: the title bar, the splash screen, the dialogs and messages, the file version info, the Python and MCP help texts, the launchers `GearheadMechPro.exe` and `GearheadMechPro.com`, and the solution, projects, namespaces and assemblies. See [Renamed identifiers](#renamed-identifiers). |
+| **Name** | *Gearhead Mech Pro* (formerly *Gearhead Pro Max*) everywhere: the title bar, the sign-in window, the About screen, the dialogs and messages, the file version info, the Python and MCP help texts, the launchers `GearheadMechPro.exe` and `GearheadMechPro.com`, and the solution, projects, namespaces and assemblies. See [Renamed identifiers](#renamed-identifiers). |
 | **Ribbon and colors** | A dark ribbon in place of the menu bar - header bar, workspace box, tabs and groups of large buttons - in charcoal with a teal accent, a steel gradient behind the 3D view, new default part colors and highlight colors, a new application icon and splash header. |
+| **Sign in** | One modern modal, with *Sign in* and *Create account* tabs, replaces the startup splash. The application loads behind it, and *Keep me signed in* makes later starts as quick as the splash was. The signed-in account is shown in the ribbon header, with **Sign Out**. See [Signing in](#signing-in). |
 | **File type** | `.ghp`, the **Gearhead Mech Pro model**: the native model file. `.ghpm` files (Gearhead Pro Max models) and `.pmx` files (PrePoMax models) use the same container, so all three are interchangeable both ways. |
 
 ---
@@ -15,21 +16,22 @@ loads, contact, CalculiX analyses, results, the Python API and the automation (M
 ## Contents
 
 1. [Quick start](#quick-start)
-2. [The .ghp file type](#the-ghp-file-type)
-3. [The Gearhead color theme](#the-gearhead-color-theme)
-4. [Features](#features)
-5. [Prerequisites](#prerequisites)
-6. [Building in Visual Studio](#building-in-visual-studio)
-7. [Building from the command line](#building-from-the-command-line)
-8. [vtkNative and the VTK SDK](#vtknative-and-the-vtk-sdk)
-9. [Running and setting up CalculiX](#running-and-setting-up-calculix)
-10. [Command line and batch mode](#command-line-and-batch-mode)
-11. [Python API and automation server](#python-api-and-automation-server)
-12. [Registering the file types in Windows](#registering-the-file-types-in-windows)
-13. [Repository layout](#repository-layout)
-14. [Renamed identifiers](#renamed-identifiers)
-15. [Compatibility notes](#compatibility-notes)
-16. [License and credits](#license-and-credits)
+2. [Signing in](#signing-in)
+3. [The .ghp file type](#the-ghp-file-type)
+4. [The Gearhead color theme](#the-gearhead-color-theme)
+5. [Features](#features)
+6. [Prerequisites](#prerequisites)
+7. [Building in Visual Studio](#building-in-visual-studio)
+8. [Building from the command line](#building-from-the-command-line)
+9. [vtkNative and the VTK SDK](#vtknative-and-the-vtk-sdk)
+10. [Running and setting up CalculiX](#running-and-setting-up-calculix)
+11. [Command line and batch mode](#command-line-and-batch-mode)
+12. [Python API and automation server](#python-api-and-automation-server)
+13. [Registering the file types in Windows](#registering-the-file-types-in-windows)
+14. [Repository layout](#repository-layout)
+15. [Renamed identifiers](#renamed-identifiers)
+16. [Compatibility notes](#compatibility-notes)
+17. [License and credits](#license-and-credits)
 
 ---
 
@@ -41,10 +43,89 @@ loads, contact, CalculiX analyses, results, the Python API and the automation (M
 3. The build copies the `Models`, `Solver` (CalculiX), `Python` and `Tools` folders from
    [ThirdParty/base/](ThirdParty/base/README.md) into `GearheadMechPro\bin\x64\<Configuration>`. They are Git LFS
    files: clone with Git LFS installed, or run `git lfs pull`.
-4. Start `GearheadMechPro.exe`. Set the CalculiX executable in **Tools → Settings → Solver** to
-   `Solver\ccx_dynamic.exe`.
-5. Import a STEP or STL file, mesh it, add a material, a step, boundary conditions and loads, then run it.
+4. Start `GearheadMechPro.exe`. At the first start the sign-in window opens on **Create account**: enter your name,
+   email and a password (at least 8 characters, letters and numbers). See [Signing in](#signing-in).
+5. Set the CalculiX executable in **Tools → Settings → Solver** to `Solver\ccx_dynamic.exe`.
+6. Import a STEP or STL file, mesh it, add a material, a step, boundary conditions and loads, then run it.
    Save with **File → Save**: the model is written as a `.ghp` file.
+
+---
+
+## Signing in
+
+Gearhead Mech Pro opens with a **sign-in window** in place of the old startup splash. It is one modal with two tabs:
+
+| Tab | Fields | Notes |
+|---|---|---|
+| **Sign in** | Email, Password, *Keep me signed in* | The email of the account used last is filled in. A wrong email and a wrong password give the same message. |
+| **Create account** | Full name, Email, Password (with a strength meter), Confirm password, *Keep me signed in* | The email must be unique (case is ignored). The password needs at least 8 characters, with letters and numbers. |
+
+The window has two parts. On the left, a charcoal and teal brand panel shows the product, the splash artwork, what the
+application does, the version, and the **progress of the start**. On the right is the white form panel. The password
+fields have a show/hide toggle. **Enter** moves to the next field and submits from the last one. **Tab** moves through
+the fields. The window can be dragged by its background.
+
+### How the start works
+
+1. The window appears as soon as the application starts, as the splash did, and the main window loads behind it.
+   You can type while it loads.
+2. The main window stays **disabled** until an account signs in. If you sign in before loading is done, the window
+   shows *Preparing your workspace…* and closes once the application is ready.
+3. With **Keep me signed in** (checked by default), the next start shows *Welcome back, &lt;name&gt;* and continues by
+   itself once the application is ready, just like the old splash. *Use a different account* goes back to the
+   sign-in tab.
+4. Closing the window (**×** or Alt+F4) without signing in **exits** the application.
+
+After the start, the opening flow is unchanged: the crash recovery question, the file from the command line or
+*Open last file*, and the first-run working-directory check all come after sign-in.
+
+### Account and Sign Out
+
+The signed-in account is shown at the **right of the ribbon header**: the initials on a teal disc, then the name.
+Clicking it opens a drop-down with the name, the email and **Sign Out**. **File → Sign Out** (just above Exit) does
+the same.
+
+Sign Out stops keeping the account signed in and **locks the application** with the sign-in window. The open model
+stays open. Sign in again with any account to continue, or close the window to exit. Exit still asks about unsaved
+changes.
+
+### Where accounts are kept
+
+Accounts are **local**. They are kept for the current Windows user in
+`%LOCALAPPDATA%\GearheadMechPro\accounts.json`, outside the application folder, so a copied or zipped application
+folder never carries them along. There is no server and no network access.
+
+* Passwords are never stored. Only a salted **PBKDF2-HMAC-SHA256** hash is kept (600,000 iterations, 16-byte random
+  salt, compared in constant time). The iteration count is stored with each account, so it can be raised later.
+* After **5 failed attempts** for an email, sign-in for that email is blocked for 30 seconds.
+* *Keep me signed in* stores only the id of the account.
+* The file is written to a temporary file first and then moved into place. A damaged file is renamed
+  `accounts.json.damaged-<time>` and the window says so; the accounts then start fresh.
+* There is no password reset, because without a server it would let anyone take over an account. To remove
+  every account on the computer, delete `accounts.json`. The next start then opens on *Create account*.
+
+This is a local gate for the desktop application. It does not protect the model files themselves, so it is not a
+replacement for Windows accounts or file permissions.
+
+### Runs without a person
+
+Nobody is there to sign in during unattended runs, so the sign-in window is never shown for them:
+
+* **Without a window** (`-g No`): scripts, batch runs and hidden sessions of the automation server. Nothing changes.
+* **Batch runs with a window** (regeneration with `-r` or `--r0`…`--r3`, or `--script`): they keep the old **splash**.
+
+**Help → About** still shows the splash screen with the program name, the home page, the copyright notice and the
+acknowledgements of the sponsors and technology contributors.
+
+### Code
+
+| File | Contents |
+|---|---|
+| [`GearheadMechPro/Accounts/LocalAccountStore.cs`](GearheadMechPro/Accounts/LocalAccountStore.cs) | Account storage, validation, hashing, lockout, *Keep me signed in*; `AccountSession.Current` is the signed-in account |
+| [`GearheadMechPro/Forms/00_Account/FrmSignIn.cs`](GearheadMechPro/Forms/00_Account/FrmSignIn.cs) | The sign-in window: its views, the startup thread and the hand-over to the main form (`Completion`, `NotifyApplicationReady`) |
+| [`GearheadMechPro/Forms/00_Account/AuthControls.cs`](GearheadMechPro/Forms/00_Account/AuthControls.cs) | Its painted controls: text field, button, segmented tabs, check box, avatar, strength meter, brand panel |
+| [`GearheadMechPro/Forms/FrmMain.cs`](GearheadMechPro/Forms/FrmMain.cs) | `CompleteStartupSignInAsync` (holds the start until sign-in), `SignOut` |
+| [`UserControls/Theme/GearheadRibbon.cs`](UserControls/Theme/GearheadRibbon.cs) | The account chip and its drop-down in the header (`GetAccountName`, `SignOutRequested`) |
 
 ---
 
@@ -136,7 +217,7 @@ The theme lives in [`UserControls/Theme/`](UserControls/Theme/): `GearheadTheme.
 The main window has a ribbon in place of the menu bar:
 
 * **Header bar**: logo and product name, **File** (the whole File menu), Save, Undo, Redo and a tab with the name of
-  the open document.
+  the open document. On the right is the signed-in account (initials and name), whose drop-down has **Sign Out**.
 * **Workspace box**: *Geometry*, *FE Model* or *Results*, the same views as the tabs of the model tree. Choosing one
   switches the view and selects the matching ribbon tab.
 * **Tabs**: one for each menu (Edit, View, Geometry, Mesh, Model, Property, Interaction, Distribution, Amplitude,
@@ -230,6 +311,7 @@ The full feature set:
 * Capture of the viewport and export of deformed parts.
 
 **Workflow**
+* Sign in and account creation at start, *Keep me signed in*, and Sign Out (see [Signing in](#signing-in)).
 * Full command history with undo/redo, history editing, regeneration (also with remeshing or other files) and
   recovery after a crash.
 * Python script editor, Python session journals, a documented Python API (`pmx`), batch runs with JSON reports.
@@ -373,6 +455,9 @@ GearheadMechPro.com -f bracket.step -u MM_TON_S_C --script build.py --save brack
 GearheadMechPro.com -r bracket.ghp -p "t=2.5; F=1200" -o Yes -w C:\work
 ```
 
+Unattended runs skip sign-in. A run without a window (`-g No`) shows nothing, as before. A regeneration or script
+run with a window shows the splash, as before. See [Runs without a person](#runs-without-a-person).
+
 `GearheadMechPro.com --help` lists every switch. A single argument that is an existing file opens it, which is how
 a double click on a `.ghp` or `.ghpm` file starts the application.
 
@@ -425,7 +510,7 @@ executable that no longer exists. There is no need to unregister with the old sc
 
 | Folder | Contents |
 |---|---|
-| `GearheadMechPro/` | The application: main form, dialogs, commands, controller, settings, Python engine, RPC/MCP server |
+| `GearheadMechPro/` | The application: main form, dialogs, commands, controller, settings, Python engine, RPC/MCP server; **`Accounts/`** and **`Forms/00_Account/`** are sign-in |
 | `UserControls/` | Shared WinForms controls; **`Theme/GearheadTheme.cs`** is the Gearhead color theme |
 | `CaeGlobals/` | Shared tools, storage (PMX2 container, journal); **`Storage/ModelFileFormat.cs`** is the file types |
 | `CaeMesh/`, `CaeModel/`, `CaeResults/`, `CaeJob/` | Geometry and meshing, FE model and CalculiX input, results, analysis jobs |
@@ -487,6 +572,9 @@ Kept on purpose:
   backup (`model_v2.4.0.ghp`).
 * **Settings:** `settings.json` keeps its format. Old settings load, and their stored colors win over the new
   defaults until you reset them.
+* **Sign in:** a person starting the application now signs in, or creates an account at the first start. Unattended
+  runs (`-g No`, regeneration, `--script`) are not affected. Accounts are per Windows user and are not part of the
+  application folder or of `settings.json`.
 * **Scripts:** Python scripts and session journals run unchanged. Batch files and MCP clients must call
   `GearheadMechPro.com` and use the names in [Renamed identifiers](#renamed-identifiers). A script that saves to a
   `.ghpm` name keeps writing `.ghpm` files; change the name to `.ghp` to use the native type.
@@ -508,5 +596,5 @@ LGPL-2.1). Their license texts live in [Licenses/](Licenses/), and the build cop
 cover. The 3D view ships VTK 9.7.1 (BSD-3-Clause) and the libraries bundled in it. Their license texts are copied
 into `lib\vtk-licenses`.
 
-The splash screen keeps the acknowledgement of the sponsors and technology contributors of the code base (KIMM,
+The splash screen (Help → About, and the start of batch runs with a window) keeps the acknowledgement of the sponsors and technology contributors of the code base (KIMM,
 SmartDO, Capgemini NL). CalculiX is © Guido Dhondt and Klaus Wittig.
