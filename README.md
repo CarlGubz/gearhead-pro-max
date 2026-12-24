@@ -4,16 +4,24 @@
 element solver on Windows: CAD import, geometry repair, meshing (Netgen, Gmsh, Mmg, QuadWild), materials, steps,
 loads, contact, CalculiX analyses, results, the Python API and the automation (MCP) server.
 
+**In plain words:** you give it the 3D drawing of a part, tell it what the part is made of, how it is held and what
+pushes on it, and it shows you in color how the part bends and where it is stressed the most, before anything is built.
+
+Current version: **3.1.4** (December 2026). New here? Start with [How it works, in pictures](#how-it-works-in-pictures).
+
 | | |
 |---|---|
 | **Name** | *Gearhead Mech Pro* (formerly *Gearhead Pro Max*) everywhere: the title bar, the sign-in window, the About screen, the dialogs and messages, the file version info, the Python and MCP help texts, the launchers `GearheadMechPro.exe` and `GearheadMechPro.com`, and the solution, projects, namespaces and assemblies. See [Renamed identifiers](#renamed-identifiers). |
-| **Ribbon and colors** | A dark ribbon in place of the menu bar - header bar, workspace box, tabs and groups of large buttons - in charcoal with a teal accent, a steel gradient behind the 3D view, new default part colors and highlight colors, a new application icon and splash header. |
+| **Ribbon and colors** | A ribbon in place of the menu bar - header bar, workspace box, tabs and groups of large buttons - light by default, with a dark mode one click away, and a teal accent. A steel gradient behind the 3D view, new default part colors and highlight colors, a new application icon and splash header. |
 | **Sign in** | One modern modal, with *Sign in* and *Create account* tabs, replaces the startup splash. The application loads behind it, and *Keep me signed in* makes later starts as quick as the splash was. The signed-in account is shown in the ribbon header, with **Sign Out**. Accounts live in **Supabase**, and sign-in falls back to this computer when Supabase cannot be reached. See [Signing in](#signing-in). |
 | **File type** | `.ghp`, the **Gearhead Mech Pro model**: the native model file. `.ghpm` files (Gearhead Pro Max models) and `.pmx` files (PrePoMax models) use the same container, so all three are interchangeable both ways. |
 
 ---
 
 ## Contents
+
+* [How it works, in pictures](#how-it-works-in-pictures)
+* [What is new](#what-is-new)
 
 1. [Quick start](#quick-start)
 2. [Signing in](#signing-in)
@@ -31,7 +39,142 @@ loads, contact, CalculiX analyses, results, the Python API and the automation (M
 14. [Repository layout](#repository-layout)
 15. [Renamed identifiers](#renamed-identifiers)
 16. [Compatibility notes](#compatibility-notes)
-17. [License and credits](#license-and-credits)
+17. [Testing](#testing)
+18. [License and credits](#license-and-credits)
+
+---
+
+## How it works, in pictures
+
+This part needs no technical background.
+
+### From a drawing to an answer
+
+The three boxes are the three **workspaces** of the application. You move through them from left to right.
+
+```mermaid
+flowchart LR
+    subgraph G["Workspace 1: Geometry"]
+        direction TB
+        A["<b>1. Bring in the part</b><br/>open a 3D drawing (CAD file)"] --> B["<b>2. Tidy it up</b><br/>repair gaps, remove tiny details"]
+    end
+    subgraph M["Workspace 2: FE Model"]
+        direction TB
+        C["<b>3. Cut it into small pieces</b><br/>this is called the mesh"] --> D["<b>4. Describe real life</b><br/>material, how it is held,<br/>what pushes on it"] --> E["<b>5. Press Run</b><br/>the solver does the math"]
+    end
+    subgraph R["Workspace 3: Results"]
+        direction TB
+        F["<b>6. Look at the answer</b><br/>colors show how far it moves<br/>and where it is stressed most"] --> H["<b>Not good enough?</b><br/>change the part<br/>and run it again"]
+    end
+    G --> M --> R
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class A,B,C,D,E step
+    class F good
+    class H ask
+```
+
+| Word you will see | What it means |
+|---|---|
+| **Geometry** | The shape of the part, from a CAD program |
+| **Mesh** | The same shape cut into thousands of small, simple pieces the computer can calculate |
+| **Boundary condition (BC)** | How the part is held, for example "bolted down here" |
+| **Load** | What acts on the part, for example a force, a pressure or gravity |
+| **Step** | One situation to calculate, for example "the hook is loaded" |
+| **Solver (CalculiX)** | The program that does the math. It comes with Gearhead Mech Pro |
+| **Results** | The answer: movement, stress, temperature and more, as colors, charts and numbers |
+
+### The main window
+
+```
+┌───────────────────────────────────────────────────────────────────────────────────┐
+│ logo  File  Save Undo Redo  ☾ dark/light │ document name        (JE) Jane Engineer│  header bar
+├──────────────┬────────────────────────────────────────────────────────────────────┤
+│ WORKSPACE ▾  │ Edit  View  Geometry  Mesh  Model  Property ...  Results  Tools    │  ribbon: every command
+│ Geometry     │ [large buttons of the selected tab]                                │
+├──────────────┴────────────────────────────────────────────────────────────────────┤
+│ result controls ...                                      Color by ▾    Symbols ▾  │  tool bars
+├──────────────┬────────────────────────────────────────────────────────────────┬───┤
+│ Model tree   │                                                                │ v │
+│ everything   │                  3D view of your part                          │ i │  floating view bar:
+│ in the model │                                                                │ e │  zoom, front, top, ...
+│              │                                                                │ w │
+│              ├────────────────────────────────────────────────────────────────┴───┤
+│              │ Output: messages from the mesher and the solver                    │
+├──────────────┴────────────────────────────────────────────────────────────────────┤
+│ Status, progress and unit system                                                  │  status bar
+└───────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Signing in
+
+```mermaid
+flowchart TD
+    S(["Start Gearhead Mech Pro"]) --> K{"Kept signed in<br/>last time?"}
+    K -- "Yes" --> W["<b>Welcome back</b><br/>nothing to type"]
+    K -- "No" --> F["<b>Sign in</b><br/>or create an account"]
+    F --> N{"Online account<br/>service reached?"}
+    N -- "Yes, and it accepts" --> O(["Your workspace opens"])
+    N -- "Yes, but it refuses" --> X["A message tells you why,<br/>for example a wrong password"]
+    N -- "No internet, or<br/>not set up yet" --> L{"Matches the copy<br/>on this computer?"}
+    L -- "Yes, or a new account" --> O
+    L -- "No" --> X
+    X --> F
+    W --> O
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class F,W step
+    class K,N,L ask
+    class S,O good
+    class X stop
+```
+
+Closing the sign-in window without signing in closes the application. The details are in [Signing in](#signing-in).
+
+### What goes in and what comes out
+
+```mermaid
+flowchart LR
+    I1["<b>3D drawings</b><br/>STEP, IGES, BREP, STL"] --> APP
+    I2["<b>Ready-made meshes</b><br/>INP, UNV, VOL"] --> APP
+    I3["<b>Saved models</b><br/>.ghp, .ghpm, .pmx"] --> APP
+    I4["<b>Finished results</b><br/>FRD, ODB, OpenFOAM"] --> APP
+    APP(["Gearhead Mech Pro"])
+    APP --> O1["<b>Your saved model</b><br/>.ghp"]
+    APP --> O2["<b>Pictures, charts and tables</b><br/>for a report"]
+    APP --> O3["<b>Exports</b><br/>geometry, mesh, solver input"]
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class I1,I2,I3,I4 step
+    class APP ask
+    class O1,O2,O3 good
+```
+
+---
+
+## What is new
+
+Changes made between December 20 and December 22, 2026.
+
+| Date | What changed | What it means for you |
+|---|---|---|
+| **Dec 22** | **Sign-in window** with *Sign in* and *Create account* tabs, *Keep me signed in* and **Sign Out** | Each person opens the application with their own account. See [Signing in](#signing-in). |
+| **Dec 22** | **Online accounts (Supabase)**, with a copy on the computer | Ready to use once the project address and key are filled in. Until then, accounts stay on the computer. |
+| **Dec 22** | New **workspace card** | Choosing Geometry, FE Model or Results now shows what each one is for. |
+| **Dec 22** | New **About window** (Help → About) | Version, sponsors, contributors and license in the same look as the sign-in window. |
+| **Dec 22** | **One-command release**: [`build-release.ps1`](build-release.ps1) | Builds the application and packs it as a zip. See [Making a release](#making-a-release). |
+| **Dec 22** (3.1.4) | *Color by* and *Symbols* moved to the row of the result controls | They get a row of their own when the window is narrow. |
+| **Dec 22** (3.1.3) | The CalculiX solver that ships with the application is **found by itself**; the header bar is light in the light mode | Nothing to set up before the first analysis. |
+| **Dec 22** (3.1.1) | Meshing with Gmsh goes on when Windows or a virus scanner blocks `GmshCaller.exe`; the view buttons **float** over the 3D view | Fewer "Access is denied" stops on downloaded releases. |
+| **Dec 21** | **Import fixed** on new installations; log files locked by OneDrive or Dropbox no longer stop a run | A default work folder is used until you choose one. |
+| **Dec 21** | CalculiX, Python, sample models and tools are **included in every build** | A build runs as it is, with no extra downloads. |
+| **Dec 21** (3.1.0) | Renamed to **Gearhead Mech Pro**; new ribbon with light and dark modes; new `.ghp` file type | Older `.ghpm` and `.pmx` files still open. See [Renamed identifiers](#renamed-identifiers). |
 
 ---
 
@@ -45,7 +188,8 @@ loads, contact, CalculiX analyses, results, the Python API and the automation (M
    files: clone with Git LFS installed, or run `git lfs pull`.
 4. Start `GearheadMechPro.exe`. At the first start the sign-in window opens on **Create account**: enter your name,
    email and a password (at least 8 characters, letters and numbers). See [Signing in](#signing-in).
-5. Set the CalculiX executable in **Tools → Settings → Solver** to `Solver\ccx_dynamic.exe`.
+5. Nothing has to be set up for the first analysis: the CalculiX in the `Solver` folder and a default work folder are
+   used until you choose others in **Tools → Settings → Solver**.
 6. Import a STEP or STL file, mesh it, add a material, a step, boundary conditions and loads, then run it.
    Save with **File → Save**: the model is written as a `.ghp` file.
 
@@ -82,10 +226,10 @@ After the start, the opening flow is unchanged: the crash recovery question, the
 ### Account and Sign Out
 
 The signed-in account is shown at the **right of the ribbon header**: the initials on a teal disc, then the name.
-Clicking it opens a drop-down with the name, the email and **Sign Out**. **File → Sign Out** (just above Exit) does
-the same.
+Clicking it opens a drop-down with the name, the email, the kind of account and **Sign Out**. **File → Sign Out** (just
+above Exit) does the same.
 
-Sign Out stops keeping the account signed in and **locks the application** with the sign-in window. The open model
+Sign Out asks for a confirmation first. It then stops keeping the account signed in and **locks the application** with the sign-in window. The open model
 stays open. Sign in again with any account to continue, or close the window to exit. Exit still asks about unsaved
 changes.
 
@@ -152,8 +296,8 @@ application folder, so a copied or zipped application folder never carries it al
 * *Keep me signed in* stores only the id of the account. A remembered start signs in from the local copy without
   calling Supabase.
 * The file is written to a temporary file first and then moved into place. A damaged file is renamed
-  `accounts.json.damaged-<time>` and the window says so; the local accounts then start fresh. Online accounts come
-  back at their next online sign-in.
+  `accounts.json.damaged-<time>` and the local accounts start fresh. Online accounts come back at their next online
+  sign-in. (Known issue: the sign-in window should say that this happened, but does not yet. See [Testing](#testing).)
 
 #### Not done yet (placeholder)
 
@@ -174,8 +318,12 @@ Nobody is there to sign in during unattended runs, so the sign-in window is neve
 * **Without a window** (`-g No`): scripts, batch runs and hidden sessions of the automation server. Nothing changes.
 * **Batch runs with a window** (regeneration with `-r` or `--r0`…`--r3`, or `--script`): they keep the old **splash**.
 
-**Help → About** still shows the splash screen with the program name, the home page, the copyright notice and the
-acknowledgements of the sponsors and technology contributors.
+### The About window
+
+**Help → About** opens a window in the same look as the sign-in window: the product and its version on the left, and on
+the right the sponsors (KIMM, SmartDO) and technology contributors (Capgemini NL) as cards that open their web sites,
+the copyright and license notice, and a link to the project home page. **Esc** or **Close** closes it. The old splash
+screen is only used for batch runs with a window.
 
 ### Code
 
@@ -187,6 +335,7 @@ acknowledgements of the sponsors and technology contributors.
 | [`GearheadMechPro/Accounts/LocalAccountStore.cs`](GearheadMechPro/Accounts/LocalAccountStore.cs) | The local copy: storage, validation, hashing, lockout, *Keep me signed in*; `AccountSession.Current` is the signed-in account |
 | [`GearheadMechPro/Forms/00_Account/FrmSignIn.cs`](GearheadMechPro/Forms/00_Account/FrmSignIn.cs) | The sign-in window: its views, the startup thread and the hand-over to the main form (`Completion`, `NotifyApplicationReady`) |
 | [`GearheadMechPro/Forms/00_Account/AuthControls.cs`](GearheadMechPro/Forms/00_Account/AuthControls.cs) | Its painted controls: text field, button, segmented tabs, check box, avatar, strength meter, brand panel |
+| [`GearheadMechPro/Forms/FrmAbout.cs`](GearheadMechPro/Forms/FrmAbout.cs) | The About window |
 | [`GearheadMechPro/Forms/FrmMain.cs`](GearheadMechPro/Forms/FrmMain.cs) | `CompleteStartupSignInAsync` (holds the start until sign-in), `SignOut` |
 | [`UserControls/Theme/GearheadRibbon.cs`](UserControls/Theme/GearheadRibbon.cs) | The account chip and its drop-down in the header (`GetAccountName`, `SignOutRequested`) |
 
@@ -295,19 +444,25 @@ The main window has a ribbon in place of the menu bar:
   become single buttons that open the group.
 
 Every ribbon button mirrors a menu item: it runs the item's own command, and it is enabled, checked and shown as the
-item is. The menu bar is still in the form, hidden, so every keyboard shortcut works as before. The tool bars with
-the views, the *Color by* and *Symbols* boxes and the result controls stay under the ribbon, painted dark.
+item is. The menu bar is still in the form, hidden, so every keyboard shortcut works as before.
+
+### The tool bars
+
+* **View bar**: zoom, standard views, edges, section view, visibility and capture. It floats as a column over the right
+  side of the 3D view. Buttons that do not fit the height are behind its overflow button.
+* **Result controls**: the deformation boxes and the result buttons, in a row under the ribbon.
+* **Color by** and **Symbols**: at the right of the result controls, or in a row of their own below them when the window
+  is too narrow for both.
 
 ### Light and dark modes
 
 The moon button in the header bar (after Redo) switches to the **dark mode**; in the dark mode a sun switches back to
 the **light mode**, the default. The choice is kept in `ui-theme.txt` beside `settings.json`, so the stored settings
-keep their format. The mode covers the ribbon, its drop-downs, the tool bars under it and the status bar; the header
-bar is dark in both modes.
+keep their format. The mode covers the header bar, the ribbon, its drop-downs, the tool bars and the status bar.
 
 | Role | Light | Dark |
 |---|---|---|
-| Header bar | `#3A3634` | `#211E1C` |
+| Header bar | `#F5F5F6`, text `#2E2E30` | `#211E1C`, text `#EDE9E6` |
 | Behind the panels | `#EAE9E8` | `#37322E` |
 | Panels: workspace box, ribbon, tool bars, drop-downs | `#F6F7F9` | `#2E2A27` |
 | Panel borders / lines inside | `#DCDADB` / `#E7E7E7` | `#49443F` / `#3C3733` |
@@ -443,8 +598,7 @@ once after a clone or a package change, and harmlessly on every build. Use the M
 "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" GearheadMechPro.sln -restore -p:Configuration=Debug -p:Platform=x64 -m
 ```
 
-Every build and publish command, including a self-contained release that runs without .NET installed and working
-in VS Code, is in [BUILD_AND_PUBLISH.md](BUILD_AND_PUBLISH.md).
+Every build and publish command, including working in VS Code, is in [BUILD_AND_PUBLISH.md](BUILD_AND_PUBLISH.md).
 
 Use `-p:Configuration=Release` for a release build. A Release build also compiles the assemblies ahead of time
 (ReadyToRun; turn it off with `-p:GearheadMechProReadyToRun=false`). Settings shared by all projects are in
@@ -457,6 +611,39 @@ After every build, `PmxTool schema --check` compares the stored schema with
 Compiling produces a working meshing setup on its own. The Netgen, Mmg, Gmsh, HiGHS and QuadWild binaries are
 vendored in [ThirdParty/](ThirdParty/). The build copies them into `Meshers\…` and `lib`, together with the
 license texts from [Licenses/](Licenses/).
+
+### Making a release
+
+One script builds a **self-contained** release, which runs on a computer without .NET, and packs it as a zip:
+
+```powershell
+.\build-release.ps1
+
+# when MSBuild is not found by itself
+.\build-release.ps1 -MSBuild "C:\path\to\MSBuild.exe"
+```
+
+```mermaid
+flowchart TD
+    A(["Run build-release.ps1"]) --> B{"Is a program from the<br/>Release folder open?"}
+    B -- "Yes" --> Y["It stops and lists them:<br/>close them, run it again"]
+    B -- "No" --> C["<b>1. Clean</b><br/>empty the Release folder"]
+    C --> D["<b>2. Build</b><br/>6 to 10 minutes"]
+    D --> E["<b>3. Package</b><br/>copy to a publish folder and zip it"]
+    E --> F(["GearheadMechPro-win-x64.zip<br/>ready to hand over"])
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class C,D,E step
+    class B ask
+    class A,F good
+    class Y stop
+```
+
+The script **empties `GearheadMechPro\bin\x64\Release`** before it builds, so keep nothing of your own there. The zip is
+written to `GearheadMechPro\bin\x64\Release\publish` and is about 270 MB. The manual steps behind the script are in
+section 6 of [BUILD_AND_PUBLISH.md](BUILD_AND_PUBLISH.md).
 
 ---
 
@@ -497,11 +684,21 @@ Every build copies the base folders into the output folder from [ThirdParty/base
 where they are vendored from the PrePoMax v3.0.0 release: `Models` (sample models), `Solver` (CalculiX 2.22 with the
 Intel oneMKL runtime), `Python` (an embedded Python 3.12 with `python312.dll`) and `Tools` (the bidirectional mesh
 converter and the `.odb` converter). Their binaries are stored with Git LFS, and the build stops with
-`error GHBASE` if it finds pointer files in their place: run `git lfs pull`. Then, in
-**Tools → Settings → Solver**, set:
+`error GHBASE` if it finds pointer files in their place: run `git lfs pull`.
 
-* the **work directory**, or *Use model file folder as work directory* = Yes, and
-* the **CalculiX executable** (for example `Solver\ccx_dynamic.exe`).
+Nothing has to be set before the first run. Both of these can be changed in **Tools → Settings → Solver**:
+
+| Setting | Used when you set nothing |
+|---|---|
+| **Work directory** | `%LOCALAPPDATA%\GearheadMechPro\Work`, created when needed. *Use model file folder as work directory* = Yes uses the folder of the open model instead. |
+| **CalculiX executable** | `Solver\ccx_dynamic.exe` beside the application. It is also used when the file you chose no longer exists, for example after moving to a newer release folder. |
+
+Two problems of downloaded releases and synchronized folders no longer stop a run:
+
+* When Windows, Smart App Control or a virus scanner blocks `lib\GmshCaller.exe` ("Access is denied") or removes it, the
+  application runs Gmsh itself and says so in the output window.
+* When a log file of an earlier run is read-only or locked, for example by OneDrive or Dropbox, a log file with another
+  name is used.
 
 The application must have write access to its own folder, where it keeps `settings.json` and the recovery files.
 Do not run it from `C:\Program Files`.
@@ -577,6 +774,40 @@ executable that no longer exists. There is no need to unregister with the old sc
 
 ## Repository layout
 
+How the parts work together. An arrow means "uses":
+
+```mermaid
+flowchart TB
+    APP["<b>GearheadMechPro</b><br/>the application: windows,<br/>commands, settings, sign-in"]
+    UI["<b>UserControls</b><br/>ribbon, model tree, theme"]
+    API["<b>APIs</b><br/>Python scripting"]
+    subgraph CORE["Calculation core"]
+        direction LR
+        MODEL["<b>CaeModel</b><br/>materials, loads, steps"]
+        MESH["<b>CaeMesh</b><br/>geometry and mesh"]
+        RES["<b>CaeResults</b><br/>results"]
+        JOB["<b>CaeJob</b><br/>runs analyses"]
+    end
+    VIEW["<b>vtkControl + vtkNative</b><br/>the 3D view"]
+    GLOB["<b>CaeGlobals</b><br/>shared tools and the file format"]
+    EXT["<b>Separate programs</b><br/>CalculiX, Netgen, Gmsh, Mmg, QuadWild"]
+    CLOUD["<b>Supabase</b><br/>online accounts"]
+    APP --> UI & API & CORE & VIEW
+    UI --> CORE
+    API --> CORE
+    CORE --> GLOB
+    VIEW --> GLOB
+    APP -. "starts" .-> EXT
+    APP -. "signs in" .-> CLOUD
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class APP ask
+    class UI,API,MODEL,MESH,RES,JOB,VIEW,GLOB step
+    class EXT,CLOUD good
+```
+
 | Folder | Contents |
 |---|---|
 | `GearheadMechPro/` | The application: main form, dialogs, commands, controller, settings, Python engine, RPC/MCP server; **`Accounts/`** and **`Forms/00_Account/`** are sign-in |
@@ -591,6 +822,8 @@ executable that no longer exists. There is no need to unregister with the old sc
 | `GearheadMechPro.LegacyImport/` | Reader of files written by old versions with the binary formatter |
 | `AgentSkill/` | Skill for AI assistants using the MCP endpoint |
 | `Tools/` | `Register-GearheadFileTypes.ps1` |
+| `build-release.ps1` | Builds and zips a release, see [Making a release](#making-a-release) |
+| `docs/testing/` | The test document, see [Testing](#testing) |
 | `ThirdParty/`, `Licenses/` | Vendored mesher binaries, the base folders in `ThirdParty/base/` (Models, Solver, Python, Tools; Git LFS), and their licenses |
 
 ---
@@ -650,6 +883,25 @@ Kept on purpose:
 
 ---
 
+## Testing
+
+| What | Where | Who it is for |
+|---|---|---|
+| **Test document**: unit and functional test cases, results and open findings | [docs/testing/Gearhead_Mech_Pro_Test_Document.xlsx](docs/testing/Gearhead_Mech_Pro_Test_Document.xlsx) | Developers (*Unit Tests* sheet) and testers (*Functional Tests* sheet: step-by-step, no programming needed) |
+| **Python API tests**: scripts that drive the real application without a window | [`APIs/Python/Test_Scripts`](APIs/Python/Test_Scripts) | Developers |
+
+The Python tests run against the Debug build, from the repository root:
+
+```powershell
+python APIs\Python\Test_Scripts\Run_Tests.py                                       # everything
+python APIs\Python\Test_Scripts\Run_Tests.py --filter Test_Workflow Test_Batch_Run  # only some
+```
+
+The automation server tests (`Test_Rpc_*`, `Test_Mcp_*`) also need an access token, generated once in **Tools → Settings →
+Automation**. The repository has no C# unit test project yet; the *Unit Tests* sheet lists the cases for one.
+
+---
+
 ## License and credits
 
 Gearhead Mech Pro is based on code Copyright © 2016–2026 Matej Borovinšek and contributors. It is licensed under
@@ -665,5 +917,5 @@ LGPL-2.1). Their license texts live in [Licenses/](Licenses/), and the build cop
 cover. The 3D view ships VTK 9.7.1 (BSD-3-Clause) and the libraries bundled in it. Their license texts are copied
 into `lib\vtk-licenses`.
 
-The splash screen (Help → About, and the start of batch runs with a window) keeps the acknowledgement of the sponsors and technology contributors of the code base (KIMM,
-SmartDO, Capgemini NL). CalculiX is © Guido Dhondt and Klaus Wittig.
+The About window (Help → About) and the splash screen of batch runs with a window keep the acknowledgement of the
+sponsors and technology contributors of the code base (KIMM, SmartDO, Capgemini NL). CalculiX is © Guido Dhondt and Klaus Wittig.
