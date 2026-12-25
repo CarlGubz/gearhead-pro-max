@@ -14,7 +14,8 @@
     <Product>Gearhead Mech Pro Web</Product>
     <Company>Gearhead Mech Pro</Company>
     <Copyright>Based on code Copyright (C) 2016-2026 Matej Borovinšek and contributors (GPLv3)</Copyright>
-    <Version>1.0.0</Version>
+    <!-- The version of the desktop application this host was built with (GearheadMechPro/Properties/AssemblyInfo.cs) -->
+    <Version>1.1.0</Version>
     <InvariantGlobalization>false</InvariantGlobalization>
     <IsPackable>false</IsPackable>
     <UserSecretsId>gearhead-mech-pro-web</UserSecretsId>
@@ -28,6 +29,12 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
     <!-- Lifts the version Microsoft.IdentityModel.Tokens brings in (10.0.2, GHSA-jhxf-6qff-p2jg) to a patched one -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
+  <!-- Sign in and Create account follow the rules of the desktop application because they are its source: the store with its
+       password hashes and lockout, the Supabase client, and what happens when Supabase refuses or cannot be reached -->
+  <ItemGroup>
+    <Compile Include="..\GearheadMechPro\Accounts\*.cs" LinkBase="Accounts\Desktop" />
   </ItemGroup>
 
   <!-- Development settings switch the sign-in off: they never go into a release -->

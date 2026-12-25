@@ -2,9 +2,6 @@
 
 using GearheadMechPro.Web.Options;
 using GearheadMechPro.Web.Storage;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace GearheadMechPro.Web.Tests;
@@ -19,7 +16,7 @@ public sealed class WorkspaceStoreTests : IDisposable
         Directory.CreateDirectory(_root);
         GearheadWebOptions options = new();
         options.Storage.DataRoot = Path.Combine(_root, "data");
-        _store = new WorkspaceStore(new StaticOptions<GearheadWebOptions>(options), new Environment(_root));
+        _store = new WorkspaceStore(new StaticOptions<GearheadWebOptions>(options), new TestEnvironment(_root));
     }
 
     public void Dispose()
@@ -99,24 +96,5 @@ public sealed class WorkspaceStoreTests : IDisposable
         File.Delete(copy);
         _store.ProvisionSamples("jane", models);
         Assert.False(File.Exists(copy));
-    }
-
-    private sealed class StaticOptions<T> : IOptionsMonitor<T>
-    {
-        public StaticOptions(T value) { CurrentValue = value; }
-        public T CurrentValue { get; }
-        public T Get(string? name) => CurrentValue;
-        public IDisposable? OnChange(Action<T, string?> listener) => null;
-    }
-
-    private sealed class Environment : IWebHostEnvironment
-    {
-        public Environment(string root) { ContentRootPath = root; WebRootPath = root; }
-        public string WebRootPath { get; set; }
-        public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
-        public string ApplicationName { get; set; } = "tests";
-        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
-        public string ContentRootPath { get; set; }
-        public string EnvironmentName { get; set; } = "Test";
     }
 }

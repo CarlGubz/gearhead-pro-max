@@ -4,22 +4,61 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in - Gearhead Mech Pro</title>
-  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon.png" type="image/png">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="login-page">
-  <form class="card" id="loginForm" autocomplete="on">
-    <h1><img src="img/logo.svg" alt=""> Gearhead Mech Pro</h1>
-    <div class="muted">Sign in to your workspace.</div>
-    <label for="userName">User name</label>
-    <input id="userName" name="username" type="text" autocomplete="username" required autofocus>
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" autocomplete="current-password" required>
-    <label><input id="remember" type="checkbox"> Keep me signed in</label>
-    <div id="loginError" class="error-text" style="min-height: 20px; margin-top: 8px;"></div>
-    <button class="btn primary" type="submit" style="width: 100%; margin-top: 6px; padding: 7px;">Sign in</button>
-    <div id="loginMode" class="muted" style="margin-top: 12px; font-size: 11.5px;"></div>
-  </form>
+  <div class="auth-window">
+    <aside class="brand-panel">
+      <img src="img/logo.png" alt="">
+      <h2>Gearhead Mech Pro</h2>
+      <p>The graphical pre- and post-processor for the free CalculiX finite element solver, in your browser.</p>
+      <ul>
+        <li>Import, repair and mesh CAD geometry</li>
+        <li>Set up and run CalculiX analyses</li>
+        <li>Explore results and automate with Python</li>
+      </ul>
+      <div class="foot" id="version"></div>
+    </aside>
+
+    <main class="auth-form">
+      <h1 id="title">Sign in</h1>
+      <div class="subtitle" id="subtitle">Welcome back. Sign in to continue.</div>
+      <div class="auth-tabs hidden" id="authTabs" role="tablist">
+        <button type="button" role="tab" id="signInTab" aria-selected="true" aria-controls="signInForm">Sign in</button>
+        <button type="button" role="tab" id="signUpTab" aria-selected="false" aria-controls="signUpForm">Create account</button>
+      </div>
+
+      <form id="signInForm" autocomplete="on" novalidate>
+        <label class="field-label" for="signInEmail">Email or user name</label>
+        <div class="auth-field"><input id="signInEmail" name="username" type="text" autocomplete="username" placeholder="name@company.com"></div>
+        <label class="field-label" for="signInPassword">Password</label>
+        <div class="auth-field"><input id="signInPassword" name="password" type="password" autocomplete="current-password" placeholder="Your password"></div>
+        <label class="keep"><input id="signInKeep" type="checkbox" checked> Keep me signed in</label>
+        <div class="message" id="signInMessage" role="alert"></div>
+        <button class="btn primary submit" type="submit">Sign in</button>
+        <div class="switch hidden" id="toSignUp">New to Gearhead Mech Pro? <button type="button">Create an account</button></div>
+      </form>
+
+      <form id="signUpForm" class="hidden" autocomplete="on" novalidate>
+        <label class="field-label" for="signUpName">Full name</label>
+        <div class="auth-field"><input id="signUpName" name="name" type="text" autocomplete="name" maxlength="100" placeholder="Jane Engineer"></div>
+        <label class="field-label" for="signUpEmail">Email</label>
+        <div class="auth-field"><input id="signUpEmail" name="email" type="email" autocomplete="username" maxlength="254" placeholder="name@company.com"></div>
+        <label class="field-label" for="signUpPassword">Password</label>
+        <div class="auth-field"><input id="signUpPassword" name="new-password" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
+        <div class="strength" id="strength" data-level="0"><div class="bars"><i></i><i></i><i></i><i></i></div><span id="strengthText">Use letters and numbers</span></div>
+        <label class="field-label" for="signUpConfirm">Confirm password</label>
+        <div class="auth-field"><input id="signUpConfirm" name="confirm-password" type="password" autocomplete="new-password" placeholder="The same password again"></div>
+        <label class="keep"><input id="signUpKeep" type="checkbox" checked> Keep me signed in</label>
+        <div class="message" id="signUpMessage" role="alert"></div>
+        <button class="btn primary submit" type="submit">Create account</button>
+        <div class="switch">Already have an account? <button type="button" id="toSignIn">Sign in</button></div>
+      </form>
+
+      <div class="notice" id="notice"></div>
+    </main>
+  </div>
   <script src="js/login.js" type="module"></script>
 </body>
 </html>

@@ -50,12 +50,13 @@ document.addEventListener('mousedown', event => {
 });
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
 
-// items: { label, action, disabled, key } | '-' | { caption }
-export function showMenu(anchorOrPoint, items) {
+// items: { label, action, disabled, key } | '-' | { caption } | { node }
+export function showMenu(anchorOrPoint, items, className = '') {
   closeMenu();
-  const menu = el('div', { class: 'menu', role: 'menu' });
+  const menu = el('div', { class: 'menu ' + className, role: 'menu' });
   for (const item of items) {
     if (!item) continue;
+    if (item.node) { menu.append(item.node); continue; }
     if (item === '-') { menu.append(el('hr')); continue; }
     if (item.caption) { menu.append(el('div', { class: 'caption', text: item.caption })); continue; }
     const button = el('button', { disabled: !!item.disabled, role: 'menuitem' }, el('span', { text: item.label }),

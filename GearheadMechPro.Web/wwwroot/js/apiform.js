@@ -4,7 +4,7 @@
 // command history exactly as the desktop dialog's command would.
 
 import { el, clear, dialog, toast, py, showMenu } from './util.js';
-import { lastLine } from './api.js';
+import { errorText } from './api.js';
 
 const HIDDEN_METHODS = new Set(['help', 'get_names', 'contains', 'get', 'first', 'last']);
 const describeCache = new Map();
@@ -170,7 +170,7 @@ export async function openApiDialog(ctx, { path, title, method, filter, prefill 
           ctx.panels.echo(code, result);
           if (result.failed) {
             resultBox.classList.add('error-text');
-            resultBox.textContent = lastLine(result.error);
+            resultBox.textContent = errorText(result.error);
             return false;
           }
           ctx.afterModelChange();

@@ -3,14 +3,16 @@
 // panels in step with the session's model.
 
 import { el, clear, toast, showMenu, dialog, prompt, confirmDialog, download, py, debounce } from './util.js';
-import { request, Session, lastLine } from './api.js';
+import { request, Session, errorText } from './api.js';
 import { openApiDialog, describeCached, clearDescribeCache } from './apiform.js';
 import { Viewport } from './viewport.js';
 import { ModelTree } from './tree.js';
 import { PropertyPanel } from './props.js';
 import { Panels, join } from './panels.js';
-import { buildRibbon, renderRibbon } from './ribbon.js';
-import { displayMenu, sectionDialog, animateDialog, historyPlot } from './extras.js';
+import { buildRibbon, renderRibbon, layoutTabs } from './ribbon.js';
+import { displayMenu, renderDisplayBar, sectionDialog, animateDialog, historyPlot } from './extras.js';
+import { renderWorkspaceBox, showWorkspaceCard, lockWorkspaceCard, workspaceOf } from './workspace.js';
+import { aboutWindow } from './about.js';
 
 const MODEL_EXTENSIONS = ['.ghp', '.ghpm', '.pmx', '.pmh'];
 const IMPORT_EXTENSIONS = ['.step', '.stp', '.iges', '.igs', '.brep', '.stl', '.unv', '.vol', '.inp', '.mesh', '.obj', '.pmp', '.3mf'];
@@ -73,17 +75,22 @@ ctx.refreshTree = async () => {
 ctx.afterModelChange = debounce(async () => {
   await ctx.refreshTree();
   ctx.viewport.request({});
+  renderDisplayBar(ctx);
   pollState(true);
 }, 150);
 
 function setViewLocal(view) {
   ctx.currentView = view;
-  for (const button of document.querySelectorAll('#workspaceBox button')) button.classList.toggle('active', button.dataset.view === view);
+  renderWorkspaceBox(view);
   document.getElementById('resultBar').classList.toggle('hidden', view !== 'results' || !ctx.treeData?.results?.current);
 }
 
 ctx.setView = async view => {
   setViewLocal(view);
+  // A workspace opens its own ribbon tab, as on the desktop
+  ctx.ribbonTab = workspaceOf(view).tab;
+  localStorage.setItem('gearhead.ribbon', ctx.ribbonTab);
+  renderRibbon(ctx, ctx.ribbonTabs, ctx.ribbonTab);
   ctx.tree.render();
   ctx.props.clear();
   if (!ctx.session) return;
@@ -94,9 +101,16 @@ ctx.setView = async view => {
   }
   ctx.results.render();
   ctx.viewport.request({});
+  renderDisplayBar(ctx);
 };
 
 // ---------------------------------------------------------------- polling
+// While Python runs, the worker tells an AI agent how to collect the answer; a person is told that it works
+function busyText(reason) {
+  const running = /^Automation call \d+ .*?running for ([\d.]+) s/.exec(reason || '');
+  return running ? 'Working... (' + Math.round(running[1]) + ' s)' : reason || 'Busy';
+}
+
 let polling = false;
 async function pollState(force = false) {
   if (!ctx.session || (polling && !force)) return;
@@ -119,8 +133,9 @@ async function pollState(force = false) {
     document.getElementById('docTab').title = file;
     document.title = name + ' - Gearhead Mech Pro';
     ctx.status.model(status);
+    lockWorkspaceCard(!status.isIdle);
     if (status.isIdle) ctx.status.set('Ready');
-    else ctx.status.set(status.busyReason || 'Busy', 'busy');
+    else ctx.status.set(busyText(status.busyReason), 'busy');
     await ctx.panels.pollOutput(s.outputSequence);
     // A change made elsewhere (a script, an agent on the /mcp endpoint, a finished analysis) shows up here
     const changed = previous && (previous.model?.commandCount !== status.model?.commandCount ||
@@ -130,6 +145,7 @@ async function pollState(force = false) {
     if (changed && status.isIdle && !ctx.animating) {
       await ctx.refreshTree();
       ctx.viewport.request({});
+      renderDisplayBar(ctx);
     }
     const running = (ctx.treeData?.jobs || []).some(j => j.status === 'Running' || j.status === 'InQueue');
     if (running) ctx.jobs.monitor();
@@ -178,6 +194,7 @@ async function useSession(id) {
     await ctx.refreshTree();
     pollState(true);
   } else ctx.tree.render();
+  renderDisplayBar(ctx);
 }
 
 async function newSession() {
@@ -355,7 +372,7 @@ ctx.meshParts = () => {
       const code = 'pmx.model.mesh.generate(' + py.list(names) + ')';
       const result = await ctx.session.python(code, { timeout: 30 });
       ctx.panels.echo(code, result);
-      if (result.failed) toast(lastLine(result.error), 'error'); else toast('Meshing finished.');
+      if (result.failed) toast(errorText(result.error), 'error'); else toast('Meshing finished.');
       ctx.afterModelChange();
     } }]
   });
@@ -389,7 +406,7 @@ ctx.jobs = {
     ctx.panels.showTab('jobs');
     ctx.panels.setJobOutput('Checking the model of ' + name + '...');
     const result = await ctx.session.python('print(pmx.jobs[' + py.str(name) + '].check_model(timeout=300))', { timeout: 30 });
-    if (result.failed) ctx.panels.setJobOutput(result.error);
+    if (result.failed) { ctx.panels.setJobOutput(result.error); toast(errorText(result.error), 'error'); }
     else { await ctx.jobs.showOutput(name); toast('Model check of ' + name + ': ' + (result.output || '').trim()); }
     ctx.afterModelChange();
   },
@@ -421,8 +438,9 @@ ctx.jobs = {
     ctx.jobs.monitorBusy = true;
     try {
       const name = ctx.panels.selectedJob || (ctx.treeData?.jobs || []).find(j => j.status === 'Running')?.name;
-      if (name) await ctx.jobs.showOutput(name);
+      // The status first: this is not called again once it says finished, and the output must be the last one then
       await ctx.refreshTree();
+      if (name) await ctx.jobs.showOutput(name);
     } finally { ctx.jobs.monitorBusy = false; }
   }
 };
@@ -511,9 +529,18 @@ ctx.files = {
     if ((command === 'import' || command === 'import_materials') && !await ensureModel()) return;
     ctx.status.set(command.replace('_', ' ') + '...', 'busy');
     try {
+      const countParts = () => ctx.session.eval('len(pmx.model.geometry.parts.get_names()) + len(pmx.model.parts.get_names())');
+      const partsBefore = command === 'import' ? await countParts() : 0;
       const answer = await ctx.session.fileCommand(command, path, discard);
       const result = answer.result;
-      if (result && result.failed) { toast(lastLine(result.error), 'error'); return; }
+      if (result && result.failed) { toast(errorText(result.error), 'error'); return; }
+      // The engine reports a file it cannot read in its output only
+      if (command === 'import' && !result?.running && await countParts() <= partsBefore) {
+        toast('No part was imported from ' + path + '. The Output tab says why.', 'error');
+        ctx.panels.showTab('output');
+        ctx.afterModelChange();
+        return;
+      }
       if (result && result.running) toast('Still working; the view updates when it is done.');
       const verbs = { open: 'Opened ', import: 'Imported ', import_materials: 'Imported the materials of ', save: 'Saved ', open_results: 'Opened the results ', update_nodal_coordinates: 'Updated the nodes from ' };
       toast((verbs[command] || 'Exported ') + path);
@@ -620,7 +647,7 @@ ctx.files = {
     const code = 'pmx.save(' + py.str(file) + ')';
     const result = await ctx.session.python(code, { timeout: 30 });
     ctx.panels.echo(code, result);
-    if (result.failed) toast(lastLine(result.error), 'error'); else toast('Saved ' + file.split(/[\\/]/).pop());
+    if (result.failed) toast(errorText(result.error), 'error'); else toast('Saved ' + file.split(/[\\/]/).pop());
     ctx.afterModelChange();
   },
   saveAs(command, extension) {
@@ -655,7 +682,9 @@ function fileMenu(anchor) {
     { label: 'Workspace files', action: () => ctx.panels.showTab('files') },
     '-',
     { label: 'New session...', action: () => newSession() },
-    { label: 'Close session', action: () => closeSession(), disabled: !has }
+    { label: 'Close session', action: () => closeSession(), disabled: !has },
+    ctx.me?.canSignOut ? '-' : null,
+    ctx.me?.canSignOut ? { label: 'Sign Out', action: () => signOut() } : null
   ]);
 }
 
@@ -761,14 +790,35 @@ ctx.guideDialog = async () => {
     buttons: [{ label: 'Close' }] });
 };
 
-ctx.aboutDialog = async () => {
-  const info = await request('GET', 'api/info');
-  dialog({ title: 'About Gearhead Mech Pro Web', body: el('div', {},
-    el('p', {}, el('b', { text: 'Gearhead Mech Pro Web ' + (info.version || '') })),
-    el('p', { text: 'A pre- and post-processor for the CalculiX finite element solver, in the browser. Based on code Copyright \u00a9 2016-2026 Matej Borov\u0161ek and contributors, licensed under the GNU General Public License v3. CalculiX is \u00a9 Guido Dhondt and Klaus Wittig.' }),
-    el('p', { class: 'muted', text: 'Sign-in: ' + info.authMode + (info.readOnly ? ' \u00b7 read only' : '') })),
-    buttons: [{ label: 'Close' }] });
-};
+ctx.aboutDialog = async () => aboutWindow(await request('GET', 'api/info'));
+
+// ---------------------------------------------------------------- account
+async function signOut() {
+  if (!await confirmDialog('Sign out', 'Sign out of Gearhead Mech Pro?\n\nYour sessions stay open on the server, with their models, and are ' +
+                           'there when you sign in again. A session nobody uses for a while is saved to the autosave folder and closed.', 'Sign out')) return;
+  if (ctx.me.authMode === 'OpenIdConnect') { location.href = 'account/logout'; return; }
+  await request('POST', 'api/account/logout');
+  location.href = 'login.html';
+}
+
+function renderAccount() {
+  const me = ctx.me;
+  const button = document.getElementById('accountButton');
+  document.getElementById('accountInitials').textContent = me.initials;
+  document.getElementById('accountName').textContent = me.displayName;
+  button.title = 'Signed in as ' + (me.email || me.userName);
+  button.classList.remove('hidden');
+  button.addEventListener('click', () => showMenu(button, [
+    { node: el('div', { class: 'account' }, el('div', { class: 'name', text: me.displayName }),
+               el('div', { class: 'email', text: me.email || (me.userName !== me.displayName ? me.userName : '') }),
+               el('div', { class: 'status', text: me.accountStatus + (me.isAdministrator ? ' \u00b7 administrator' : '') })) },
+    '-',
+    { label: 'Settings...', action: () => ctx.settingsDialog() },
+    { label: 'Sessions...', action: () => sessionsDialog() },
+    me.canSignOut ? '-' : null,
+    me.canSignOut ? { label: 'Sign Out', action: () => signOut() } : null
+  ]));
+}
 
 // ---------------------------------------------------------------- theme and keyboard
 function applyTheme(theme) {
@@ -789,6 +839,13 @@ document.addEventListener('keydown', event => {
 });
 
 // ---------------------------------------------------------------- start
+// A command that fails without a message of its own still tells the person why
+window.addEventListener('unhandledrejection', event => {
+  if (!event.reason?.message || event.reason.name === 'AbortError') return;
+  event.preventDefault();
+  toast(errorText(event.reason.message), 'error');
+});
+
 async function start() {
   applyTheme(localStorage.getItem('gearhead.theme') || 'light');
   ctx.viewport = new Viewport(ctx);
@@ -805,7 +862,10 @@ async function start() {
   document.getElementById('redoButton').addEventListener('click', () => ctx.redo());
   document.getElementById('newSessionButton').addEventListener('click', () => newSession());
   document.getElementById('sessionSelect').addEventListener('change', event => useSession(event.target.value || null));
-  for (const button of document.querySelectorAll('#workspaceBox button')) button.addEventListener('click', () => ctx.setView(button.dataset.view));
+  document.getElementById('workspaceBox').addEventListener('click', event => showWorkspaceCard(event.currentTarget, {
+    current: ctx.currentView, locked: !ctx.session || ctx.lastStatus?.isIdle === false, onPick: view => ctx.setView(view)
+  }));
+  new ResizeObserver(() => layoutTabs(ctx, ctx.ribbonTabs, ctx.ribbonTab)).observe(document.getElementById('tabs'));
   setViewLocal('geometry');
 
   try {
@@ -814,17 +874,7 @@ async function start() {
     if (error.status !== 401) toast(error.message, 'error');
     return;
   }
-  document.getElementById('userName').textContent = ctx.me.displayName || ctx.me.userName;
-  document.getElementById('userButton').addEventListener('click', event => showMenu(event.currentTarget, [
-    { caption: (ctx.me.displayName || ctx.me.userName) + (ctx.me.isAdministrator ? ' (administrator)' : '') },
-    { label: 'Settings...', action: () => ctx.settingsDialog() },
-    { label: 'Sessions...', action: () => sessionsDialog() },
-    ctx.me.canSignOut ? '-' : null,
-    ctx.me.canSignOut ? { label: 'Sign out', action: async () => {
-      if (ctx.me.authMode === 'OpenIdConnect') location.href = 'account/logout';
-      else { await request('POST', 'api/account/logout'); location.href = 'login.html'; }
-    } } : null
-  ]));
+  renderAccount();
   await loadSessions();
 }
 

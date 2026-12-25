@@ -7,6 +7,8 @@
 // automation server. Runs under Kestrel, IIS (ASP.NET Core Module), as a Windows service or in a Windows container.
 
 using System.Net;
+using System.Threading.RateLimiting;
+using GearheadMechPro.Web.Accounts;
 using GearheadMechPro.Web.Api;
 using GearheadMechPro.Web.Options;
 using GearheadMechPro.Web.Security;
@@ -53,6 +55,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(form 
 });
 
 builder.Services.AddSingleton<WorkspaceStore>();
+builder.Services.AddSingleton<WebAccountService>();
 builder.Services.AddSingleton<WorkerLocator>();
 builder.Services.AddSingleton<SessionManager>();
 builder.Services.AddHostedService<SessionReaper>();
@@ -64,6 +67,24 @@ builder.Services.AddHttpClient(SessionManager.HttpClientName, client => client.T
            ConnectTimeout = TimeSpan.FromSeconds(10)
        });
 builder.Services.AddGearheadAuthentication(builder.Configuration);
+// Sign-in and registration compute a slow password hash and are open to everyone, so each client address gets so many a minute
+int signInsPerMinute = builder.Configuration.GetValue(AuthOptions.SectionName + ":" + nameof(AuthOptions.SignInAttemptsPerMinute),
+                                                      new AuthOptions().SignInAttemptsPerMinute);
+builder.Services.AddRateLimiter(limiter =>
+{
+    limiter.AddPolicy(AccountEndpoints.SignInRateLimit, context => signInsPerMinute <= 0
+        ? RateLimitPartition.GetNoLimiter("")
+        : RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "", _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = signInsPerMinute,
+            Window = TimeSpan.FromMinutes(1)
+        }));
+    limiter.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        await context.HttpContext.Response.WriteAsJsonAsync(new { error = "Too many attempts. Try again in a minute." }, cancellationToken);
+    };
+});
 builder.Services.AddProblemDetails();
 builder.Services.ConfigureHttpJsonOptions(json =>
 {
@@ -121,6 +142,7 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseGearheadCsrfProtection();
+app.UseRateLimiter();
 
 app.MapGet("/healthz", (WorkerLocator locator, WorkspaceStore store, SessionManager sessions) =>
 {
@@ -166,8 +188,22 @@ app.Logger.LogInformation("Sign-in: {Mode}. Data root: {Root}.", authOptions.Mod
 if (authOptions.Mode == AuthMode.None)
     app.Logger.LogWarning("Authentication:Mode is None: anyone who can reach this server runs Python as {User}. " +
                           "Bind it to localhost or a trusted network only.", authOptions.AnonymousUser);
-if (authOptions.Mode == AuthMode.Local && authOptions.Users.Count == 0)
-    app.Logger.LogWarning("Authentication:Mode is Local but no user is configured; add one with 'hash-password'.");
+if (authOptions.Mode == AuthMode.Local)
+{
+    WebAccountService accounts = app.Services.GetRequiredService<WebAccountService>();
+    app.Logger.LogInformation("Accounts: {Where}. Create account: {Registration}.",
+                              accounts.IsOnline ? "Supabase, with a copy on this server" : "on this server",
+                              accounts.IsRegistrationEnabled ? "on" : "off");
+    if (authOptions.Users.Count == 0 && !accounts.IsOnline && !accounts.IsRegistrationEnabled)
+        app.Logger.LogWarning("Authentication:Mode is Local but no user is configured; add one with 'hash-password', or " +
+                              "set Authentication:AllowRegistration.");
+    if (accounts.IsRegistrationEnabled && authOptions.AllowedEmailDomains.Count == 0)
+        app.Logger.LogWarning("Authentication:AllowRegistration is on for every email domain: anyone who can reach this server can " +
+                              "create an account, and an account runs Python here. Set Authentication:AllowedEmailDomains.");
+    else if (accounts.IsOnline && authOptions.AllowedEmailDomains.Count == 0)
+        app.Logger.LogWarning("Every account of the Supabase project can sign in, also one created in the desktop application, and an " +
+                              "account runs Python here. Set Authentication:AllowedEmailDomains, and keep 'Confirm email' on in Supabase.");
+}
 
 app.Run();
 return 0;

@@ -25,6 +25,8 @@ namespace GearheadMechPro
         // Variables
         public const int MinAutomationViewportSize = 64;
         public const int MaxAutomationViewportSize = 4096;
+        // The width that the tool bar of the browser covers at the right of the 3D view; null for that of this window
+        private int? _automationRightOverlayWidth;
 
 
         // Viewport
@@ -35,14 +37,19 @@ namespace GearheadMechPro
         // The form is resized by the difference, so the panels beside the 3D view keep their size. A window cannot
         // be made larger than the desktop allows, so the size that was reached is returned and the browser scales
         // the picture and its picks by it
-        public Size SetAutomationViewportSize(int width, int height)
+        public Size SetAutomationViewportSize(int width, int height, int? rightOverlayWidth = null)
         {
             width = Math.Min(MaxAutomationViewportSize, Math.Max(MinAutomationViewportSize, width));
             height = Math.Min(MaxAutomationViewportSize, Math.Max(MinAutomationViewportSize, height));
             return InvokeIfRequired(() =>
             {
                 if (_vtk == null) throw new CaeException("The 3D view is not available.");
-                for (int attempt = 0; attempt < 3; attempt++)
+                // Nobody sees the output of a session without a window; the browser reads it from the log. Its height goes to
+                // the 3D view, which a desktop of a server, often low, limits otherwise
+                if (_cmdOptions.ShowGui == "No") splitContainer2.Panel2Collapsed = true;
+                // With a window the output takes a quarter of the height at most, and with it a part of every change: each
+                // attempt leaves a quarter of what was missing before it, and one pixel may change the output only
+                for (int attempt = 0; attempt < 10; attempt++)
                 {
                     Size current = _vtk.ClientSize;
                     int deltaWidth = width - current.Width;
@@ -50,9 +57,15 @@ namespace GearheadMechPro
                     if (deltaWidth == 0 && deltaHeight == 0) break;
                     //
                     if (WindowState != FormWindowState.Normal) WindowState = FormWindowState.Normal;
+                    Size before = Size;
                     Size = new Size(Math.Max(200, Size.Width + deltaWidth), Math.Max(200, Size.Height + deltaHeight));
                     PerformLayout();
-                    if (_vtk.ClientSize == current) break;    // the desktop allows no larger window
+                    if (Size == before) break;    // the desktop allows no larger window
+                }
+                if (rightOverlayWidth.HasValue)
+                {
+                    _automationRightOverlayWidth = Math.Min(rightOverlayWidth.Value, _vtk.ClientSize.Width / 2);
+                    PositionViewsToolStrip();
                 }
                 return _vtk.ClientSize;
             });
@@ -128,7 +141,7 @@ namespace GearheadMechPro
             {
                 if (_vtk == null || _vtk.NativeMirror == null) throw new CaeException("The 3D view is not available.");
                 _vtk.NativeMirror.SetSectionViewPickMode(false, false);
-                return _vtk.NativeMirror.PickPoint(x, y, 1, false, null, out pickedPoint, out pickedDirection,
+                return _vtk.NativeMirror.PickPoint(x, FromBottom(y), 1, false, null, out pickedPoint, out pickedDirection,
                                                    out pickedPart, out _);
             });
             point = pickedPoint;
@@ -144,12 +157,16 @@ namespace GearheadMechPro
             string[] names = InvokeIfRequired(() =>
             {
                 if (_vtk == null || _vtk.NativeMirror == null) throw new CaeException("The 3D view is not available.");
+                y1 = FromBottom(y1);
+                y2 = FromBottom(y2);
                 return _vtk.NativeMirror.PickArea(Math.Min(x1, x2), Math.Min(y1, y2), Math.Max(x1, x2), Math.Max(y1, y2),
                                                   out pickedPlanes);
             });
             planes = pickedPlanes;
             return names;
         }
+        // The browser counts the pixels of the picture from the top, the native view from the bottom
+        private int FromBottom(int y) { return _vtk.ClientSize.Height - 1 - y; }
         private double[] GetCamera()
         {
             double[] position;

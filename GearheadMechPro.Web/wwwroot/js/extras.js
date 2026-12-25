@@ -1,9 +1,9 @@
 // Gearhead Mech Pro Web - the tools of the 3D view's tool bars that the Python API has no call for: the display
-// toggles (edges, nodes, labels, part visibility, Color by, Symbols), the section view, the animation of results and
-// the XY plot of history outputs.
+// toggles (edges, nodes, labels, part visibility), the Color by and Symbols lists, the section view, the animation of
+// results and the XY plot of history outputs.
 
 import { el, clear, dialog, toast, showMenu, py, debounce, download } from './util.js';
-import { lastLine } from './api.js';
+import { errorText } from './api.js';
 
 async function webApp(ctx, args) {
   return ctx.session.tool('web_app', args);
@@ -21,11 +21,6 @@ export async function displayMenu(ctx, anchor) {
     ctx.viewport.request({});
     ctx.afterModelChange();
   };
-  const combo = async (name, value) => {
-    try { await webApp(ctx, { action: 'combo', combo: name, value }); }
-    catch (error) { toast(error.message, 'error'); }
-    ctx.viewport.request({});
-  };
   const items = [];
   const groups = [
     ['Edges', ['tsbShowWireframeEdges', 'tsbShowElementEdges', 'tsbShowModelEdges', 'tsbShowNoEdges', 'tsbShowNodes']],
@@ -40,12 +35,35 @@ export async function displayMenu(ctx, anchor) {
     items.push({ caption });
     for (const item of members) items.push({ label: (item.checked ? '\u2713 ' : '\u2003') + item.text, disabled: !item.enabled, action: () => click(item.name) });
   }
-  for (const c of state.combos) {
-    if (!c.enabled || c.items.length < 2) continue;
-    items.push({ caption: c.name === 'tscbColorBy' ? 'Color by' : 'Symbols' });
-    for (const value of c.items) items.push({ label: (value === c.selected ? '\u2713 ' : '\u2003') + value, action: () => combo(c.name, value) });
-  }
   showMenu(anchor, items);
+}
+
+// ---------------------------------------------------------------- Color by and Symbols
+// They stand beside the result controls, in the tool bars under the ribbon. The lists depend on the workspace and on
+// the steps of the model, so they are read again whenever one of them may have changed
+export async function renderDisplayBar(ctx) {
+  const bar = document.getElementById('displayBar');
+  const session = ctx.session;
+  let combos = [];
+  if (session) {
+    try { combos = (await webApp(ctx, { action: 'view_items' })).combos; }
+    catch { return; }    // busy: what the bar shows stays until the next change
+  }
+  if (session !== ctx.session || bar.contains(document.activeElement)) return;
+  clear(bar);
+  for (const c of combos) {
+    if (!c.items.length) continue;
+    const select = el('select', { disabled: !c.enabled }, c.items.map(value => el('option', { value, text: value })));
+    select.value = c.selected;
+    select.addEventListener('change', async () => {
+      try { await webApp(ctx, { action: 'combo', combo: c.name, value: select.value }); }
+      catch (error) { toast(error.message, 'error'); }
+      select.blur();
+      ctx.viewport.request({});
+    });
+    bar.append(el('label', {}, c.name === 'tscbColorBy' ? 'Color by' : 'Symbols', select));
+  }
+  bar.classList.toggle('hidden', !bar.childElementCount);
 }
 
 // ---------------------------------------------------------------- section view
@@ -215,7 +233,7 @@ export async function historyPlot(ctx, name) {
   let data;
   try {
     const result = await ctx.session.python(source, { timeout: 60 });
-    if (result.failed) throw new Error(lastLine(result.error));
+    if (result.failed) throw new Error(errorText(result.error));
     data = JSON.parse(result.output.trim().split('\n').pop());
   } catch (error) { toast(error.message, 'error'); return; }
   const fieldSelect = el('select', {}, data.fields.map(f => el('option', { value: f.name, text: f.name })));

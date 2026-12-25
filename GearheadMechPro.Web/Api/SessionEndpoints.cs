@@ -107,8 +107,8 @@ public static class SessionEndpoints
                                              JsonObject? request, CancellationToken cancellationToken) =>
         {
             WebSession session = sessions.Get(id, user);
-            JsonObject arguments = Pick(request, "width", "height", "camera", "orientation", "zoom_to_fit", "azimuth",
-                                        "elevation", "roll", "pan_x", "pan_y", "zoom", "zoom_x", "zoom_y",
+            JsonObject arguments = Pick(request, "width", "height", "right_overlay", "camera", "orientation",
+                                        "zoom_to_fit", "azimuth", "elevation", "roll", "pan_x", "pan_y", "zoom", "zoom_x", "zoom_y",
                                         "transparent_background");
             arguments["action"] = "render";
             bool image = request?["render"]?.GetValue<bool>() ?? true;

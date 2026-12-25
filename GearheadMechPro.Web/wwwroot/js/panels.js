@@ -2,7 +2,7 @@
 // the desktop application, the command history, the analyses with their monitor, and the files of the workspace.
 
 import { el, clear, toast, prompt, confirmDialog, dialog, formatBytes, download, py } from './util.js';
-import { request, lastLine } from './api.js';
+import { request, errorText } from './api.js';
 import { openApiDialog } from './apiform.js';
 
 export class Panels {
@@ -30,11 +30,17 @@ export class Panels {
       if (button) this.showTab(button.dataset.tab);
     });
     const app = document.getElementById('app');
-    let height = parseInt(localStorage.getItem('gearhead.bottom') || '230', 10);
-    const apply = () => { app.style.setProperty('--bottom-height', height + 'px'); localStorage.setItem('gearhead.bottom', height); };
-    apply();
-    document.getElementById('bottomGrow').addEventListener('click', () => { height = Math.min(innerHeight - 260, height + 80); apply(); });
-    document.getElementById('bottomShrink').addEventListener('click', () => { height = Math.max(110, height - 80); apply(); });
+    // The style sheet gives the panel a quarter of the window at most, until the user sets a height
+    const apply = height => app.style.setProperty('--bottom-height', height + 'px');
+    const resize = change => {
+      const height = Math.max(110, Math.min(innerHeight - 330, document.getElementById('bottomPanel').offsetHeight + change));
+      localStorage.setItem('gearhead.output.height', height);
+      apply(height);
+    };
+    const stored = parseInt(localStorage.getItem('gearhead.output.height'), 10);
+    if (stored) apply(Math.max(110, Math.min(innerHeight - 330, stored)));
+    document.getElementById('bottomGrow').addEventListener('click', () => resize(80));
+    document.getElementById('bottomShrink').addEventListener('click', () => resize(-80));
   }
 
   showTab(name) {
@@ -350,4 +356,4 @@ export function join(folder, name) {
   return folder ? folder.replace(/\/$/, '') + '/' + name : name;
 }
 
-export { lastLine, py, dialog };
+export { errorText, py, dialog };

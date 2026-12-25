@@ -31,7 +31,8 @@ namespace GearheadMechPro.Rpc
         {
             "action", "width", "height", "camera", "orientation", "zoom_to_fit", "azimuth", "elevation", "roll",
             "pan_x", "pan_y", "zoom", "zoom_x", "zoom_y", "file_name", "transparent_background", "render", "x", "y",
-            "x2", "y2", "regenerate_type", "item", "combo", "value", "point", "normal"
+            "x2", "y2", "regenerate_type", "item", "combo", "value", "point", "normal",
+            "right_overlay"
         };
         public static readonly string[] InfoParameters = { "action", "since", "max_lines" };
         public static readonly string[] Actions =
@@ -145,11 +146,13 @@ namespace GearheadMechPro.Rpc
         private static string Render(RpcRequest request, FrmMain form)
         {
             Size size;
-            if (request.Has("width") || request.Has("height"))
+            if (request.Has("width") || request.Has("height") || request.Has("right_overlay"))
             {
                 Size current = form.GetAutomationViewportSize();
+                int? rightOverlayWidth = null;
+                if (request.Has("right_overlay")) rightOverlayWidth = Math.Max(0, request.GetInt("right_overlay", 0));
                 size = form.SetAutomationViewportSize(request.GetInt("width", current.Width),
-                                                      request.GetInt("height", current.Height));
+                                                      request.GetInt("height", current.Height), rightOverlayWidth);
             }
             else size = form.GetAutomationViewportSize();
             //

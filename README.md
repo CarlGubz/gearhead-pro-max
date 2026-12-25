@@ -1,149 +1,363 @@
 # Gearhead Mech Pro Web
 
-**Gearhead Mech Pro Web** is the browser edition of [Gearhead Mech Pro](README.Desktop.md), the pre- and
-post-processor for the free [CalculiX](http://www.calculix.de/) finite element solver. It runs on a Windows server,
-on premise or in the cloud. Users work in a web browser: they import CAD, mesh it, define the model, run CalculiX and
-look at the results, all without installing anything.
+**Gearhead Mech Pro Web** answers one question about a part before anyone builds it: *will it hold?* You open it in a web
+browser, bring in a 3D drawing, say how the part is held and what pushes on it, and get back a colored picture that shows
+where it bends and where it is stressed the most. There is nothing to install: a Windows server does the work.
 
-It is not a re-implementation. Every session runs the real Gearhead Mech Pro engine in a worker process of its own:
-the same meshers (Netgen, Gmsh, Mmg, QuadWild), the same CalculiX, the same command history, the same Python API and
-the same VTK renderer. Models, results and scripts are fully compatible with the desktop application. The desktop
-application is still in this repository, unchanged in behaviour, and builds from the same solution.
+It is the browser edition of [Gearhead Mech Pro](README.Desktop.md), the pre- and post-processor for the free
+[CalculiX](http://www.calculix.de/) finite element solver. Both editions run **the same engine**, so files, results and
+scripts move freely between them.
 
-![The web edition: ribbon, model tree, the 3D view drawn by the session's own VTK renderer, the output window](docs/images/web-geometry.png)
+![The web edition: workspace box, ribbon, model tree, and the 3D view with its floating tool bar](docs/images/web-geometry.png)
 
-| | |
-|---|---|
-| **Server** | ASP.NET Core 10 (`GearheadMechPro.Web`), self-hosted (Kestrel), as a Windows service, under IIS or in a Windows container |
-| **Engine** | One `GearheadMechPro.com -g No --rpc On` worker per session, reached over its loopback MCP endpoint |
-| **Browser** | A dependency-free HTML/JavaScript front (no build step), with the Gearhead light and dark themes |
-| **Sign-in** | Local accounts, Windows (Kerberos/NTLM), OpenID Connect (Microsoft Entra ID, Keycloak, Okta…), or none for a workstation |
-| **Automation** | REST API with API keys, and the desktop's MCP automation server, proxied per session at `/mcp/{session}` for AI agents |
-| **Files** | `.ghp`, `.ghpm`, `.pmx`, `.pmh`, STEP, IGES, BREP, STL, UNV, `.inp`, `.frd`, `.foam`, `.odb`… exactly as on the desktop |
+> **New here?** Read [How it works, in pictures](#how-it-works-in-pictures) and stop there: it needs no technical
+> knowledge. **Setting up a server?** Start with the [Quick start](#quick-start-developer-workstation), then
+> [Users, sign-in and API keys](#users-sign-in-and-api-keys).
 
 ---
 
 ## Contents
 
-1. [How it works](#how-it-works)
-2. [What is in this repository](#what-is-in-this-repository)
-3. [Feature coverage](#feature-coverage)
+**For everyone**
+
+1. [How it works, in pictures](#how-it-works-in-pictures)
+2. [What is new](#what-is-new)
+3. [Using the web application](#using-the-web-application)
+
+**For administrators**
+
 4. [Quick start (developer workstation)](#quick-start-developer-workstation)
-5. [Using the web application](#using-the-web-application)
-6. [Configuration reference](#configuration-reference)
-7. [Users, sign-in and API keys](#users-sign-in-and-api-keys)
-8. [REST API](#rest-api)
-9. [MCP endpoint for AI agents](#mcp-endpoint-for-ai-agents)
-10. [Packaging a release](#packaging-a-release)
-11. [Deploying on premise](#deploying-on-premise)
-12. [Deploying in the cloud](#deploying-in-the-cloud)
-13. [Rendering on servers without a GPU](#rendering-on-servers-without-a-gpu)
-14. [Security model](#security-model)
-15. [Operations and troubleshooting](#operations-and-troubleshooting)
-16. [Development guide](#development-guide)
-17. [Changes to the desktop projects](#changes-to-the-desktop-projects)
-18. [License and credits](#license-and-credits)
+5. [Configuration reference](#configuration-reference)
+6. [Users, sign-in and API keys](#users-sign-in-and-api-keys)
+7. [Packaging a release](#packaging-a-release)
+8. [Deploying on premise](#deploying-on-premise)
+9. [Deploying in the cloud](#deploying-in-the-cloud)
+10. [Rendering on servers without a GPU](#rendering-on-servers-without-a-gpu)
+11. [Security model](#security-model)
+12. [Operations and troubleshooting](#operations-and-troubleshooting)
+
+**For developers**
+
+13. [Architecture](#architecture)
+14. [What is in this repository](#what-is-in-this-repository)
+15. [Feature coverage](#feature-coverage)
+16. [REST API](#rest-api)
+17. [MCP endpoint for AI agents](#mcp-endpoint-for-ai-agents)
+18. [Development guide](#development-guide)
+19. [Testing](#testing)
+20. [Keeping web and desktop in sync](#keeping-web-and-desktop-in-sync)
+21. [License and credits](#license-and-credits)
 
 ---
 
-## How it works
+## How it works, in pictures
 
+In every picture, blue boxes are steps, yellow boxes are questions, green boxes are good endings and red boxes are
+stops.
+
+### The idea
+
+Your browser is only the screen, the mouse and the keyboard. The heavy work happens on the server.
+
+```mermaid
+flowchart LR
+    YOU(["<b>You</b><br/>any computer with<br/>a web browser"])
+    subgraph SERVER["The server"]
+        direction TB
+        DOOR["<b>Front door</b><br/>checks who you are"]
+        ENGINE["<b>Your own engine</b><br/>meshes, calculates<br/>and draws the 3D picture"]
+        FOLDER["<b>Your own folder</b><br/>drawings, models, results"]
+        DOOR --> ENGINE
+        ENGINE <--> FOLDER
+    end
+    YOU -- "clicks and files" --> DOOR
+    ENGINE -- "pictures and numbers" --> YOU
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class DOOR,ENGINE,FOLDER step
+    class YOU good
 ```
- Browser (any OS)                      Windows server / VM / container
- ┌───────────────────────┐   HTTPS   ┌──────────────────────────────────────────────────────────────────────┐
- │ wwwroot (HTML + JS)   │◄─────────►│ GearheadMechPro.Web (ASP.NET Core 10)                                │
- │  ribbon, tree,        │  /api/*   │  • sign-in: Local | Windows | OpenID Connect | API keys | None       │
- │  properties, panels   │  /mcp/*   │  • SessionManager: one worker per session, limits, idle reaper      │
- │  3D view (PNG frames) │           │  • WorkspaceStore: per-user files (App_Data/users/<user>/files)     │
- └───────────────────────┘           │  • McpWorkerClient ──► http://127.0.0.1:<port>/mcp  (bearer token)   │
-                                     └───────────────┬──────────────────────────────────────────────────────┘
- AI agent (Claude Code, Claude                       │ Windows job object per worker (killed with the host)
- Desktop, any MCP client)                            ▼
-   └── /mcp/{session} + API key ──►  ┌─────────────────────────────┐  ┌─────────────────────────────┐
-                                     │ GearheadMechPro.com -g No   │  │ GearheadMechPro.com -g No   │  …
-                                     │  --rpc On --rpcPort 18700   │  │  --rpc On --rpcPort 18701   │
-                                     │  Controller, Python (pmx),  │  │                             │
-                                     │  VTK viewport (off screen), │  │                             │
-                                     │  Netgen/Gmsh/Mmg, CalculiX  │  │                             │
-                                     └─────────────────────────────┘  └─────────────────────────────┘
+
+Everyone gets an engine and a folder of their own. A colleague's large model does not disturb yours, and the
+application shows nobody else's files.
+
+### From a drawing to an answer
+
+```mermaid
+flowchart LR
+    subgraph G["Workspace 1: Geometry"]
+        direction TB
+        A["<b>1. Bring in the part</b><br/>upload a 3D drawing (CAD file)"] --> B["<b>2. Tidy it up</b><br/>repair gaps, remove tiny details"]
+    end
+    subgraph M["Workspace 2: FE Model"]
+        direction TB
+        C["<b>3. Cut it into small pieces</b><br/>this is called the mesh"] --> D["<b>4. Describe real life</b><br/>material, how it is held,<br/>what pushes on it"] --> E["<b>5. Press Run</b><br/>the solver does the math"]
+    end
+    subgraph R["Workspace 3: Results"]
+        direction TB
+        F["<b>6. Look at the answer</b><br/>colors show how far it moves<br/>and where it is stressed most"] --> H["<b>Not good enough?</b><br/>change the part<br/>and run it again"]
+    end
+    G --> M --> R
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class A,B,C,D,E step
+    class F good
+    class H ask
 ```
 
-* **One process per session.** `SessionManager` starts the desktop launcher without a window (`-g No`), with its
-  automation server on a free loopback port, a fresh random access token, a per-session `settings.json` and the user's
-  workspace as its work directory (`-w`). A crash, a runaway mesher or a 40 GB model affects that session only, and
-  every Windows job object takes the worker and the processes it starts (meshers, CalculiX) down with the host.
-* **The engine is the desktop engine.** The host never links the CAE libraries. It calls the worker's MCP tools:
-  `run_python` and `eval_expression` for the Python API, `describe_api`, `get_history`, `run_job`, `get_job`,
-  `screenshot`, and `web_app`, a tool added for the web front (see
-  [Changes to the desktop projects](#changes-to-the-desktop-projects)). Everything that changes the model is
-  recorded in the command history exactly as the desktop dialog would record it, so Undo, Regenerate, the session
-  journal and `.ghp` files behave the same.
-* **The 3D view is server-rendered.** The worker's VTK viewport is sized to the browser canvas and draws PNG
-  frames. Every contour, symbol, legend, annotation, section view and highlight therefore looks as it does on the
-  desktop. The browser sends what the mouse did (rotate, pan, zoom about the pointer). Moves that arrive while a
-  frame is being drawn are merged into the next request, so the view keeps up with the mouse. A click asks the
-  native picker for the point under the pixel, which becomes a `pmx.create.selection_by_pick(...)` call.
-* **Generic, complete forms.** The create, edit and tool dialogs are built from `describe_api`, which reads the
-  Python API itself: every collection's `add_*` and `replace_*` call, with defaults, allowed values, examples and
-  selection pickers. A new API call on the desktop side appears in the web front without web changes.
+The three workspaces are three ways of looking at the same model. The **workspace box** at the top left switches
+between them and says what each one is for:
+
+![The workspace card: Geometry, FE Model and Results, each with what it is for](docs/images/web-workspace-card.png)
+
+| Word you will see | What it means |
+|---|---|
+| **Geometry** | The shape of the part, from a CAD program |
+| **Mesh** | The same shape cut into thousands of small, simple pieces the computer can calculate |
+| **Boundary condition (BC)** | How the part is held, for example "bolted down here" |
+| **Load** | What acts on the part, for example a force, a pressure or gravity |
+| **Step** | One situation to calculate, for example "the hook is loaded" |
+| **Solver (CalculiX)** | The program that does the math. It comes with the server |
+| **Results** | The answer: movement, stress, temperature and more, as colors, charts and numbers |
+| **Session** | One open model with its own engine on the server |
+| **Workspace files** | Your folder on the server |
+
+### Signing in
+
+```mermaid
+flowchart TD
+    S(["Open the address<br/>in your browser"]) --> K{"Still signed in<br/>from last time?"}
+    K -- "Yes" --> O(["Your work opens"])
+    K -- "No" --> H{"Do you have<br/>an account?"}
+    H -- "Yes" --> F["<b>Sign in</b><br/>email and password"]
+    H -- "No" --> C{"Is there a<br/>Create account tab?"}
+    C -- "Yes" --> N["<b>Create account</b><br/>name, email, password"]
+    C -- "No" --> A["Ask the administrator<br/>for an account"]
+    N --> T{"Accepted?"}
+    F --> T
+    T -- "Yes" --> O
+    T -- "Confirm your email first" --> E["Open the link in the email,<br/>then sign in"]
+    E --> F
+    T -- "No" --> X["A message says what is wrong,<br/>beside the field"]
+    X --> H
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class F,N,E step
+    class K,H,C,T ask
+    class S,O good
+    class X,A stop
+```
+
+![The sign-in page, with the Sign in and Create account tabs](docs/images/web-signin.png)
+
+### Can I close the browser?
+
+Yes. Your model keeps running on the server.
+
+```mermaid
+flowchart LR
+    A["<b>You close the browser</b><br/>or the internet fails"] --> B["<b>The session goes on</b><br/>a running calculation continues"]
+    B --> C{"Back within<br/>2 hours?"}
+    C -- "Yes" --> D(["Everything is<br/>as you left it"])
+    C -- "No" --> E{"Is an analysis<br/>still running?"}
+    E -- "Yes" --> B
+    E -- "No" --> F["<b>Unsaved work is saved</b><br/>to the autosave folder,<br/>then the session closes"]
+    F --> G(["Open the saved<br/>file next time"])
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class A,B,F step
+    class C,E ask
+    class D,G good
+```
+
+The 2 hours are the default; the administrator can change them.
+
+### What goes in and what comes out
+
+```mermaid
+flowchart LR
+    I1["<b>3D drawings</b><br/>STEP, IGES, BREP, STL"] --> APP
+    I2["<b>Ready-made meshes</b><br/>INP, UNV, VOL"] --> APP
+    I3["<b>Saved models</b><br/>.ghp, .ghpm, .pmx"] --> APP
+    I4["<b>Finished results</b><br/>FRD, ODB, OpenFOAM"] --> APP
+    APP(["Gearhead Mech Pro Web"])
+    APP --> O1["<b>Your saved model</b><br/>.ghp, opens on the desktop too"]
+    APP --> O2["<b>Pictures, charts and tables</b><br/>for a report"]
+    APP --> O3["<b>Exports</b><br/>geometry, mesh, solver input"]
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class I1,I2,I3,I4 step
+    class APP ask
+    class O1,O2,O3 good
+```
+
+### Web or desktop?
+
+| | Web edition | Desktop edition |
+|---|---|---|
+| **Install something?** | No, only a browser | Yes, on each Windows computer |
+| **Runs on** | Any computer that can open the page | Windows 10 or 11 |
+| **Where files are** | In your folder on the server | On your computer |
+| **Who does the math** | The server | Your computer |
+| **Same models and results** | Yes | Yes |
+| **Python and AI assistants** | Yes | Yes |
+| **A few extra interactive tools** | See [Desktop-only for now](#feature-coverage) | Yes |
 
 ---
 
-## What is in this repository
+## What is new
 
-This repository is a copy of the Gearhead Mech Pro repository (all projects, history, vendored binaries) with the web
-edition added:
+### Version 1.1.0 (December 2026): in step with the desktop
 
-| Path | What it is |
-|---|---|
-| [`GearheadMechPro.Web/`](GearheadMechPro.Web/) | **New.** The ASP.NET Core host and the browser front (`wwwroot/`) |
-| [`GearheadMechPro.Web.Tests/`](GearheadMechPro.Web.Tests/) | **New.** xUnit v3 tests of the host (path containment, hashing, Python literals, settings, tool answers) |
-| [`deploy/`](deploy/) | **New.** Packaging, Windows service install/uninstall, software OpenGL, production settings example |
-| [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | **New.** Windows container image of a packaged release |
-| [`docs/images/`](docs/images/) | **New.** Screenshots used by this README |
-| [`global.json`](global.json) | **New.** Opts `dotnet test` into Microsoft.Testing.Platform (xUnit v3); does not pin the SDK |
-| `GearheadMechPro/Forms/FrmMain.Web.cs`, `Controller.Web.cs`, `Rpc/RpcOutputLog.cs`, `Rpc/RpcMethods/RpcWebMethod.cs` | **New.** The worker side of the web front: the `web_app` automation tool |
-| `GearheadMechPro/`, `CaeGlobals/`, `CaeMesh/`, `CaeModel/`, `CaeResults/`, `CaeJob/`, `APIs/`, `vtkControl/`, `vtkNative/`, … | The desktop application and its engine, see [README.Desktop.md](README.Desktop.md) |
-| [`README.Desktop.md`](README.Desktop.md), [`BUILD_AND_PUBLISH.md`](BUILD_AND_PUBLISH.md) | The documentation of the desktop application and its build |
+The web edition now has everything the desktop edition gained between December 21 and 25, 2026.
 
-Both new projects are in `GearheadMechPro.sln` (x64, Debug and Release), so one build makes the desktop application,
-the worker and the web host.
+| Desktop change | In the web edition | What it means for you |
+|---|---|---|
+| **Sign-in window** with *Sign in* and *Create account*, *Keep me signed in* | A new sign-in page with both tabs, a password strength meter and messages beside the fields | People can create their own account, when the administrator allows it |
+| **Online accounts (Supabase)** with a local copy | The same accounts, with the copy kept on the server | One account for the desktop and the web |
+| **Account chip** and *Sign Out* | At the right of the header: initials, name, email and the kind of account | You always see who is signed in |
+| **Workspace card** | The box at the left of the ribbon | Says what each workspace is for |
+| **About window** | *Help → About* | Version, sponsors, contributors and license |
+| **Light header**, new **logo and icons** | The same in the light and the dark mode | Both editions look alike |
+| **View buttons float** over the 3D view | A floating bar at the right of the 3D view. The axes and the status block stay clear of it | More room for the model |
+| ***Color by* and *Symbols*** with the result controls | One tool bar under the ribbon that wraps when it is narrow | The lists are always in sight |
+| **Small windows**: *More tabs*, lower output, legend that fits | The same, down to a tablet-sized window | Nothing is cut off |
+| **CalculiX is found by itself**, meshing goes on when Windows blocks `GmshCaller.exe`, locked log files | In the engine of every session | Fewer failed runs |
+| **Files of former versions** (up to 3.1.4) open | In the engine of every session | Old models keep working |
+
+Repaired on the way, in the web edition only:
+
+* a click in the 3D view selected the place mirrored top to bottom, not the one under the pointer;
+* the 3D view did not always reach the height of the browser window;
+* messages covered the *Run* button of the Python console, and the status bar showed a text meant for AI agents;
+* *Help → About* and *Guide* now open without a session;
+* a command that fails says why in words: a file that cannot be read, a name that is not allowed, an analysis that is
+  already running. Before, some showed a technical line, some nothing, and a failed import was reported as done;
+* the solver output beside a finished analysis ends with its final status.
 
 ---
 
-## Feature coverage
+## Using the web application
 
-The web edition offers everything the desktop application offers through its Python API and its automation server,
-plus the viewport, the Edit commands and the view toggles the `web_app` tool adds. In practice that is the whole
-modelling, meshing, analysis and results workflow:
+![Results: von Mises stress of a CalculiX run, with the legend, the status block and the max label](docs/images/web-results.png)
 
-| Desktop | Web edition |
+### Screen layout
+
+```mermaid
+flowchart TB
+    H["<b>Header</b>: File, Save, Undo, Redo, light or dark, the open file, the session, your account"]
+    subgraph RIB["Ribbon"]
+        direction LR
+        W["<b>Workspace box</b><br/>Geometry, FE Model, Results"] --- T["<b>Tabs and commands</b><br/>from left to right in the order you need them"]
+    end
+    B["<b>Tool bar</b>: what the results show, <i>Color by</i>, <i>Symbols</i>"]
+    subgraph MID[" "]
+        direction LR
+        L["<b>Model tree</b><br/>everything in the model"] --- V["<b>3D view</b><br/>with the floating view buttons"] --- P["<b>Properties</b><br/>of what you selected"]
+    end
+    O["<b>Panels</b>: Output, Python Console, Script Editor, History, Analyses, Files"]
+    S["<b>Status bar</b>: ready or working, last message, units"]
+    H --- RIB --- B --- MID --- O --- S
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class H,W,T,B,L,P,O,S step
+    class V good
+```
+
+| Area | What it does |
 |---|---|
-| **File** - New, Open, Import, Save, Save As (`.ghp`, `.ghpm`, `.pmx`) | File menu and Ctrl+S / Ctrl+O, with a file dialog over the user's workspace (upload, folders) |
-| File - Export (CalculiX/Abaqus `.inp`, model, geometry, mesh, 3MF, deformed results, parameters `.pmp`) | File - Export, Analysis - Input File, Results - Export |
-| File - Export - Python session journal | File menu, History tab, Script Editor *Load session journal* |
-| **Edit** - Undo, Redo, Edit History, Regenerate (All / Pre / Analysis / Post) | Header buttons, Ctrl+Z / Ctrl+Y, History tab, Regenerate dialog |
-| **View** - standard views, zoom to fit, rotate/pan/zoom, capture viewport | Viewport toolbar, mouse, double click; Capture downloads a PNG (2× magnification) |
-| View - edges (wireframe, element, model, none), nodes, part/node/element/edge/surface IDs and names | Viewport *Display ▾* menu |
-| View - Color by (face orientation, mesh type, element quality, parts, materials, sections, thicknesses), Symbols | Viewport *Display ▾* menu |
-| View - section view, exploded view, annotations, show/hide/invert parts | *Section* dialog (point, normal, offset slider), View tab, tree context menu |
-| **Geometry** - transform, compound/sub-parts, repair, defeature, split solid/face/periodic, offset/delete/fuse faces, shell↔solid, flip normals, STL tools, colors and transparency | Geometry tab, tree context menu |
-| **Mesh** - mesh setup items (Netgen, Gmsh tetra/shell/transfinite/sweep, Mmg, QuadWild, local sizes…), create mesh, boundary layer, remesh, thicken shell, element order, split mesh, node and element edits, update nodal coordinates | Mesh tab, with selection picking in the 3D view |
-| **Model** - node sets, element sets, surfaces, reference points, coordinate systems, parameters, model properties, CalculiX keywords, tree groups | Model and Edit tabs, tree context menu (*New group…*) |
-| **Property / Interaction / Distribution / Amplitude / Initial Condition / Step** - every item type with create, edit, duplicate, rename, delete, activate | Tabs of the same names; edit by double click; regions by pick, by existing set or *Whole model* |
-| **Analysis** - create, check, run, monitor, kill, open results | Analysis tab and the Analyses panel (live solver output while it runs) |
-| **Results** - field and component, increment, undeformed/deformed/contours/vectors/tensors, deformation scale, undeformed overlay, legend range, min/max labels | The results bar under the viewport |
-| Results - animation | *Animate*: mode-shape (harmonic scale) or increments; frames drawn by the session, played in the browser, downloadable |
-| Results - history outputs and their chart, result field outputs, transformations of results | Tree, properties, *XY Plot* (chart + table + CSV export), API dialogs |
-| **Tools** - Settings, Python script editor, Python console, Automation Server | Tools - Settings (per user, for new sessions), Script Editor and Console tabs, *Automation Server* (the per-session `/mcp` URL) |
-| Batch mode, scripts with `--script`, regeneration with `-r` | The REST API and `/mcp`, and the desktop launchers, which are unchanged |
+| **Header bar** | **File** menu, Save, Undo, Redo, the light/dark switch (☾/☀), the open document (with `*` for unsaved changes), the **session selector**, **+ Session**, and the **account** with its initials (settings, sessions, sign out) |
+| **Workspace box** | *Geometry*, *FE Model*, *Results*: the three trees and views of the desktop. A click shows a card with what each is for; choosing one opens its ribbon tab. The box follows the session (meshing switches to *FE Model*, opening results to *Results*), and is locked while a command runs |
+| **Ribbon** | One tab per desktop menu: Edit, View, Geometry, Mesh, Model, Property, Interaction, Distribution, Amplitude, Initial Condition, Step, Analysis, Results, Tools, Help. The caption under a group (*Material ⌄*) lists all its commands. Tabs that do not fit are behind the arrow at the right end (*More tabs*) |
+| **Model tree** | The tree of the current view with the user's groups. Click: properties. Double click: edit. Right click: Create, Edit, Duplicate, Rename, Delete, Activate/Deactivate, Hide/Show/Color (parts), Run/Check/Kill/Results (analyses), *All commands…* |
+| **3D view** | Drawn by the session. Drag to rotate, right-drag or Shift-drag to pan, wheel to zoom about the pointer, double click to zoom to fit. The **floating bar** at its right has Fit, the standard views, Select, Display (edges, nodes, labels, parts), Section, Capture and Redraw |
+| **Tool bar** | *Color by* and *Symbols* in every workspace. With results also: Field, component, increment, plot type, deformation scale and factor, undeformed overlay, legend range (Set / Auto), Min/Max labels, **Animate**, **XY Plot** |
+| **Properties** | The values of the selected item (read from the API), an **Edit…** button, and the item's own commands (a job's `run`, a part's `get_bounding_box`, a field's `get_data`…) |
+| **Panels** | *Output* (imports, meshers, solver: the desktop's output window), *Python Console*, *Script Editor*, *History*, *Analyses* (with the live solver output), *Files* |
+| **Status bar** | Ready/busy state, the last message, unit system, model space, number of commands |
 
-**Desktop-only for now.** A few interactive desktop tools are neither in the Python API nor in `web_app`, and so
-are not in the web edition: the interactive *Query* tool (the API's `get_nodal_value`, `get_nodal_coordinates` and
-history outputs give the same numbers), the *Advisor* wizard, the *Transformation* dialog for symmetry expansion of
-results, AVI export of animations (the web edition downloads the frames), the follower view, dragging of
-annotations, and clipboard copy. They are all still in the desktop application, which is unchanged. The way to add one
-to the web edition is described in [Development guide](#adding-a-desktop-command-to-the-web-edition).
+### Dialogs
+
+Every create, edit and tool command opens the **API dialog** for its collection. It lists the calls (*Create*:
+`add_*`, *Edit*: `replace_*`, *Other*), and the selected call shows its description, an example and one field per
+argument:
+
+* text fields for names, drop-downs for arguments with fixed values (`ThreeD`, `MM_TON_S_C`, `Surface`…) and for
+  booleans, and Python expressions for numbers and lists;
+* **Pick…** on a `Selection`/`Region` argument: pick in the 3D view (see below);
+  **Region…** offers the existing node sets, element sets, surfaces, reference points and parts, and *Whole model*;
+* **Point** on a coordinate argument picks a point on the model;
+* **Create…** on a material property, friction, damping, step control or split tool argument builds it with
+  `pmx.create`.
+
+The dialog shows the exact Python call it will run. **Run** records it in the command history. **Copy to console**
+puts it in the Python console instead. In an edit dialog the fields show the item's current values as `keep: …`, and
+only what you fill in is changed.
+
+![The API dialog: materials.add with its arguments and the call it will run](docs/images/web-api-dialog.png)
+
+### Selecting in the 3D view
+
+**Pick…** (or *Select* on the floating bar) opens the pick bar under the view. The dialog that asked steps aside until
+you finish:
+
+* choose what to select (*nodes, elements, surfaces, edges, parts, geometry…*) and *by* what (*Node, Surface,
+  SurfaceAngle, GeometrySurface, Part…*), with an angle for the *…Angle* modes;
+* **click** adds what is under the pointer, **Ctrl+click** removes it, and **drag** selects by area (left to right:
+  completely inside; right to left: touching);
+* the selection is highlighted live in the session's own highlight colors. **Preview** reports the count, the parts
+  and the bounding box;
+* **Use selection** writes it into the dialog as `pmx.create.selection_by_pick(...)` / `.add_by_pick(...)` /
+  `selection_by_area(...)`. These are point and frustum picks, not ID lists, so they survive remeshing, as on the
+  desktop.
+
+![A surface picked in the 3D view and highlighted by the session](docs/images/web-pick.png)
+
+### Files and workspaces
+
+Every user has a **workspace**: the work directory of all their sessions. Analyses write their `.inp`, `.frd` and
+`.dat` there, and the File dialogs browse it. The *Files* tab uploads (button or drag and drop), downloads, views
+text files (`.inp`, `.dat`, `.py`, `.log`…), renames, deletes and makes folders. A file's action button opens,
+imports or opens results according to its type. Sample models are copied to `Models/` the first time a user starts a
+session.
+
+### Sessions
+
+A session is one model in one worker process. A user may have several (up to
+`Gearhead:Limits:MaxSessionsPerUser`) and switch between them with the header selector. A session survives closing
+the browser: come back later and it is still there. A session unused for `IdleTimeoutMinutes` is saved to
+`autosave/` in the workspace and closed, unless an analysis is running. Administrators see and can close everyone's
+sessions (account → *Sessions…*).
+
+### Settings
+
+*Tools → Settings* edits the `settings.json` sections of the desktop (*Graphics, Colors, Widgets, Geometry and
+meshing, Pre-processing, Post-processing, Annotations, Navigation, General, Solver*) for the user's **new**
+sessions. The server always decides the CalculiX executable, the work directory and the automation endpoint.
+
+### Keyboard
+
+| Keys | Action |
+|---|---|
+| Ctrl+S / Ctrl+O | Save / Open |
+| Ctrl+Z / Ctrl+Y | Undo / Redo (outside text fields) |
+| Enter / Shift+Enter / ↑ ↓ | Console: run / new line / recall |
+| Tab | Script editor: indent |
+| Esc | Close the dialog or menu |
+
+![Dark mode](docs/images/web-dark.png)
 
 ---
 
@@ -177,105 +391,15 @@ Open <http://localhost:5080>, choose **Start a session**, then **File → Import
 The host finds the worker by itself (`..\GearheadMechPro\bin\x64\Release` or `Debug`). To use another build, set
 `Gearhead:Workers:ExecutablePath`.
 
-To try the production sign-in locally, run without `ASPNETCORE_ENVIRONMENT=Development` and add a user (see
-[Users, sign-in and API keys](#users-sign-in-and-api-keys)).
-
-**Tests**
+To try the sign-in page, run without `ASPNETCORE_ENVIRONMENT=Development` and let people create accounts:
 
 ```powershell
-dotnet test --project GearheadMechPro.Web.Tests\GearheadMechPro.Web.Tests.csproj
+$env:ASPNETCORE_ENVIRONMENT = "Production"
+$env:Authentication__AllowRegistration = "true"
+dotnet run --no-launch-profile --urls http://localhost:5080
 ```
 
----
-
-## Using the web application
-
-![Results: von Mises stress of a CalculiX run, with the desktop's legend, status block and max label, and the results bar](docs/images/web-results.png)
-
-### Screen layout
-
-| Area | What it does |
-|---|---|
-| **Header bar** | **File** menu, Save, Undo, Redo, the light/dark switch (☾/☀), the open document (with `*` for unsaved changes), the **session selector**, **+ Session**, and the user menu (settings, sessions, sign out) |
-| **Workspace box** | *Geometry*, *FE Model*, *Results*: the three trees and views of the desktop, kept in step with the session (meshing switches to *FE Model*, opening results to *Results*) |
-| **Ribbon** | One tab per desktop menu: Edit, View, Geometry, Mesh, Model, Property, Interaction, Distribution, Amplitude, Initial Condition, Step, Analysis, Results, Tools, Help. The caption under a group (*Material ⌄*) lists all its commands |
-| **Model tree** | The tree of the current view with the user's groups. Click: properties. Double click: edit. Right click: Create, Edit, Duplicate, Rename, Delete, Activate/Deactivate, Hide/Show/Color (parts), Run/Check/Kill/Results (analyses), *All commands…* |
-| **3D view** | Drawn by the session. Drag to rotate, right-drag or Shift-drag to pan, wheel to zoom about the pointer, double click to zoom to fit. Toolbar: standard views, Fit, Redraw, Select, **Display ▾**, **Section**, Capture |
-| **Results bar** | Field, component, increment, plot type, deformation scale and factor, undeformed overlay, legend range (Set / Auto), Min/Max labels, **Animate**, **XY Plot** |
-| **Properties** | The values of the selected item (read from the API), an **Edit…** button, and the item's own commands (a job's `run`, a part's `get_bounding_box`, a field's `get_data`…) |
-| **Panels** | *Output* (imports, meshers, solver: the desktop's output window), *Python Console*, *Script Editor*, *History*, *Analyses* (with the live solver output), *Files* |
-| **Status bar** | Ready/busy state, the last message, unit system, model space, number of commands |
-
-### Dialogs
-
-Every create, edit and tool command opens the **API dialog** for its collection. It lists the calls (*Create*:
-`add_*`, *Edit*: `replace_*`, *Other*), and the selected call shows its description, an example and one field per
-argument:
-
-* text fields for names, drop-downs for arguments with fixed values (`ThreeD`, `MM_TON_S_C`, `Surface`…) and for
-  booleans, and Python expressions for numbers and lists;
-* **Pick…** on a `Selection`/`Region` argument: pick in the 3D view (see below);
-  **Region…** offers the existing node sets, element sets, surfaces, reference points and parts, and *Whole model*;
-* **Point** on a coordinate argument picks a point on the model;
-* **Create…** on a material property, friction, damping, step control or split tool argument builds it with
-  `pmx.create`.
-
-The dialog shows the exact Python call it will run. **Run** records it in the command history. **Copy to console**
-puts it in the Python console instead. In an edit dialog the fields show the item's current values as `keep: …`, and
-only what you fill in is changed.
-
-![The API dialog: materials.add with its arguments and the call it will run](docs/images/web-api-dialog.png)
-
-### Selecting in the 3D view
-
-**Pick…** (or **Select** on the toolbar) opens the pick bar under the view. The dialog that asked steps aside until
-you finish:
-
-* choose what to select (*nodes, elements, surfaces, edges, parts, geometry…*) and *by* what (*Node, Surface,
-  SurfaceAngle, GeometrySurface, Part…*), with an angle for the *…Angle* modes;
-* **click** adds what is under the pointer, **Ctrl+click** removes it, and **drag** selects by area (left to right:
-  completely inside; right to left: touching);
-* the selection is highlighted live in the session's own highlight colors. **Preview** reports the count, the parts
-  and the bounding box;
-* **Use selection** writes it into the dialog as `pmx.create.selection_by_pick(...)` / `.add_by_pick(...)` /
-  `selection_by_area(...)`. These are point and frustum picks, not ID lists, so they survive remeshing, as on the
-  desktop.
-
-![A surface picked in the 3D view and highlighted by the session](docs/images/web-pick.png)
-
-### Files and workspaces
-
-Every user has a **workspace**: the work directory of all their sessions. Analyses write their `.inp`, `.frd` and
-`.dat` there, and the File dialogs browse it. The *Files* tab uploads (button or drag and drop), downloads, views
-text files (`.inp`, `.dat`, `.py`, `.log`…), renames, deletes and makes folders. A file's action button opens,
-imports or opens results according to its type. Sample models are copied to `Models/` the first time a user starts a
-session.
-
-### Sessions
-
-A session is one model in one worker process. A user may have several (up to
-`Gearhead:Limits:MaxSessionsPerUser`) and switch between them with the header selector. A session survives closing
-the browser: come back later and it is still there. A session unused for `IdleTimeoutMinutes` is saved to
-`autosave/` in the workspace and closed, unless an analysis is running. Administrators see and can close everyone's
-sessions (user menu → *Sessions…*).
-
-### Settings
-
-*Tools → Settings* edits the `settings.json` sections of the desktop (*Graphics, Colors, Widgets, Geometry and
-meshing, Pre-processing, Post-processing, Annotations, Navigation, General, Solver*) for the user's **new**
-sessions. The server always decides the CalculiX executable, the work directory and the automation endpoint.
-
-### Keyboard
-
-| Keys | Action |
-|---|---|
-| Ctrl+S / Ctrl+O | Save / Open |
-| Ctrl+Z / Ctrl+Y | Undo / Redo (outside text fields) |
-| Enter / Shift+Enter / ↑ ↓ | Console: run / new line / recall |
-| Tab | Script editor: indent |
-| Esc | Close the dialog or menu |
-
-![Dark mode](docs/images/web-dark.png)
+The tests are described under [Testing](#testing).
 
 ---
 
@@ -319,6 +443,21 @@ example.
 | `Limits:IdleTimeoutMinutes` | 120 | Closes unused sessions (0 = never). Development sets 0 |
 | `Limits:AutosaveOnIdleClose` | true | Saves `autosave/<session>-<time>.ghp` before closing an idle session with unsaved changes |
 
+### `Authentication`
+
+The modes, users and keys are explained in [Users, sign-in and API keys](#users-sign-in-and-api-keys).
+
+| Key | Default | Meaning |
+|---|---|---|
+| `Mode` | `Local` | `Local`, `Windows`, `OpenIdConnect` or `None` |
+| `Users`, `Administrators`, `ApiKeys` | [] | Users of the configuration, who sees every session, keys for scripts |
+| `CookieExpirationHours` | 12 | How long a sign-in lasts without activity |
+| `AllowRegistration` | false | Shows *Create account* on the sign-in page. Off by default, because every account can run Python on this server |
+| `AllowedEmailDomains` | [] | Email domains that may create accounts and sign in, for example `["contoso.com"]`. Empty allows all |
+| `Supabase:Url`, `Supabase:AnonKey` | *(empty)* | The Supabase project of the online accounts. Empty uses `supabase.json` beside the host or the variables `GEARHEAD_SUPABASE_URL` and `GEARHEAD_SUPABASE_ANON_KEY`, as the desktop does; without any, accounts are kept on this server only |
+| `Supabase:TimeoutSeconds` | 8 | How long to wait for Supabase before a sign-in uses the copy on this server |
+| `SignInAttemptsPerMinute` | 30 | Sign-ins and registrations accepted per client address and minute. 0 = no limit |
+
 ### Hosting
 
 | Key | Default | Meaning |
@@ -340,7 +479,7 @@ solving, and 1–4 GB of memory for typical models (meshing and CalculiX of larg
 
 | Mode | For | Notes |
 |---|---|---|
-| `Local` *(default)* | small teams, on premise | Users in `Authentication:Users` with PBKDF2-SHA256 password hashes (210,000 iterations). Sign-in page `/login.html`, sliding cookie |
+| `Local` *(default)* | teams of any size | The sign-in page. Users of the configuration (`Authentication:Users`) and, by email, the [accounts people create](#accounts-people-create) |
 | `Windows` | Active Directory domains | Kerberos/NTLM (Negotiate). Behind IIS, enable *Windows Authentication* on the site |
 | `OpenIdConnect` | Microsoft Entra ID, Keycloak, Okta, Auth0, ADFS | Authorization code flow with PKCE. Redirect URI `https://<host>/signin-oidc` |
 | `None` | one person on a workstation | Every request is `AnonymousUser`. Never expose it to a network: anyone who reaches it runs Python on the server |
@@ -377,73 +516,63 @@ solving, and 1–4 GB of memory for typical models (meshing and CalculiX of larg
   `RoleClaim: "roles"` to make administrators. The workspace folder of a user is derived from `NameClaim`
   (`preferred_username`).
 
----
+### Accounts people create
 
-## REST API
+In mode `Local`, a person can also sign in with an **account**: an email and a password. The rules are those of the
+desktop application; the web host compiles the same source files (`GearheadMechPro/Accounts`).
 
-All routes need a signed-in user or an API key. Changing requests made with a cookie need the header
-`X-Gearhead-Request: 1` (CSRF protection; API-key requests do not). Errors are `{ "error": "…" }` with a meaningful
-status: 400 invalid, 403 not yours, 404 unknown, 409 busy or the Python failed, 410 the session's worker ended,
-429 too many sessions, 504 the worker did not answer.
-
-| Method and route | Purpose |
-|---|---|
-| `GET /healthz` | Health (anonymous): worker found, data root writable, session count |
-| `GET /api/info`, `GET /api/me` | Server information; who you are |
-| `POST /api/account/login`, `POST /api/account/logout` | Local sign-in (`{ userName, password, rememberMe }`) |
-| `GET /account/login`, `GET /account/logout` | OpenID Connect sign-in and sign-out |
-| `GET/PUT/DELETE /api/settings` | Your settings for new sessions |
-| `GET /api/sessions` · `POST /api/sessions` `{ name }` | List · start a session (waits until its worker answers) |
-| `GET/PATCH/DELETE /api/sessions/{id}` | Read · rename · close |
-| `POST /api/sessions/{id}/tools/{tool}` | Any worker tool with its MCP arguments: `run_python`, `eval_expression`, `describe_api`, `get_status`, `read_model`, `read_topology`, `get_history`, `run_job`, `get_job`, `get_call`, `cancel_call`, `screenshot`, `get_guide`, `web_app` |
-| `GET /api/sessions/{id}/tree` | The three model trees, results fields/steps/increments, analyses |
-| `POST /api/sessions/{id}/inspect` `{ path, members }` | Values of an API object (properties and `get_value` names) |
-| `POST /api/sessions/{id}/render` | Camera move + frame: `{ width, height, camera, orientation, zoom_to_fit, azimuth, elevation, roll, pan_x, pan_y, zoom, zoom_x, zoom_y }` → `image/png` with `X-Viewport-Width/Height` and `X-Camera` headers |
-| `POST /api/sessions/{id}/pick` | `{ x, y }` → part, point, direction; `{ x, y, x2, y2 }` → frustum planes |
-| `POST /api/sessions/{id}/edit/{undo\|redo\|regenerate}` | Edit menu (`{ regenerate_type: All\|PreProcess\|Analysis\|PostProcess }`) |
-| `GET /api/sessions/{id}/state`, `GET /api/sessions/{id}/output?since=n` | Undo/redo texts, idle state; output window lines |
-| `POST /api/sessions/{id}/files/{command}` `{ path, discardChanges }` | `open`, `import`, `import_materials`, `save`, `export_calculix`, `export_abaqus`, `export_3mf`, `export_model`, `open_results`, `update_nodal_coordinates` with a workspace path |
-| `GET /api/sessions/{id}/capture?magnification=2&transparent=false` | Viewport PNG download |
-| `GET /api/sessions/{id}/journal` · `/log` · `/mcp-config` | Python session journal · worker log · MCP client configuration |
-| `GET /api/files?path=` · `GET /api/files/usage` | List a workspace folder · used storage and quota |
-| `GET /api/files/download?path=` · `GET/PUT /api/files/text` | Download (range requests) · read/write a text file |
-| `POST /api/files/upload?path=` (multipart) · `POST /api/files/folder` · `/move` · `/copy` · `DELETE /api/files?path=` | Manage files |
-
-Example: build, solve and read back a model from a script.
-
-```powershell
-$h = @{ Authorization = "Bearer ghk_..." }
-$s = Invoke-RestMethod https://gearhead.example.com/api/sessions -Method Post -Headers $h -Body '{"name":"batch"}' -ContentType application/json
-$py = @'
-pmx.new_model('ThreeD', 'MM_TON_S_C', discard_changes=True)
-pmx.import_file(pmx.work_directory + r'\Models\Bearing_bracket.STEP')
-print(pmx.model.mesh.generate(pmx.model.geometry.parts.get_names()))
-'@
-Invoke-RestMethod "https://gearhead.example.com/api/sessions/$($s.id)/tools/run_python" -Method Post -Headers $h `
-    -Body (@{ source = $py; timeout = 600 } | ConvertTo-Json) -ContentType application/json
+```mermaid
+flowchart TD
+    A["Email and password"] --> U{"A user of the<br/>configuration?"}
+    U -- "Yes" --> P["Checked against<br/>the configuration"]
+    U -- "No" --> D{"Email domain<br/>allowed?"}
+    D -- "No" --> X["Refused"]
+    D -- "Yes" --> S{"Supabase set up<br/>and reachable?"}
+    S -- "Yes" --> R["Supabase decides;<br/>the server keeps a copy"]
+    S -- "No" --> L["The copy on<br/>this server decides"]
+    P --> OK(["Signed in, with a<br/>workspace of their own"])
+    R --> OK
+    L --> OK
+    P -. "wrong password" .-> X
+    R -. "wrong password" .-> X
+    L -. "wrong password" .-> X
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class A,P,R,L step
+    class U,D,S ask
+    class OK good
+    class X stop
 ```
 
----
+Turn it on in `appsettings.json`:
 
-## MCP endpoint for AI agents
-
-Every session exposes the desktop's automation server at **`/mcp/{session-id}`** (MCP streamable HTTP, JSON-RPC over
-POST). An agent such as Claude Code drives the very session the user sees in the browser. The tree, the view and the
-history update while it works, and the user can undo what it did. The agent skill in
-[AgentSkill/gearheadmechpro/SKILL.md](AgentSkill/gearheadmechpro/SKILL.md) applies unchanged.
-
-*Tools → Automation Server* in the web front shows the URL and a ready-made configuration:
-
-```bash
-claude mcp add --transport http gearheadmechpro https://gearhead.example.com/mcp/<session-id> \
-  --header "Authorization: Bearer ghk_..."
+```json
+"Authentication": {
+  "Mode": "Local",
+  "AllowRegistration": true,
+  "AllowedEmailDomains": [ "contoso.com" ],
+  "Supabase": { "Url": "https://abcd1234.supabase.co", "AnonKey": "eyJ..." }
+}
 ```
 
-The worker's own endpoint listens on `127.0.0.1` only, rejects requests with an `Origin` header, and needs a token
-that never leaves the host. The proxy adds the server's sign-in (an API key) and the ownership check, and accepts
-only `Content-Type: application/json` (which every MCP client sends). All tools are
-available, including `web_app`: `render`, `pick`, `undo`, `redo`, `regenerate`, `state`, `output`, `view_items`,
-`click`, `combo`, `section` and `section_off`.
+* **Without Supabase**, accounts are kept in `accounts.json` in the data root: email, name, and a salted
+  PBKDF2-SHA256 hash of the password with 600,000 iterations, never the password.
+* **With Supabase**, the account works in the desktop application too. When Supabase cannot be reached, people who
+  signed in on this server before still can. **New accounts are refused until it is back**: otherwise anyone could claim
+  the email of a colleague during an outage. This is the one rule that differs from the desktop.
+* **Every account of the Supabase project can sign in here**, also one made in the desktop application, whether or not
+  `AllowRegistration` is on. Set `AllowedEmailDomains`, and keep *Confirm email* on in Supabase, or an email address
+  proves nothing. The log warns when no domain is set.
+* **Reserved names**: nobody can register the name of a configured user, an administrator, an API key's user or the
+  anonymous user.
+* **Guessing passwords** is slowed down twice: 5 wrong passwords lock an account of this server for 30 seconds, and
+  `SignInAttemptsPerMinute` limits each address.
+* **Keep me signed in** keeps the cookie after the browser closes. Signing out of the web does not sign out the desktop.
+* **Not there yet**, as on the desktop: a forgotten password cannot be reset from the page. In Supabase, use its
+  dashboard; for an account of this server, stop the host, remove the entry from `accounts.json` and let the person
+  create it again. The files of the person stay, as the workspace depends on the email only.
 
 ---
 
@@ -582,9 +711,13 @@ accordingly:
 * **Run the host as a dedicated low-privilege account** (the service script's virtual account), never as
   LocalSystem or an administrator. Give it access only to its folder and `DataRoot`.
 * **Separate tenants** that must not see each other's data with separate installations (VMs or containers), not
-  separate user accounts on one host: Python in one worker can read files the host account can read.
+  separate user accounts on one host: Python in one worker can read files the host account can read, which includes other
+  workspaces and `accounts.json` (hashes, no passwords).
 * **Limit resources** with `MaxSessions`, `MaxSessionsPerUser`, `MemoryLimitMegabytes`, `QuotaMegabytes` and
   `IdleTimeoutMinutes`.
+* **Know who can create an account.** An account runs Python on the server. Leave `AllowRegistration` off, or combine it
+  with `AllowedEmailDomains` and confirmed emails (Supabase). Without Supabase nobody checks that an email belongs to
+  the person, so use registration without it on an internal network only.
 * **Always use TLS** outside a workstation, and `Local` with strong passwords, `Windows` or `OpenIdConnect` sign-in.
   `None` is refused by nothing but a warning in the log, so do not use it on a network.
 
@@ -599,8 +732,10 @@ What the host enforces:
   `/mcp` accepts only JSON bodies (CSRF: neither can be sent cross-site without a CORS preflight, which is never granted).
   Responses carry a strict Content-Security-Policy (`script-src 'self'`), `X-Content-Type-Options`,
   `X-Frame-Options` and `Referrer-Policy`. The front never inserts model names as HTML.
-* Passwords: PBKDF2-SHA256, 210,000 iterations, 128-bit salt, constant-time comparison, delayed failure answers.
+* Sign-in and registration are limited per client address, and accounts lock for 30 seconds after 5 wrong passwords.
+* Passwords: PBKDF2-SHA256, 210,000 iterations (users of the configuration) or 600,000 (accounts), 128-bit salt, constant-time comparison, delayed failure answers.
   API keys: 256-bit random, stored as SHA-256.
+* Supabase session tokens are dropped right after the sign-in. The host keeps only its own cookie.
 * Workers are in Windows job objects: they and their child processes end with the host and obey the memory limit.
 
 ---
@@ -611,7 +746,8 @@ What the host enforces:
 * **Logs:** the host logs to the console, or to the Windows Event Log (*Application*) as a service. Each session
   writes the worker's output to `App_Data\sessions\<id>\worker.log` (also under *Tools → Session Log*). The
   *Output* panel shows the session's messages, and the Analyses panel the solver's.
-* **Data:** back up `DataRoot`. Session folders are temporary; the workspaces under `users\` are the users' files.
+* **Data:** back up `DataRoot`. Session folders are temporary; the workspaces under `users\` are the users' files,
+  and `accounts.json` holds the accounts of this server.
 
 | Symptom | Cause and fix |
 |---|---|
@@ -620,9 +756,230 @@ What the host enforces:
 | The 3D view stays empty or the worker ends at start in a service, IIS or a container | No OpenGL 3.2: install the software OpenGL |
 | IIS: sessions vanish after a while | The application pool recycled or idled: Idle Time-out 0, AlwaysRunning, no periodic recycle |
 | IIS: workers cannot start, `%LOCALAPPDATA%` errors | Load User Profile = True on the application pool |
+| There is no *Create account* tab | `Authentication:AllowRegistration` is off, or `Mode` is not `Local` |
+| *"The account server cannot be reached, so no account can be created now"* | Supabase is configured but does not answer: check its address and the network of the server |
+| *"Too many attempts"* | Wait 30 seconds (one account) or a minute (one address). Behind a proxy without `ForwardedHeaders`, all users share one address: configure it |
 | *"busy"* answers | The session is meshing, solving or running a long Python call. The view updates when it is free; long calls are collected automatically |
 | Uploads fail at 30 MB behind IIS | Request filtering: the release's `web.config` allows 2 GB, but a parent site may override it |
 | Imports refuse with *"There is no model to import into"* | Only via the raw API: set the unit system first (`pmx.new_model`). The browser asks for it |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph CLIENTS["Clients"]
+        direction TB
+        BR["<b>Browser</b><br/>wwwroot: HTML and JavaScript,<br/>no build step"]
+        AI["<b>AI agent or script</b><br/>API key"]
+    end
+    subgraph HOST["GearheadMechPro.Web, ASP.NET Core 10"]
+        direction TB
+        AUTH["<b>Sign-in</b><br/>Local, Windows,<br/>OpenID Connect, API keys"]
+        SM["<b>SessionManager</b><br/>one worker per session,<br/>limits, idle reaper"]
+        WS["<b>WorkspaceStore</b><br/>files per user"]
+        AUTH --> SM
+        AUTH --> WS
+    end
+    subgraph WORKERS["Workers: GearheadMechPro.com -g No --rpc On"]
+        direction TB
+        W1["<b>Session 1</b><br/>127.0.0.1:18700"]
+        W2["<b>Session 2</b><br/>127.0.0.1:18701"]
+    end
+    TOOLS["<b>Started by the worker</b><br/>Netgen, Gmsh, Mmg,<br/>QuadWild, CalculiX"]
+    SUPA["<b>Supabase</b><br/>online accounts, optional"]
+    BR -- "HTTPS /api" --> AUTH
+    AI -- "HTTPS /api and /mcp" --> AUTH
+    SM -- "MCP over loopback,<br/>token per session" --> W1
+    SM --> W2
+    W1 --> TOOLS
+    AUTH -. "optional" .-> SUPA
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class BR,AI,AUTH,SM,WS step
+    class W1,W2 ask
+    class TOOLS,SUPA good
+```
+
+| | |
+|---|---|
+| **Server** | ASP.NET Core 10 (`GearheadMechPro.Web`), self-hosted (Kestrel), as a Windows service, under IIS or in a Windows container |
+| **Engine** | One `GearheadMechPro.com -g No --rpc On` worker per session, reached over its loopback MCP endpoint |
+| **Browser** | A dependency-free HTML/JavaScript front (no build step), with the Gearhead light and dark themes |
+| **Sign-in** | Users of the configuration and accounts (Supabase or on this server), Windows (Kerberos/NTLM), OpenID Connect (Microsoft Entra ID, Keycloak, Okta…), or none for a workstation |
+| **Automation** | REST API with API keys, and the desktop's MCP automation server, proxied per session at `/mcp/{session}` for AI agents |
+| **Files** | `.ghp`, `.ghpm`, `.pmx`, `.pmh`, STEP, IGES, BREP, STL, UNV, `.inp`, `.frd`, `.foam`, `.odb`… exactly as on the desktop |
+
+What happens when you turn the model with the mouse:
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant H as Web host
+    participant W as Worker (your session)
+    B->>H: the mouse moved 40 pixels (render)
+    H->>H: signed in? owner of the session?
+    H->>W: web_app render: size, camera move
+    W->>W: draw the frame with VTK
+    W-->>H: PNG and the camera
+    H-->>B: PNG
+    Note over B: Moves made meanwhile are added up<br/>and go out with the next request
+```
+
+* **One process per session.** `SessionManager` starts the desktop launcher without a window (`-g No`), with its
+  automation server on a free loopback port, a fresh random access token, a per-session `settings.json` and the user's
+  workspace as its work directory (`-w`). A crash, a runaway mesher or a 40 GB model affects that session only, and
+  every Windows job object takes the worker and the processes it starts (meshers, CalculiX) down with the host.
+* **The engine is the desktop engine.** The host never links the CAE libraries. It calls the worker's MCP tools:
+  `run_python` and `eval_expression` for the Python API, `describe_api`, `get_history`, `run_job`, `get_job`,
+  `screenshot`, and `web_app`, a tool added for the web front (see
+  [Keeping web and desktop in sync](#keeping-web-and-desktop-in-sync)). Everything that changes the model is
+  recorded in the command history exactly as the desktop dialog would record it, so Undo, Regenerate, the session
+  journal and `.ghp` files behave the same.
+* **The 3D view is server-rendered.** The worker's VTK viewport is sized to the browser canvas and draws PNG
+  frames. Every contour, symbol, legend, annotation, section view and highlight therefore looks as it does on the
+  desktop. The browser sends what the mouse did (rotate, pan, zoom about the pointer). Moves that arrive while a
+  frame is being drawn are merged into the next request, so the view keeps up with the mouse. A click asks the
+  native picker for the point under the pixel, which becomes a `pmx.create.selection_by_pick(...)` call.
+* **Generic, complete forms.** The create, edit and tool dialogs are built from `describe_api`, which reads the
+  Python API itself: every collection's `add_*` and `replace_*` call, with defaults, allowed values, examples and
+  selection pickers. A new API call on the desktop side appears in the web front without web changes.
+
+---
+
+## What is in this repository
+
+This repository is a copy of the Gearhead Mech Pro repository (all projects, history, vendored binaries) with the web
+edition added:
+
+| Path | What it is |
+|---|---|
+| [`GearheadMechPro.Web/`](GearheadMechPro.Web/) | **New.** The ASP.NET Core host and the browser front (`wwwroot/`) |
+| [`GearheadMechPro.Web.Tests/`](GearheadMechPro.Web.Tests/) | **New.** xUnit v3 tests of the host, see [Testing](#testing) |
+| [`deploy/`](deploy/) | **New.** Packaging, Windows service install/uninstall, software OpenGL, production settings example |
+| [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | **New.** Windows container image of a packaged release |
+| [`docs/images/`](docs/images/) | **New.** Screenshots used by this README |
+| [`docs/testing/`](docs/testing/) | The test documents (Excel) of the web and the desktop edition |
+| [`docs/user-guide/`](docs/user-guide/) | The user guide of the desktop application (PDF) |
+| [`global.json`](global.json) | **New.** Opts `dotnet test` into Microsoft.Testing.Platform (xUnit v3); does not pin the SDK |
+| `GearheadMechPro/Forms/FrmMain.Web.cs`, `Controller.Web.cs`, `Rpc/RpcOutputLog.cs`, `Rpc/RpcMethods/RpcWebMethod.cs` | **New.** The worker side of the web front: the `web_app` automation tool |
+| `GearheadMechPro/Accounts/` | The account rules of the desktop, compiled into the web host as well |
+| `GearheadMechPro/`, `CaeGlobals/`, `CaeMesh/`, `CaeModel/`, `CaeResults/`, `CaeJob/`, `APIs/`, `vtkControl/`, `vtkNative/`, … | The desktop application and its engine, see [README.Desktop.md](README.Desktop.md) |
+| [`README.Desktop.md`](README.Desktop.md), [`BUILD_AND_PUBLISH.md`](BUILD_AND_PUBLISH.md) | The documentation of the desktop application and its build |
+
+Both new projects are in `GearheadMechPro.sln` (x64, Debug and Release), so one build makes the desktop application,
+the worker and the web host.
+
+---
+
+## Feature coverage
+
+The web edition offers everything the desktop application offers through its Python API and its automation server,
+plus the viewport, the Edit commands and the view toggles the `web_app` tool adds. In practice that is the whole
+modelling, meshing, analysis and results workflow:
+
+| Desktop | Web edition |
+|---|---|
+| **File** - New, Open, Import, Save, Save As (`.ghp`, `.ghpm`, `.pmx`) | File menu and Ctrl+S / Ctrl+O, with a file dialog over the user's workspace (upload, folders) |
+| File - Export (CalculiX/Abaqus `.inp`, model, geometry, mesh, 3MF, deformed results, parameters `.pmp`) | File - Export, Analysis - Input File, Results - Export |
+| File - Export - Python session journal | File menu, History tab, Script Editor *Load session journal* |
+| **Edit** - Undo, Redo, Edit History, Regenerate (All / Pre / Analysis / Post) | Header buttons, Ctrl+Z / Ctrl+Y, History tab, Regenerate dialog |
+| **View** - standard views, zoom to fit, rotate/pan/zoom, capture viewport | Floating bar, mouse, double click; Capture downloads a PNG (2× magnification) |
+| View - edges (wireframe, element, model, none), nodes, part/node/element/edge/surface IDs and names | The *Display* button (◑) of the floating bar |
+| View - Color by (face orientation, mesh type, element quality, parts, materials, sections, thicknesses), Symbols | The tool bar under the ribbon |
+| View - section view, exploded view, annotations, show/hide/invert parts | *Section* dialog (point, normal, offset slider), View tab, tree context menu |
+| **Geometry** - transform, compound/sub-parts, repair, defeature, split solid/face/periodic, offset/delete/fuse faces, shell↔solid, flip normals, STL tools, colors and transparency | Geometry tab, tree context menu |
+| **Mesh** - mesh setup items (Netgen, Gmsh tetra/shell/transfinite/sweep, Mmg, QuadWild, local sizes…), create mesh, boundary layer, remesh, thicken shell, element order, split mesh, node and element edits, update nodal coordinates | Mesh tab, with selection picking in the 3D view |
+| **Model** - node sets, element sets, surfaces, reference points, coordinate systems, parameters, model properties, CalculiX keywords, tree groups | Model and Edit tabs, tree context menu (*New group…*) |
+| **Property / Interaction / Distribution / Amplitude / Initial Condition / Step** - every item type with create, edit, duplicate, rename, delete, activate | Tabs of the same names; edit by double click; regions by pick, by existing set or *Whole model* |
+| **Analysis** - create, check, run, monitor, kill, open results | Analysis tab and the Analyses panel (live solver output while it runs) |
+| **Results** - field and component, increment, undeformed/deformed/contours/vectors/tensors, deformation scale, undeformed overlay, legend range, min/max labels | The tool bar under the ribbon |
+| Results - animation | *Animate*: mode-shape (harmonic scale) or increments; frames drawn by the session, played in the browser, downloadable |
+| Results - history outputs and their chart, result field outputs, transformations of results | Tree, properties, *XY Plot* (chart + table + CSV export), API dialogs |
+| **Tools** - Settings, Python script editor, Python console, Automation Server | Tools - Settings (per user, for new sessions), Script Editor and Console tabs, *Automation Server* (the per-session `/mcp` URL) |
+| **Account** - Sign in, Create account, Keep me signed in, Sign Out | The sign-in page and the account menu |
+| **Help** - About | *Help → About* |
+| Batch mode, scripts with `--script`, regeneration with `-r` | The REST API and `/mcp`, and the desktop launchers, which are unchanged |
+
+**Desktop-only for now.** A few interactive desktop tools are neither in the Python API nor in `web_app`, and so
+are not in the web edition: the interactive *Query* tool (the API's `get_nodal_value`, `get_nodal_coordinates` and
+history outputs give the same numbers), the *Advisor* wizard, the *Transformation* dialog for symmetry expansion of
+results, AVI export of animations (the web edition downloads the frames), the follower view, dragging of
+annotations, and clipboard copy. They are all still in the desktop application, which is unchanged. The way to add one
+to the web edition is described in [Development guide](#adding-a-desktop-command-to-the-web-edition).
+
+---
+
+## REST API
+
+All routes need a signed-in user or an API key. Changing requests made with a cookie need the header
+`X-Gearhead-Request: 1` (CSRF protection; API-key requests do not). Errors are `{ "error": "…" }` with a meaningful
+status (sign-in and registration add the `field` that is wrong): 400 invalid, 403 not yours, 404 unknown, 409 busy or the Python failed, 410 the session's worker ended,
+429 too many sessions or sign-ins, 504 the worker did not answer.
+
+| Method and route | Purpose |
+|---|---|
+| `GET /healthz` | Health (anonymous): worker found, data root writable, session count |
+| `GET /api/info` | Anonymous: product, version, sign-in mode, `registrationEnabled`, `onlineAccounts`, `minPasswordLength`, upload limit |
+| `GET /api/me` | Who you are: `userName`, `displayName`, `email`, `initials`, `accountStatus`, `isAdministrator`, `canSignOut` |
+| `POST /api/account/login`, `POST /api/account/logout` | Local sign-in (`{ userName, password, rememberMe }`; the user name or the email) |
+| `POST /api/account/register` | `{ fullName, email, password, rememberMe }`: 200 signed in, 202 with `message` when the email must be confirmed first, 400, or 403 when registration is off |
+| `GET /account/login`, `GET /account/logout` | OpenID Connect sign-in and sign-out |
+| `GET/PUT/DELETE /api/settings` | Your settings for new sessions |
+| `GET /api/sessions` · `POST /api/sessions` `{ name }` | List · start a session (waits until its worker answers) |
+| `GET/PATCH/DELETE /api/sessions/{id}` | Read · rename · close |
+| `POST /api/sessions/{id}/tools/{tool}` | Any worker tool with its MCP arguments: `run_python`, `eval_expression`, `describe_api`, `get_status`, `read_model`, `read_topology`, `get_history`, `run_job`, `get_job`, `get_call`, `cancel_call`, `screenshot`, `get_guide`, `web_app` |
+| `GET /api/sessions/{id}/tree` | The three model trees, results fields/steps/increments, analyses |
+| `POST /api/sessions/{id}/inspect` `{ path, members }` | Values of an API object (properties and `get_value` names) |
+| `POST /api/sessions/{id}/render` | Camera move + frame: `{ width, height, right_overlay, camera, orientation, zoom_to_fit, azimuth, elevation, roll, pan_x, pan_y, zoom, zoom_x, zoom_y }` → `image/png` with `X-Viewport-Width/Height` and `X-Camera` headers. `right_overlay` is the width a tool bar of the client covers |
+| `POST /api/sessions/{id}/pick` | Pixels from the top left. `{ x, y }` → part, point, direction; `{ x, y, x2, y2 }` → frustum planes |
+| `POST /api/sessions/{id}/edit/{undo\|redo\|regenerate}` | Edit menu (`{ regenerate_type: All\|PreProcess\|Analysis\|PostProcess }`) |
+| `GET /api/sessions/{id}/state`, `GET /api/sessions/{id}/output?since=n` | Undo/redo texts, idle state; output window lines |
+| `POST /api/sessions/{id}/files/{command}` `{ path, discardChanges }` | `open`, `import`, `import_materials`, `save`, `export_calculix`, `export_abaqus`, `export_3mf`, `export_model`, `open_results`, `update_nodal_coordinates` with a workspace path |
+| `GET /api/sessions/{id}/capture?magnification=2&transparent=false` | Viewport PNG download |
+| `GET /api/sessions/{id}/journal` · `/log` · `/mcp-config` | Python session journal · worker log · MCP client configuration |
+| `GET /api/files?path=` · `GET /api/files/usage` | List a workspace folder · used storage and quota |
+| `GET /api/files/download?path=` · `GET/PUT /api/files/text` | Download (range requests) · read/write a text file |
+| `POST /api/files/upload?path=` (multipart) · `POST /api/files/folder` · `/move` · `/copy` · `DELETE /api/files?path=` | Manage files |
+
+Example: build, solve and read back a model from a script.
+
+```powershell
+$h = @{ Authorization = "Bearer ghk_..." }
+$s = Invoke-RestMethod https://gearhead.example.com/api/sessions -Method Post -Headers $h -Body '{"name":"batch"}' -ContentType application/json
+$py = @'
+pmx.new_model('ThreeD', 'MM_TON_S_C', discard_changes=True)
+pmx.import_file(pmx.work_directory + r'\Models\Bearing_bracket.STEP')
+print(pmx.model.mesh.generate(pmx.model.geometry.parts.get_names()))
+'@
+Invoke-RestMethod "https://gearhead.example.com/api/sessions/$($s.id)/tools/run_python" -Method Post -Headers $h `
+    -Body (@{ source = $py; timeout = 600 } | ConvertTo-Json) -ContentType application/json
+```
+
+---
+
+## MCP endpoint for AI agents
+
+Every session exposes the desktop's automation server at **`/mcp/{session-id}`** (MCP streamable HTTP, JSON-RPC over
+POST). An agent such as Claude Code drives the very session the user sees in the browser. The tree, the view and the
+history update while it works, and the user can undo what it did. The agent skill in
+[AgentSkill/gearheadmechpro/SKILL.md](AgentSkill/gearheadmechpro/SKILL.md) applies unchanged.
+
+*Tools → Automation Server* in the web front shows the URL and a ready-made configuration:
+
+```bash
+claude mcp add --transport http gearheadmechpro https://gearhead.example.com/mcp/<session-id> \
+  --header "Authorization: Bearer ghk_..."
+```
+
+The worker's own endpoint listens on `127.0.0.1` only, rejects requests with an `Origin` header, and needs a token
+that never leaves the host. The proxy adds the server's sign-in (an API key) and the ownership check, and accepts
+only `Content-Type: application/json` (which every MCP client sends). All tools are
+available, including `web_app`: `render`, `pick`, `undo`, `redo`, `regenerate`, `state`, `output`, `view_items`,
+`click`, `combo`, `section` and `section_off`.
 
 ---
 
@@ -634,16 +991,19 @@ What the host enforces:
 GearheadMechPro.Web/
   Program.cs                    host setup, CLI helpers (hash-password, new-api-key), security headers, pipeline
   Options/GearheadWebOptions.cs  the "Gearhead" configuration section
+  Accounts/                     WebAccountService (registration, email domains, reserved names), ServerAccountProvider
+                                (no new accounts while Supabase is down); the rules are GearheadMechPro/Accounts/*.cs
   Security/                     sign-in modes, API keys, CSRF, claims, user folder names, password/key hashing
   Sessions/                     SessionManager (start, limits, ports, ownership), WebSession, SessionReaper (idle, crash)
   Workers/                      WorkerProcess (launch, readiness, logs, stop), WindowsJobObject, McpWorkerClient,
                                 WorkerSettingsWriter, WorkerLocator, PythonLiteral, WebScripts (tree and inspect Python)
   Storage/WorkspaceStore.cs     per-user files with path containment, quota, sample provisioning
   Api/                          minimal API endpoints: sessions, files, account/settings, MCP proxy, error mapping
-  wwwroot/                      index.html, login.html, css/app.css, img/logo.svg,
+  wwwroot/                      index.html, login.html, css/app.css, img/logo.png, img/favicon.png,
                                 js/app.js (application), api.js (REST client), apiform.js (API dialogs),
                                 viewport.js (3D view and picking), tree.js, props.js, panels.js, ribbon.js,
-                                extras.js (display, section, animation, XY plot), util.js
+                                extras.js (display, section, animation, XY plot), workspace.js (the workspace
+                                card), about.js, login.js and accountrules.js (the sign-in page), util.js
 GearheadMechPro.Web.Tests/      xUnit v3
 ```
 
@@ -668,27 +1028,87 @@ A desktop command that has no Python API call is added to the `web_app` tool of 
 Prefer the Python API where possible: a model change made through it is recorded in the command history and
 replayed by Regenerate.
 
-### Tests and checks
+---
+
+## Testing
+
+There are two kinds of tests, and one workbook that lists them all:
+[**Gearhead_Mech_Pro_Web_Test_Document.xlsx**](docs/testing/Gearhead_Mech_Pro_Web_Test_Document.xlsx).
+
+| Kind | What it checks | Who runs it |
+|---|---|---|
+| **Unit tests** | Small parts of the code: password rules, sign-in decisions, file paths, the HTTP interface | Developers, with the commands below |
+| **Functional tests** | The application as a person uses it, step by step, with the expected result of each step | Anyone. No programming needed |
 
 ```powershell
-dotnet test --project GearheadMechPro.Web.Tests\GearheadMechPro.Web.Tests.csproj     # 48 tests
-& $msbuild GearheadMechPro.sln -restore -p:Configuration=Debug -p:Platform=x64 -m     # everything, incl. the schema check
+# 144 tests of the host. They start no worker and need no network
+dotnet test --project GearheadMechPro.Web.Tests\GearheadMechPro.Web.Tests.csproj
+
+# 8 tests of the page: the rules of the sign-in form and the error messages (Node.js 20 or newer, nothing to install)
+node --test GearheadMechPro.Web.Tests/js/accountrules.test.mjs GearheadMechPro.Web.Tests/js/errortext.test.mjs
+
+# everything, including the check of the file format
+& $msbuild GearheadMechPro.sln -restore -p:Configuration=Debug -p:Platform=x64 -m
 ```
 
-### Verified configurations
+The desktop application has a workbook of its own,
+[Gearhead_Mech_Pro_Test_Document.xlsx](docs/testing/Gearhead_Mech_Pro_Test_Document.xlsx). The tests of the engine
+through the Python API are in [`APIs/Python/Test_Scripts`](APIs/Python/Test_Scripts).
 
-These were exercised end to end while building the web edition: Development mode (no sign-in) and `Local` sign-in
-with API keys; cross-user isolation (403 on another user's session, files and `/mcp`); a full workflow in the browser
-(STEP import, Netgen mesh, material, section, step, BC and gravity load, CalculiX run, results with contours); picking
-and highlighting; undo/redo; the Display menu, section view, animation and XY plot; dark mode; the `/mcp` proxy with
-every tool; workers ending with a killed host (job objects); and `Publish-GearheadWeb.ps1`, whose output was started
-as a release (Production, `Local` sign-in, session, import, rendering, `/mcp`). Not yet exercised on a real deployment: the Windows service script, IIS,
-the container image, the software OpenGL, and `Windows`/`OpenIdConnect` sign-in. Check those on a staging server
-before production.
+### Verified, and not yet verified
+
+**Verified for version 1.1.0**, in Microsoft Edge against a server in Production mode on the same computer:
+
+- registration, sign-in and sign-out, the lock after wrong passwords, and closing an idle session with its autosave;
+- the layout in windows from 820 to 1920 pixels wide;
+- a whole analysis made with clicks only (STEP import, mesh, material, section, support, load, CalculiX, contours),
+  whose stress matches the hand calculation; a second one with a Gmsh mesh, whose reaction force matches the load;
+- selecting in the 3D view, section view, display menu, legend and animation;
+- saving and opening `.ghp` and `.pmx` models, files that cannot be read, stopping a running analysis;
+- isolation between users, API keys, `/mcp` and the limits.
+
+The workbook has the result of every test: 70 of the 102 functional tests are done, the others are marked *Not Run*.
+Its sheet *Findings* lists the problems that are still open.
+
+**Not yet exercised on a real deployment**: the Windows service script, IIS, the container image, the software OpenGL,
+`Windows` and `OpenIdConnect` sign-in, and accounts on a real Supabase project (its answers are simulated in the unit
+tests). Check those on a staging server before production.
 
 ---
 
-## Changes to the desktop projects
+## Keeping web and desktop in sync
+
+The desktop application is developed in `gearhead-pro-max`; this repository is a copy with the web edition added.
+A sync is a Git merge, so that Git knows what both sides share and the next one stays small.
+
+```mermaid
+flowchart LR
+    D["<b>gearhead-pro-max</b><br/>desktop changes"] --> M["<b>1. Merge</b><br/>into this repository"]
+    M --> E["<b>2. Engine</b><br/>comes along by itself:<br/>every session runs it"]
+    M --> S["<b>3. Screens</b><br/>new windows and layout<br/>are built for the browser"]
+    M --> A["<b>4. Account rules</b><br/>same source files,<br/>nothing to do"]
+    E --> T["<b>5. Test</b><br/>the workbook lists<br/>what to check"]
+    S --> T
+    A --> T
+    T --> OK(["Both editions<br/>are in step"])
+    classDef step fill:#D6EEF2,stroke:#2C8F98,color:#1C2229
+    classDef ask fill:#FFF1D6,stroke:#C98A1B,color:#1C2229
+    classDef good fill:#DDF2E0,stroke:#3E8E4E,color:#1C2229
+    classDef stop fill:#FBE0DD,stroke:#B9483B,color:#1C2229
+    class D,M,E,S,A,T step
+    class OK good
+```
+
+```powershell
+git fetch ../gearhead-pro-max <branch>
+git merge --no-ff FETCH_HEAD       # README.md and README.pdf: keep ours; the desktop README goes to README.Desktop.md
+```
+
+Then look through the new forms and controls of the desktop (`GearheadMechPro/Forms`, `UserControls`) for what the
+browser has to offer too, and give both editions the same version number (`AssemblyInfo.cs` and
+`GearheadMechPro.Web.csproj`).
+
+### What the web edition adds to the desktop projects
 
 The desktop application behaves as before. The web edition adds to the worker (`GearheadMechPro` project) only
 code that the automation server calls:
@@ -702,7 +1122,7 @@ code that the automation server calls:
 | `Rpc/RpcDispatcher.cs` | Registers `web` (serialized, UI thread where needed) and `webinfo` (answered while busy) |
 | `Rpc/RpcRequest.cs` | `GetDouble` and `GetDoubleArray` |
 | `Mcp/McpToolCatalog.cs` | The `web_app` tool |
-| `Forms/FrmMain.cs` | One line: output lines also go to `RpcOutputLog` |
+| `Forms/FrmMain.cs` | Output lines also go to `RpcOutputLog`; the floating view bar takes its width from the browser when there is one |
 
 The file formats (`.ghp`/`.ghpm`/`.pmx`, `settings.json`), the stored schema (`Schema_Snapshot.txt`), the Python API
 and the existing automation tools are unchanged.

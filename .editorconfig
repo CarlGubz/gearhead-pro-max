@@ -7,4 +7,6 @@ spelling_exclusion_path=.\exclusion.dic
 [*.xml]
 indent_size = 2
 
-
+# Compiled into the desktop application and, as it is, into the web host, which checks nullable references: these files have none
+[GearheadMechPro/Accounts/*.cs]
+generated_code = true

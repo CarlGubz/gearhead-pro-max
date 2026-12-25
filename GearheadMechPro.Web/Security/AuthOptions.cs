@@ -38,6 +38,34 @@ public sealed class AuthOptions
     public List<ApiKeyEntry> ApiKeys { get; set; } = new();
 
     public OidcOptions OpenIdConnect { get; set; } = new();
+
+    /// <summary>
+    /// Mode Local: shows "Create account" on the sign-in page. Off by default, because every account may run Python on
+    /// this server.
+    /// </summary>
+    public bool AllowRegistration { get; set; }
+
+    /// <summary>The email domains accounts may be created and signed in with, such as "contoso.com". Empty allows all.</summary>
+    public List<string> AllowedEmailDomains { get; set; } = new();
+
+    /// <summary>Mode Local: the Supabase project the accounts live in, the one of the desktop application.</summary>
+    public SupabaseOptions Supabase { get; set; } = new();
+
+    /// <summary>Sign-ins and registrations accepted per client address and minute. 0 for no limit.</summary>
+    public int SignInAttemptsPerMinute { get; set; } = 30;
+}
+
+/// <summary>
+/// Empty values are taken from what the desktop application reads: supabase.json beside the executable, or the
+/// environment variables GEARHEAD_SUPABASE_URL and GEARHEAD_SUPABASE_ANON_KEY.
+/// </summary>
+public sealed class SupabaseOptions
+{
+    public string Url { get; set; } = "";
+    /// <summary>The anon (publishable) key. Never the service_role key.</summary>
+    public string AnonKey { get; set; } = "";
+    /// <summary>How long Supabase may take before a sign-in uses the copy on this server. 0 keeps the default of 8.</summary>
+    public int TimeoutSeconds { get; set; }
 }
 
 public sealed class LocalUser

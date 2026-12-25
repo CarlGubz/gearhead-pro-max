@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gearhead Mech Pro</title>
-  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon.png" type="image/png">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
   <div id="app">
-    <!-- Header bar: logo, File, Save, Undo, Redo, light/dark, the document, the session and the user -->
+    <!-- Header bar: logo, File, Save, Undo, Redo, light/dark, the document, the session and the account -->
     <header id="header">
-      <div class="brand"><img src="img/logo.svg" alt=""> Gearhead Mech Pro <span class="web">Web</span></div>
+      <div class="brand"><img src="img/logo.png" alt=""> <span class="brand-text">Gearhead Mech Pro</span> <span class="web">Web</span></div>
       <button class="hbtn" id="fileMenuButton" title="File">File &#9662;</button>
       <button class="hbtn" id="saveButton" title="Save (Ctrl+S)">
         <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 1h10l3 3v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zm1 1v4h8V2H3zm2 7v5h6V9H5z"/></svg>
@@ -27,19 +27,30 @@
       <div class="spacer"></div>
       <select id="sessionSelect" title="Session"></select>
       <button class="hbtn" id="newSessionButton" title="Start a new session">+ Session</button>
-      <button class="hbtn" id="userButton" title="Account">&#128100; <span id="userName"></span></button>
+      <button class="hbtn account-chip hidden" id="accountButton" title="Account" aria-haspopup="menu">
+        <span class="disc" id="accountInitials"></span><span class="name" id="accountName"></span><span class="chevron">&#9662;</span>
+      </button>
     </header>
 
-    <!-- Workspace box and the ribbon tabs -->
-    <nav id="tabs">
-      <div class="workspace-box" id="workspaceBox">
-        <button data-view="geometry">Geometry</button>
-        <button data-view="femodel">FE Model</button>
-        <button data-view="results">Results</button>
-      </div>
-      <div class="ribbon-tabs" id="ribbonTabs"></div>
-    </nav>
-    <section id="ribbon"></section>
+    <!-- The workspace box, the ribbon tabs and the commands of the selected tab -->
+    <div id="ribbonArea">
+      <button id="workspaceBox" title="Switch workspace" aria-haspopup="menu">
+        <span class="wcaption">WORKSPACE</span>
+        <span class="wicon" id="workspaceIcon"></span>
+        <span class="wname"><span id="workspaceName"></span> <span class="chevron">&#9662;</span></span>
+      </button>
+      <nav id="tabs">
+        <div class="ribbon-tabs" id="ribbonTabs"></div>
+        <button class="icon-btn hidden" id="moreTabs" title="More tabs" aria-haspopup="menu">&#9662;</button>
+      </nav>
+      <section id="ribbon"></section>
+    </div>
+
+    <!-- Tool bars under the ribbon: the result controls, Color by and Symbols -->
+    <section id="toolBars">
+      <div id="resultBar" class="hidden"></div>
+      <div id="displayBar" class="hidden"></div>
+    </section>
 
     <!-- Model tree -->
     <aside id="treePanel" class="panel">
@@ -53,16 +64,16 @@
 
     <!-- 3D view, rendered by the session's own VTK viewport -->
     <main id="viewPanel" class="panel">
-      <div class="panel-head">
-        <div class="vtool" id="viewTools"></div>
-      </div>
-      <div id="viewport" tabindex="0" aria-label="3D view">
-        <img id="viewImage" alt="">
-        <div class="overlay hidden" id="viewOverlay"></div>
-        <div class="busy hidden" id="viewBusy"></div>
+      <div id="viewStage">
+        <div id="viewport" tabindex="0" aria-label="3D view">
+          <img id="viewImage" alt="">
+          <div class="overlay hidden" id="viewOverlay"></div>
+          <div class="busy hidden" id="viewBusy"></div>
+        </div>
+        <!-- The view tool bar floats over the right side of the 3D view -->
+        <div id="viewTools" role="toolbar" aria-label="View"></div>
       </div>
       <div id="pickBar" class="hidden"></div>
-      <div id="resultBar" class="hidden"></div>
       <div id="animationBar" class="hidden"></div>
     </main>
 
@@ -155,6 +166,7 @@ Up and Down recall earlier input.
     <footer id="status">
       <span><span class="dot" id="statusDot"></span><span id="statusState">Ready</span></span>
       <span class="grow" id="statusMessage"></span>
+      <span class="muted" id="statusHint">Drag: rotate &middot; Right or Shift drag: pan &middot; Wheel: zoom</span>
       <span id="statusUnits"></span>
       <span id="statusSpace"></span>
       <span id="statusCommands"></span>

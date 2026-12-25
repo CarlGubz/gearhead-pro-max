@@ -2,6 +2,7 @@
 // from pmx.model.tree (with the groups the user made) and from the collections of the API.
 
 import { el, clear, showMenu, prompt, confirmDialog, toast, py } from './util.js';
+import { errorText } from './api.js';
 import { openApiDialog } from './apiform.js';
 
 export class ModelTree {
@@ -215,7 +216,7 @@ export class ModelTree {
     const run = async (code, label) => {
       const result = await this.ctx.session.python(code);
       this.ctx.panels.echo(code, result);
-      if (result.failed) toast(result.error.trim().split('\n').pop(), 'error');
+      if (result.failed) toast(errorText(result.error), 'error');
       else { toast(label + ': done.'); this.ctx.afterModelChange(); }
     };
     const isPart = /parts$/.test(path);
@@ -265,7 +266,7 @@ export class ModelTree {
     const code = 'pmx.model.tree.add_group(' + py.str(view) + ', ' + py.str(branch.type) + ', ' + py.str(name) + step + ')';
     const result = await this.ctx.session.python(code);
     this.ctx.panels.echo(code, result);
-    if (result.failed) toast(result.error.trim().split('\n').pop(), 'error');
+    if (result.failed) toast(errorText(result.error), 'error');
     else this.ctx.afterModelChange();
   }
 }

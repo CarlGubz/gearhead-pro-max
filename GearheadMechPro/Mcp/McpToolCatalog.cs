@@ -290,7 +290,8 @@ namespace GearheadMechPro.Mcp
                 false));
             tools.Add(new McpTool("web_app", "Drive the viewport and the Edit menu",
                 "What the web front of Gearhead Mech Pro needs beyond the Python API, usable by any client. " +
-                "action 'render' sizes the viewport (width, height in pixels), moves the camera - camera (the " +
+                "action 'render' sizes the viewport (width, height in pixels; right_overlay is the width at its " +
+                "right that a tool bar of the client covers), moves the camera - camera (the " +
                 "10 values of pmx.view.get_parameters), orientation, zoom_to_fit, azimuth/elevation/roll in " +
                 "degrees, pan_x/pan_y in pixels, zoom as a factor about the pixel zoom_x/zoom_y - and writes a " +
                 "PNG of it unless render is false; it answers the file, the viewport size reached and the " +
@@ -311,6 +312,7 @@ namespace GearheadMechPro.Mcp
                               "\"section\", \"section_off\"], \"description\": \"What to do.\"}, " +
                               "\"width\": {\"type\": \"integer\", \"minimum\": 64, \"maximum\": 4096}, " +
                               "\"height\": {\"type\": \"integer\", \"minimum\": 64, \"maximum\": 4096}, " +
+                              "\"right_overlay\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 4096}, " +
                               "\"camera\": {\"type\": \"array\", \"items\": {\"type\": \"number\"}}, " +
                               "\"orientation\": {\"type\": \"string\", \"enum\": [\"Front\", \"Back\", " +
                               "\"Top\", \"Bottom\", \"Left\", \"Right\", \"Isometric\", " +

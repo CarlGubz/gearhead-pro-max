@@ -71,14 +71,14 @@ export class Session {
   // Python that must succeed: throws with the traceback when it failed
   async run(source, options) {
     const result = await this.python(source, options);
-    if (result.failed) throw new ApiError(lastLine(result.error) || 'The Python call failed.', 409, result);
+    if (result.failed) throw new ApiError(errorText(result.error) || 'The Python call failed.', 409, result);
     return result;
   }
 
   async eval(expression) {
     let result = await this.tool('eval_expression', { expression, timeout: 60 });
     while (result && result.running) result = await this.tool('get_call', { call_id: result.callId, timeout: 60 });
-    if (result.failed) throw new ApiError(lastLine(result.error) || 'The expression failed.', 409, result);
+    if (result.failed) throw new ApiError(errorText(result.error) || 'The expression failed.', 409, result);
     return result.value;
   }
 
@@ -112,8 +112,10 @@ export class Session {
   }
 }
 
-export function lastLine(text) {
-  if (!text) return '';
-  const lines = String(text).trim().split('\n').filter(l => l.trim().length > 0);
-  return lines.length ? lines[lines.length - 1] : '';
+// The message of a Python traceback for a person: without the call stack, which follows the message when the error
+// comes from the application itself, and without the name of the application's own exception types
+export function errorText(text) {
+  const lines = String(text || '').split(/\r?\n/).filter(l => l.trim() && !/^\s/.test(l) && !/^(Traceback|---)/.test(l));
+  const start = lines.findLastIndex(l => /^[\w.]*(Error|Exception|Interrupt|Exit|Warning)(:|$)/.test(l));
+  return lines.slice(Math.max(start, 0)).join(' ').replace(/^(PythonAPIException|(CaeGlobals|System)\.[\w.]*Exception): /, '');
 }

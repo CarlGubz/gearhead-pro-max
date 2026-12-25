@@ -3,6 +3,7 @@
 // session); a dialog of the desktop application is the API dialog of the same call here.
 
 import { el, clear, showMenu, toast, py } from './util.js';
+import { errorText } from './api.js';
 import { openApiDialog } from './apiform.js';
 
 export function buildRibbon(ctx) {
@@ -16,7 +17,7 @@ export function buildRibbon(ctx) {
     const result = await ctx.session?.python(code);
     if (!result) return;
     ctx.panels.echo(code, result);
-    if (result.failed) toast(result.error.trim().split('\n').pop(), 'error');
+    if (result.failed) toast(errorText(result.error), 'error');
     else { if (label) toast(label); ctx.afterModelChange(); after?.(); }
   };
   const view = (orientation) => () => ctx.viewport.request({ orientation });
@@ -198,30 +199,58 @@ export function buildRibbon(ctx) {
         B('Automation Server', '\u{1F916}', () => ctx.automationDialog()),
         B('Session Log', '\u2263', () => ctx.sessionLog())
       ] },
-      { caption: 'Workspace', buttons: [B('Files', '\u{1F4C1}', () => ctx.panels.showTab('files'))] }
+      { caption: 'Workspace', buttons: [{ ...B('Files', '\u{1F4C1}', () => ctx.panels.showTab('files')), always: true }] }
     ] },
     { name: 'Help', groups: [
       { caption: 'Help', buttons: [
-        B('Guide', '?', () => ctx.guideDialog()),
+        { ...B('Guide', '?', () => ctx.guideDialog()), always: true },
         B('Python API', 'pmx', () => ctx.apiExplorer()),
-        B('About', 'i', () => ctx.aboutDialog())
+        { ...B('About', 'i', () => ctx.aboutDialog()), always: true }
       ] }
     ] }
   ];
 }
 
+function selectTab(ctx, tabs, name) {
+  ctx.ribbonTab = name;
+  localStorage.setItem('gearhead.ribbon', name);
+  renderRibbon(ctx, tabs, name);
+}
+
+// A ribbon too narrow for all tabs lists the last ones, but never the selected one, in the drop down of a chevron
+export function layoutTabs(ctx, tabs, activeName) {
+  const nav = document.getElementById('tabs');
+  const more = document.getElementById('moreTabs');
+  const buttons = [...document.getElementById('ribbonTabs').children];
+  for (const button of buttons) button.classList.remove('hidden');
+  more.classList.add('hidden');
+  const fits = () => nav.scrollWidth <= nav.clientWidth;
+  if (fits()) return;
+  more.classList.remove('hidden');
+  const hidden = [];
+  for (const button of [...buttons].reverse()) {
+    if (fits()) break;
+    if (button.textContent === activeName) continue;
+    button.classList.add('hidden');
+    hidden.unshift(button.textContent);
+  }
+  more.onclick = () => showMenu(more, hidden.map(name => ({ label: name, action: () => selectTab(ctx, tabs, name) })));
+}
+
+// Without a session only the commands marked 'always' work
 export function renderRibbon(ctx, tabs, activeName) {
   const tabBar = clear(document.getElementById('ribbonTabs'));
   const ribbon = clear(document.getElementById('ribbon'));
   for (const tab of tabs) {
     tabBar.append(el('button', { class: tab.name === activeName ? 'active' : '', text: tab.name,
-                                 onclick: () => { ctx.ribbonTab = tab.name; localStorage.setItem('gearhead.ribbon', tab.name); renderRibbon(ctx, tabs, tab.name); } }));
+                                 onclick: () => selectTab(ctx, tabs, tab.name) }));
   }
+  layoutTabs(ctx, tabs, activeName);
   const tab = tabs.find(t => t.name === activeName) || tabs[0];
   for (const group of tab.groups) {
     const buttons = el('div', { class: 'rbuttons' });
     for (const button of group.buttons) {
-      const node = el('button', { class: 'rbtn', title: button.title || button.label, disabled: !ctx.session },
+      const node = el('button', { class: 'rbtn', title: button.title || button.label, disabled: !ctx.session && !button.always },
                       el('span', { class: 'ico', text: button.icon }), el('span', { text: button.label }));
       node.addEventListener('click', () => {
         try { button.action(); } catch (error) { toast(error.message, 'error'); }
@@ -229,7 +258,7 @@ export function renderRibbon(ctx, tabs, activeName) {
       buttons.append(node);
     }
     const caption = el('div', { class: 'rcaption', text: group.caption + ' \u2304', style: { cursor: 'pointer' } });
-    caption.addEventListener('click', () => showMenu(caption, group.buttons.map(b => ({ label: b.label, action: b.action, disabled: !ctx.session }))));
+    caption.addEventListener('click', () => showMenu(caption, group.buttons.map(b => ({ label: b.label, action: b.action, disabled: !ctx.session && !b.always }))));
     ribbon.append(el('div', { class: 'rgroup' }, buttons, caption));
   }
 }

@@ -1706,7 +1706,7 @@ namespace GearheadMechPro
                 Rectangle bounds = new Rectangle(view.Right - size.Width - margin, view.Top + margin, size.Width, size.Height);
                 if (tsViews.Bounds != bounds) tsViews.Bounds = bounds;
                 // The status block and the coordinate system stay clear of the tool bar
-                if (_vtk != null) _vtk.RightOverlayWidth = size.Width + margin;
+                if (_vtk != null) _vtk.RightOverlayWidth = _automationRightOverlayWidth ?? size.Width + margin;
             }
             finally
             {

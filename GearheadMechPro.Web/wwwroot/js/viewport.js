@@ -10,6 +10,8 @@ const ORIENTATIONS = [
   ['Front', 'F'], ['Back', 'Bk'], ['Top', 'T'], ['Bottom', 'Bo'], ['Left', 'L'], ['Right', 'R'],
   ['Isometric', 'Iso'], ['IsometricNegative', '-Iso'], ['Normal', 'N'], ['Vertical', 'V']
 ];
+// The size of the buttons of the floating view tool bar, its padding and its distance to the edge of the view
+const TOOL = { width: 31, height: 27, frame: 6, margin: 8 };
 const TARGETS = ['nodes', 'elements', 'surfaces', 'edges', 'parts', 'geometry', 'geometry_surfaces'];
 
 export class Viewport {
@@ -29,7 +31,10 @@ export class Viewport {
     this.lastUrl = null;
     this.pick = null;
     this.pointPick = null;
+    this.tools = document.getElementById('viewTools');
+    this.toolsWidth = 0;
     this.buildToolbar();
+    this.layoutTools();
     this.bindMouse();
     new ResizeObserver(() => this.onResize()).observe(this.host);
   }
@@ -48,25 +53,31 @@ export class Viewport {
   }
 
   buildToolbar() {
-    const bar = document.getElementById('viewTools');
-    const button = (label, title, action) => el('button', { class: 'icon-btn', text: label, title, onclick: action });
-    for (const [orientation, label] of ORIENTATIONS)
-      bar.append(button(label, orientation + ' view', () => this.request({ orientation })));
-    bar.append(el('span', { class: 'sep' }));
-    bar.append(button('\u2922 Fit', 'Zoom to fit (double click)', () => this.request({ zoom_to_fit: true })));
-    bar.append(button('\u21BB', 'Redraw', () => this.request({})));
-    bar.append(el('span', { class: 'sep' }));
-    bar.append(button('\u2316 Select', 'Pick in the 3D view and highlight the selection', () => this.startPick({ target: null, onDone: null })));
-    bar.append(button('\u25D1 Display \u25BE', 'Edges, nodes, labels, part visibility, Color by, Symbols', event => this.ctx.display(event.currentTarget)));
-    bar.append(button('\u2702 Section', 'Section view', () => this.ctx.section()));
-    bar.append(button('\u2399 Capture', 'Capture the viewport as a PNG', () => this.capture()));
-    bar.append(el('span', { class: 'sep' }));
-    bar.append(el('span', { class: 'muted', text: 'Drag: rotate \u00b7 Right/Shift drag: pan \u00b7 Wheel: zoom', style: { fontSize: '11px' } }));
+    const button = (label, title, action, kind = '') => this.tools.append(el('button', { class: 'icon-btn ' + kind, text: label, title, onclick: action }));
+    button('\u2922', 'Zoom to fit (double click)', () => this.request({ zoom_to_fit: true }), 'symbol');
+    ORIENTATIONS.forEach(([orientation, label], index) =>
+      button(label, orientation + ' view', () => this.request({ orientation }), index === 0 ? 'group' : ''));
+    button('\u2316', 'Select: pick in the 3D view and highlight the selection', () => this.startPick({ target: null, onDone: null }), 'symbol group');
+    button('\u25D1', 'Display: edges, nodes, labels, part visibility', event => this.ctx.display(event.currentTarget), 'symbol');
+    button('\u2702', 'Section view', () => this.ctx.section(), 'symbol');
+    button('\u2399', 'Capture the viewport as a PNG', () => this.capture(), 'symbol group');
+    button('\u21BB', 'Redraw', () => this.request({}), 'symbol');
+  }
+
+  // As few columns as the height of the view allows, each as low as it can be. The width goes to the session with the
+  // size of the picture, so that the coordinate system and the status block are drawn clear of the tool bar
+  layoutTools() {
+    const count = this.tools.childElementCount;
+    const available = Math.max(1, Math.floor((this.host.clientHeight - 2 * TOOL.margin - TOOL.frame) / TOOL.height));
+    const columns = Math.ceil(count / Math.min(count, available));
+    this.tools.style.gridTemplateRows = 'repeat(' + Math.ceil(count / columns) + ', ' + (TOOL.height - 1) + 'px)';
+    this.toolsWidth = columns * TOOL.width + TOOL.frame + TOOL.margin;
   }
 
   // ---- drawing ----
 
   onResize() {
+    this.layoutTools();
     clearTimeout(this.resizeTimer);
     this.resizeTimer = setTimeout(() => this.request({ size: true }), 150);
   }
@@ -104,7 +115,11 @@ export class Viewport {
     const args = {};
     const width = Math.max(64, Math.round(this.host.clientWidth));
     const height = Math.max(64, Math.round(this.host.clientHeight));
-    if (p.size || width !== this.width || height !== this.height) { args.width = width; args.height = height; }
+    if (p.size || width !== this.width || height !== this.height) {
+      args.width = width;
+      args.height = height;
+      args.right_overlay = this.toolsWidth;
+    }
     if (p.camera) args.camera = p.camera;
     if (p.orientation) args.orientation = p.orientation;
     if (p.zoom_to_fit) args.zoom_to_fit = true;
@@ -280,7 +295,7 @@ export class Viewport {
   }
 
   showPickBar(...children) {
-    clear(this.pickBar).append(...children);
+    clear(this.pickBar).append(...children.filter(child => child));
     this.pickBar.classList.remove('hidden');
   }
 
