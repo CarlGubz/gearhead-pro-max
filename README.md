@@ -7,7 +7,7 @@ loads, contact, CalculiX analyses, results, the Python API and the automation (M
 **In plain words:** you give it the 3D drawing of a part, tell it what the part is made of, how it is held and what
 pushes on it, and it shows you in color how the part bends and where it is stressed the most, before anything is built.
 
-Current version: **3.1.4** (December 2026). New here? Start with [How it works, in pictures](#how-it-works-in-pictures).
+Current version: **1.1.0** (December 2026). New here? Start with [How it works, in pictures](#how-it-works-in-pictures).
 
 | | |
 |---|---|

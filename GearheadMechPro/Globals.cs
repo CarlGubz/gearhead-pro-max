@@ -29,6 +29,11 @@ namespace GearheadMechPro
         // format was introduced under, so that existing files keep their version check and stay interchangeable with
         // other programs that read the same format. Do not change it.
         public static string FileFormatProgramName = "PrePoMax";
+        // The version of the model file format, written after the name above. It is not the version of the application: the
+        // readers choose the layout of the mesh and of the results by it (e.g. version >= 2_004_004), so a file written
+        // with a lower number is read as an old one and fails. It stays at the last version that was also the version of
+        // the application, as that version wrote it. Raise it, and never lower it, when the layout of the files changes.
+        public static string FileFormatVersionText = " v3.1.4 dev";
         // The version as " v3.0.3", " v3.0.3 dev" or " v3.0.3 RC1"
         public static string VersionText
         {
@@ -48,10 +53,10 @@ namespace GearheadMechPro
         }
         // The name and version written into the header of every model file (.ghp, .ghpm and .pmx) and compared with it on
         // open, e.g. "<format name> v3.0.3". The version is read as the second word, so the format name must stay a single
-        // word: see FileFormatProgramName
+        // word: see FileFormatProgramName and FileFormatVersionText
         public static string FileProgramName
         {
-            get { return FileFormatProgramName + VersionText; }
+            get { return FileFormatProgramName + FileFormatVersionText; }
         }
         // State names
         public static string ReadyText = "Ready";
