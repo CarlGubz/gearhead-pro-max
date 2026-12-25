@@ -314,7 +314,27 @@ namespace GearheadMechPro
             }
             else
             {
-                return _solver.WorkDirectoryForSettingsOnly;
+                string workDirectory = _solver.WorkDirectoryForSettingsOnly;
+                // A new installation has no work directory selected; without one the CAD import (.stp, .igs, .brep),
+                // meshing and the analyses cannot run, so a default folder is used until the user selects one
+                if (string.IsNullOrWhiteSpace(workDirectory)) workDirectory = GetDefaultWorkDirectory();
+                return workDirectory;
+            }
+        }
+        // %LOCALAPPDATA%\GearheadMechPro\Work, beside the sessions folder of the automation server; created when needed
+        public static string GetDefaultWorkDirectory()
+        {
+            try
+            {
+                string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                if (string.IsNullOrEmpty(root)) return null;
+                string workDirectory = Path.Combine(root, Rpc.RpcSessionInfoWriter.ApplicationFolderName, "Work");
+                Directory.CreateDirectory(workDirectory);
+                return workDirectory;
+            }
+            catch
+            {
+                return null;
             }
         }
         public void CheckWorkingDirectory()

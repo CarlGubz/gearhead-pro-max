@@ -30,6 +30,8 @@ namespace GearheadMechPro
         [PmxKey(7)] private bool _binaryResultsFile;
         [PmxKey(8)] private string _abaqusExe;
         [PmxKey(9)] private string _femasterExe;
+        // The CalculiX of the release, relative to the folder of the application
+        private const string BundledCalculixExe = @"#\Solver\ccx_dynamic.exe";
         public static string NonEnglishDirectoryWarning = "The selected work directory path contains non-English characters. " +
                                                           "Some program features might not work as expected.";
 
@@ -54,9 +56,21 @@ namespace GearheadMechPro
             get { return _numCPUs; }
             set { _numCPUs = Math.Max(1, value); }
         }
+        // With no CalculiX set, or one that no longer exists - settings copied from an older release folder - the
+        // CalculiX in the Solver folder of the release is used. It is not stored, so a moved, renamed or newer release
+        // folder uses its own.
         public string CalculixExe
         {
-            get { return Tools.GetGlobalPath(_calculixExe); }
+            get
+            {
+                string path = Tools.GetGlobalPath(_calculixExe);
+                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                {
+                    string bundled = Tools.GetGlobalPath(BundledCalculixExe);
+                    if (File.Exists(bundled)) return bundled;
+                }
+                return path;
+            }
             set { _calculixExe = SetExecutable(value, "CalculiX"); }
         }
         public SolverTypeEnum CalculixDefaultSolverType

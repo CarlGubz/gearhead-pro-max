@@ -514,3 +514,29 @@ not precompiled. Build with `-restore`, which downloads crossgen2, or turn it of
   license texts are already copied into the release by the build.
 * **Version.** `GearheadMechPro.com --version` prints the version the release was built with. Name the zip after it,
   for example `GearheadMechPro-3.1.0.0-win-x64.zip`.
+
+
+
+## Build Sequence
+
+# 1. Empty the Release folder
+$release = "GearheadMechPro\bin\x64\Release"
+if (Test-Path $release) { Get-ChildItem $release -Force | Remove-Item -Recurse -Force }
+
+# 2. Build self-contained (6–10 min; do NOT add -m)
+& $msbuild GearheadMechPro.sln -restore -p:Configuration=Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:SelfContained=true
+
+# 3. Copy to a publish folder and zip
+$publish = "$release\publish"
+$folder  = "$publish\win-x64"
+$zip     = "$publish\GearheadMechPro-win-x64.zip"
+if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
+$exclude = Join-Path (Resolve-Path $release).Path "publish"
+robocopy $release $folder /E /XD $exclude /NJH /NJS /NDL /NFL /NP | Out-Null
+foreach ($culture in "cs", "ko", "pl", "pt-BR", "zh-Hans", "zh-Hant") {
+    if (Test-Path "$folder\$culture") {
+        robocopy "$folder\$culture" "$folder\lib\$culture" /E /MOVE /NJH /NJS /NDL /NFL /NP | Out-Null
+    }
+}
+if (Test-Path "$folder\createdump.exe") { Move-Item "$folder\createdump.exe" "$folder\lib\createdump.exe" -Force }
+Compress-Archive -Path "$folder\*" -DestinationPath $zip -Force

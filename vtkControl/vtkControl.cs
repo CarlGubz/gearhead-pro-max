@@ -71,6 +71,11 @@ namespace vtkControl
         private int _arrowShaftResolution = 15;
         // Widgets
         private const int CoorSysWidgetMargin = 24;
+        private const int ResultWidgetMargin = 20;
+        private const double MinimumScalarBarFontScale = 0.6;
+        private int _rightOverlayWidth;
+        private int _statusBlockHomeLeft = int.MinValue;
+        private int _scalarBarFontSize;
         private const int ArrowWidgetPadding = 5;
         private vtkMaxCoorSysWidget _coorSysWidget;
         private vtkMaxScaleWidget _scaleWidget;
@@ -435,6 +440,22 @@ namespace vtkControl
         private void vtkControl_Resize(object sender, EventArgs e)
         {
             if (_coorSysWidget != null) ResetCoorSysWidgetPosition();
+        }
+        // The native view moves a widget with the corner its center is nearest to. In a low view the center of the legend
+        // lies in the lower half, and it then left the top of the view when the window was resized. The legend and the
+        // status block return to their corners instead, unless the user moved them away
+        protected override void OnResize(EventArgs e)
+        {
+            int previousWidth = _nativeHost == null ? 0 : _nativeHost.ClientSize.Width;
+            bool scalarBarAtHome = IsScalarBarAtHome();
+            bool statusBlockAtHome = IsStatusBlockAtHome(previousWidth);
+            //
+            base.OnResize(e);
+            //
+            if (Width <= 0 || Height <= 0) return;
+            FitScalarBarFont();
+            if (scalarBarAtHome) PlaceScalarBar();
+            if (statusBlockAtHome) PlaceStatusBlock();
         }
         private void vtkControl_Load(object sender, EventArgs e)
         {
@@ -2008,7 +2029,28 @@ namespace vtkControl
         {
             if (_coorSysWidget == null) return;
             //
-            _coorSysWidget.SetPosition(Width - _coorSysWidget.GetWidth() - CoorSysWidgetMargin, CoorSysWidgetMargin);
+            _coorSysWidget.SetPosition(Width - _coorSysWidget.GetWidth() - GetRightMargin(CoorSysWidgetMargin),
+                                       CoorSysWidgetMargin);
+        }
+        // The width at the right side of the view that a floating tool bar covers; the widgets at that side stay clear of it
+        public int RightOverlayWidth
+        {
+            get { return _rightOverlayWidth; }
+            set
+            {
+                value = Math.Max(0, value);
+                if (value == _rightOverlayWidth) return;
+                //
+                bool statusBlockAtHome = IsStatusBlockAtHome(Width);
+                _rightOverlayWidth = value;
+                ResetCoorSysWidgetPosition();
+                if (statusBlockAtHome) PlaceStatusBlock();
+                if (_nativeHost != null) _nativeHost.Invalidate();
+            }
+        }
+        private int GetRightMargin(int margin)
+        {
+            return _rightOverlayWidth == 0 ? margin : _rightOverlayWidth + margin / 2;
         }
         // Scale bar
         public void SetScaleWidgetVisibility(bool visibility)
@@ -2025,8 +2067,53 @@ namespace vtkControl
         // Scalar bar
         public void InitializeResultWidgetPositions()
         {
-            if (_nativeMirrorScalarBar != null) _nativeMirrorScalarBar.SetPosition(VtkNativeWidgetAnchor.TopLeft, 20, 20);
-            _statusBlockWidget.SetTopLeftPosition(Width - _statusBlockWidget.GetWidth() - 20, 20);
+            FitScalarBarFont();
+            PlaceScalarBar();
+            PlaceStatusBlock();
+        }
+        private void PlaceScalarBar()
+        {
+            if (_nativeMirrorScalarBar != null)
+                _nativeMirrorScalarBar.SetPosition(VtkNativeWidgetAnchor.TopLeft, ResultWidgetMargin, ResultWidgetMargin);
+        }
+        // A view lower than the legend and its margin moves it up, but never away from the left margin
+        private bool IsScalarBarAtHome()
+        {
+            if (_nativeMirrorScalarBar == null) return false;
+            Rectangle rectangle = _nativeMirrorScalarBar.GetRectangle();
+            return rectangle.X == ResultWidgetMargin && rectangle.Y >= 0 && rectangle.Y <= ResultWidgetMargin;
+        }
+        private void PlaceStatusBlock()
+        {
+            if (_statusBlockWidget == null) return;
+            _statusBlockHomeLeft = Math.Max(0, Width - _statusBlockWidget.GetWidth() - GetRightMargin(ResultWidgetMargin));
+            _statusBlockWidget.SetTopLeftPosition(_statusBlockHomeLeft, ResultWidgetMargin);
+        }
+        // At its place, or at the right edge a longer text pushed it from
+        private bool IsStatusBlockAtHome(int viewWidth)
+        {
+            if (_statusBlockWidget == null || _statusBlockHomeLeft == int.MinValue) return false;
+            Rectangle rectangle = _statusBlockWidget.GetRectangle();
+            return rectangle.Y >= 0 && rectangle.Y <= ResultWidgetMargin &&
+                   (Math.Abs(rectangle.X - _statusBlockHomeLeft) <= 1 || Math.Abs(rectangle.Right - viewWidth) <= 1);
+        }
+        // The boxes of the legend are as high as its text. A view lower than the legend shows it with a smaller font
+        private void FitScalarBarFont()
+        {
+            if (_nativeMirrorScalarBar == null) return;
+            int available = Height - 2 * ResultWidgetMargin;
+            if (_scalarBarFontSize == _textFontSize && _nativeMirrorScalarBar.GetRectangle().Height <= available) return;
+            //
+            int minimum = VtkNativeViewFont.ClampSize((int)Math.Round(MinimumScalarBarFontScale * _textFontSize));
+            int size = _textFontSize;
+            while (true)
+            {
+                _scalarBarFontSize = size;
+                _nativeMirrorScalarBar.SetTextStyle(VtkNativeTextStyle.CreateWidgetStyle(size));
+                int height = _nativeMirrorScalarBar.GetRectangle().Height;
+                if (height <= available || size <= minimum) return;
+                size = Math.Max(minimum, Math.Min(size - 1, size * Math.Max(0, available) / height));
+            }
         }
         public void SetScalarBarColorSpectrum(vtkMaxColorSpectrum colorSpectrum)
         {
@@ -2204,6 +2291,7 @@ namespace vtkControl
                                    int incrementNumber, int nodalDiameter)
         {
             if (_statusBlockWidget == null) return;
+            bool atHome = IsStatusBlockAtHome(Width);
             _statusBlockWidget.Name = name;
             _statusBlockWidget.AnalysisTime = analysisTimeOrFrequency;
             _statusBlockWidget.AnalysisTimeUnit = unit;
@@ -2217,6 +2305,8 @@ namespace vtkControl
             _statusBlockWidget.NodalDiameter = nodalDiameter;
             if (_drawStatusBlock) _statusBlockWidget.VisibilityOn();
             else _statusBlockWidget.VisibilityOff();
+            // The new text has another width
+            if (atHome) PlaceStatusBlock();
         }
         // General
         public void SetBackground(bool gradient, Color topColor, Color bottomColor, bool redraw)
@@ -3611,6 +3701,11 @@ namespace vtkControl
         {
             return _textFontSize;
         }
+        // Smaller than the font of the view when the view is too low for the legend
+        public int GetScalarBarFontSize()
+        {
+            return _scalarBarFontSize > 0 ? _scalarBarFontSize : _textFontSize;
+        }
         // The font of every text of the view: a family the view finds no files of falls back to VtkNativeViewFont
         public void SetTextFont(string familyName, int fontSize)
         {
@@ -3627,7 +3722,14 @@ namespace vtkControl
             _coorSysWidget.SetTextStyle(CreateTextStyle());
             foreach (vtkMaxTextWithArrowWidget arrowWidget in _arrowWidgets.Values)
                 arrowWidget.SetTextStyle(CreateTextStyle());
-            if (_nativeMirrorScalarBar != null) _nativeMirrorScalarBar.SetTextStyle(CreateTextStyle());
+            if (_nativeMirrorScalarBar != null)
+            {
+                bool scalarBarAtHome = IsScalarBarAtHome();
+                _nativeMirrorScalarBar.SetTextStyle(CreateTextStyle());
+                _scalarBarFontSize = _textFontSize;
+                FitScalarBarFont();
+                if (scalarBarAtHome) PlaceScalarBar();
+            }
             //
             RenderScene();
         }
@@ -4250,6 +4352,7 @@ namespace vtkControl
         {
             _nativeMirrorScalarBar = new VtkNativeScalarBar(_nativeMirror);
             _nativeMirrorScalarBar.SetTextStyle(CreateTextStyle());
+            _scalarBarFontSize = _textFontSize;
             MirrorScalarBarColorSpectrum(_colorSpectrum);
             _nativeMirrorScalarBar.CreateLookupTable(VtkNativeColorSpectrum.FromColorSpectrum(_colorSpectrum).GetColor,
                                                      _scalarBarRange[0], _scalarBarRange[1], _scalarBarRange[2],
@@ -4273,8 +4376,18 @@ namespace vtkControl
         {
             _scalarBarRange = new double[] { scalarRangeMin, scalarRangeMax, minUserValue, maxUserValue };
             if (_nativeMirrorScalarBar != null)
+            {
+                bool scalarBarAtHome = IsScalarBarAtHome();
+                int height = _nativeMirrorScalarBar.GetRectangle().Height;
                 _nativeMirrorScalarBar.CreateLookupTable(VtkNativeColorSpectrum.FromColorSpectrum(_colorSpectrum).GetColor,
                                                          scalarRangeMin, scalarRangeMax, minUserValue, maxUserValue);
+                // Another number of colors changes the height
+                if (_nativeMirrorScalarBar.GetRectangle().Height != height)
+                {
+                    FitScalarBarFont();
+                    if (scalarBarAtHome) PlaceScalarBar();
+                }
+            }
         }
         // SetScalarBarColorSpectrum takes the visibility and the colors of the added bands from its argument
         private void MirrorScalarBarColorSpectrum(vtkMaxColorSpectrum colorSpectrum)

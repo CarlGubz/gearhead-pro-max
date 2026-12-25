@@ -30,7 +30,7 @@ namespace GearheadMechPro.Rpc
     {
         // Variables                                                                                                                
         public const string ProtocolVersion = "1.0";
-        private const string ApplicationFolderName = "GearheadMechPro";
+        internal const string ApplicationFolderName = "GearheadMechPro";
         private const string SessionsFolderName = "sessions";
 
 

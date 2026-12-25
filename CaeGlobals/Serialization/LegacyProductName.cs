@@ -24,14 +24,22 @@ namespace CaeGlobals
         private static readonly Regex _formerName =
             new Regex(@"(?<![A-Za-z0-9_])(?:" + string.Join("|", FormerNames) + @")(?=$|[.,\]\s])",
                       RegexOptions.CultureInvariant);
+        // The version, culture and key after the name of the application's assembly, as in "GearheadMechPro, Version=3.0.0.0,
+        // Culture=neutral, PublicKeyToken=null"
+        private static readonly Regex _assemblyVersion =
+            new Regex(@"(?<![A-Za-z0-9_.])(" + CurrentName + @"), Version=[0-9.]+(?:, Culture=[^,\]]+)?" +
+                      @"(?:, PublicKeyToken=[^,\]]+)?", RegexOptions.CultureInvariant);
 
 
         // Methods
-        // Returns the type or assembly name with every former product name replaced, or the name itself
+        // Returns the type or assembly name with every former product name replaced, or the name itself. The version of the
+        // application's assembly is left out: .NET does not resolve a name that asks for a higher version than the one that
+        // runs, and the files of the former versions (up to 3.1.4) ask for a higher one than 1.1.0
         public static string Map(string name)
         {
-            if (string.IsNullOrEmpty(name) || !ContainsFormerName(name)) return name;
-            return _formerName.Replace(name, CurrentName);
+            if (string.IsNullOrEmpty(name)) return name;
+            if (ContainsFormerName(name)) name = _formerName.Replace(name, CurrentName);
+            return _assemblyVersion.Replace(name, "$1");
         }
         private static bool ContainsFormerName(string name)
         {

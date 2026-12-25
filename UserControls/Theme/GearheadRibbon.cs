@@ -66,6 +66,10 @@ namespace UserControls
         public string Text { get; set; }
         public RibbonGlyph Glyph { get; set; }
         public string TabText { get; set; }   // the tab selected when the workspace is entered
+        // Shown in the workspace drop down
+        public string Description { get; set; }
+        public string Tabs { get; set; }       // the ribbon tabs of the workspace, as "Mesh · Model · Step"
+        public Color AccentColor { get; set; } // the bar and tile of its row; the theme accent when empty
     }
 
     // The ribbon of the main window: a header bar with the product name, the File menu, Save, Undo, Redo and the name
@@ -73,7 +77,7 @@ namespace UserControls
     public class GearheadRibbon : Control
     {
         // Variables
-        private enum HitKind { None, Tab, Command, Caption, Workspace, File, HeaderCommand, ThemeToggle }
+        private enum HitKind { None, Tab, MoreTabs, Command, Caption, Workspace, File, HeaderCommand, ThemeToggle, Account }
         private sealed class Hit
         {
             public HitKind Kind;
@@ -89,6 +93,9 @@ namespace UserControls
         private RibbonTab _selectedTab;
         private Hit _hot;
         private Hit _pressed;
+        private readonly List<RibbonTab> _hiddenTabs = new List<RibbonTab>();   // the tabs of a narrow ribbon's More tabs
+        private Rectangle _moreTabsBounds;
+        private string _tabsState = "";
         private int _lastWorkspace = int.MinValue;
         private bool _layoutValid;
         private ToolStripDropDown _openDropDown;
@@ -97,6 +104,11 @@ namespace UserControls
         private Rectangle _fileBounds;
         private Rectangle _documentBounds;
         private Rectangle _themeBounds;
+        private Rectangle _accountBounds;
+        private bool _accountCompact;
+        private string _accountName;
+        private string _accountEmail;
+        private string _accountInitials;
         private readonly Dictionary<ToolStripMenuItem, Rectangle> _headerBounds = new Dictionary<ToolStripMenuItem, Rectangle>();
         private string _documentName = "Untitled";
         private bool _headerFileEnabled = true;
@@ -127,6 +139,14 @@ namespace UserControls
         public Func<int> GetWorkspace { get; set; }
         public Action<int> SetWorkspace { get; set; }
         public Func<string> GetDocumentName { get; set; }
+        // The signed in account, shown at the right of the header; nothing is shown while GetAccountName gives null
+        public Func<string> GetAccountName { get; set; }
+        public Func<string> GetAccountEmail { get; set; }
+        public Func<string> GetAccountInitials { get; set; }
+        // A line under the email in the drop down, such as "Online account" or "Signed in offline"
+        public Func<string> GetAccountStatus { get; set; }
+        // Raised by Sign Out in the account drop down
+        public event EventHandler SignOutRequested;
         public string SelectedTabText
         {
             get { return _selectedTab == null ? null : _selectedTab.Text; }
@@ -238,6 +258,17 @@ namespace UserControls
                 string documentName = GetDocumentName != null ? GetDocumentName() : null;
                 if (string.IsNullOrEmpty(documentName)) documentName = "Untitled";
                 if (documentName != _documentName) { _documentName = documentName; relayout = true; }
+                // Account
+                string accountName = GetAccountName != null ? GetAccountName() : null;
+                string accountEmail = GetAccountEmail != null ? GetAccountEmail() : null;
+                string accountInitials = GetAccountInitials != null ? GetAccountInitials() : null;
+                if (accountName != _accountName || accountEmail != _accountEmail || accountInitials != _accountInitials)
+                {
+                    _accountName = accountName;
+                    _accountEmail = accountEmail;
+                    _accountInitials = accountInitials;
+                    relayout = true;
+                }
                 // Header
                 if (FileMenu != null)
                 {
@@ -254,6 +285,10 @@ namespace UserControls
                         repaint = true;
                     }
                 }
+                // Tabs: which of them a narrow ribbon hides depends on the enabled ones
+                string tabsState = string.Concat(_tabs.Select(t => t.Source == null ? "2" :
+                                                                   (!t.Source.Available ? "0" : (t.Source.Enabled ? "2" : "1"))));
+                if (tabsState != _tabsState) { _tabsState = tabsState; relayout = true; }
                 // Tabs: the commands of the shown tab
                 if (_selectedTab != null)
                 {
@@ -361,6 +396,20 @@ namespace UserControls
             x += S(10);
             Size document = TextRenderer.MeasureText(g, _documentName, _fontHeader, Size.Empty, TextFlags);
             _documentBounds = new Rectangle(x, headerMid - S(14), Math.Max(S(90), document.Width + S(28)), S(28));
+            // Account: the initials on a disc, the name and a chevron, at the right; only the disc where it is narrow
+            _accountBounds = Rectangle.Empty;
+            if (!string.IsNullOrEmpty(_accountName))
+            {
+                Size name = TextRenderer.MeasureText(g, _accountName, _fontHeader, Size.Empty, TextFlags);
+                int full = S(6) + S(24) + S(8) + name.Width + S(8) + S(8) + S(8);
+                int compact = S(6) + S(24) + S(6);
+                _accountCompact = width - S(10) - full < _documentBounds.Right + S(16);
+                int accountWidth = _accountCompact ? compact : full;
+                _accountBounds = new Rectangle(width - S(10) - accountWidth, headerMid - S(15), accountWidth, S(30));
+                if (_accountBounds.X > _documentBounds.Right + S(4))
+                    _hits.Add(new Hit { Kind = HitKind.Account, Bounds = _accountBounds });
+                else _accountBounds = Rectangle.Empty;
+            }
             // Body
             int top = HeaderHeight + S(4);
             _workspaceBounds = new Rectangle(S(4), top, S(96), PanelHeight);
@@ -368,17 +417,57 @@ namespace UserControls
             int panelLeft = _workspaceBounds.Right + S(4);
             _panelBounds = new Rectangle(panelLeft, top, Math.Max(S(100), width - panelLeft - S(4)), PanelHeight);
             // Tabs
-            x = _panelBounds.X + S(8);
-            foreach (RibbonTab tab in _tabs)
-            {
-                if (tab.Source != null && !tab.Source.Available) { tab.Bounds = Rectangle.Empty; continue; }
-                Size size = TextRenderer.MeasureText(g, tab.Text, _fontTabSelected, Size.Empty, TextFlags);
-                tab.Bounds = new Rectangle(x, _panelBounds.Y + S(4), size.Width + S(22), TabRowHeight - S(8));
-                _hits.Add(new Hit { Kind = HitKind.Tab, Tag = tab, Bounds = tab.Bounds });
-                x = tab.Bounds.Right + S(2);
-            }
+            LayoutTabs(g);
             // Groups of the selected tab
             if (_selectedTab != null) LayoutGroups(g, _selectedTab);
+        }
+        // A ribbon too narrow for the tabs first moves them closer to each other and then lists the last ones, those that
+        // are disabled in the workspace first, in the drop down of a chevron at the end of the row
+        private void LayoutTabs(Graphics g)
+        {
+            _hiddenTabs.Clear();
+            _moreTabsBounds = Rectangle.Empty;
+            List<RibbonTab> shown = new List<RibbonTab>();
+            foreach (RibbonTab tab in _tabs)
+            {
+                tab.Bounds = Rectangle.Empty;
+                if (tab.Source == null || tab.Source.Available) shown.Add(tab);
+            }
+            if (shown.Count == 0) return;
+            //
+            Dictionary<RibbonTab, int> textWidths = shown.ToDictionary(tab => tab,
+                tab => TextRenderer.MeasureText(g, tab.Text, _fontTabSelected, Size.Empty, TextFlags).Width);
+            int gap = S(2);
+            int available = _panelBounds.Width - S(16);
+            int free = available - textWidths.Values.Sum() - (shown.Count - 1) * gap;
+            int padding = Math.Max(S(10), Math.Min(S(22), free / shown.Count));
+            Func<int> tabsWidth = () => shown.Sum(tab => textWidths[tab] + padding) + (shown.Count - 1) * gap;
+            if (tabsWidth() > available)
+            {
+                available -= S(24) + gap;
+                foreach (RibbonTab tab in shown.AsEnumerable().Reverse()
+                                               .OrderBy(tab => tab.Source == null || tab.Source.Enabled).ToArray())
+                {
+                    if (tabsWidth() <= available) break;
+                    if (tab != _selectedTab) shown.Remove(tab);
+                }
+                _hiddenTabs.AddRange(textWidths.Keys.Where(tab => !shown.Contains(tab)).OrderBy(tab => _tabs.IndexOf(tab)));
+            }
+            //
+            int x = _panelBounds.X + S(8);
+            int y = _panelBounds.Y + S(4);
+            int height = TabRowHeight - S(8);
+            foreach (RibbonTab tab in shown)
+            {
+                tab.Bounds = new Rectangle(x, y, textWidths[tab] + padding, height);
+                _hits.Add(new Hit { Kind = HitKind.Tab, Tag = tab, Bounds = tab.Bounds });
+                x = tab.Bounds.Right + gap;
+            }
+            if (_hiddenTabs.Count > 0)
+            {
+                _moreTabsBounds = new Rectangle(x, y, S(24), height);
+                _hits.Add(new Hit { Kind = HitKind.MoreTabs, Bounds = _moreTabsBounds });
+            }
         }
         private void LayoutGroups(Graphics g, RibbonTab tab)
         {
@@ -497,6 +586,10 @@ namespace UserControls
         {
             Rectangle header = new Rectangle(0, 0, ClientSize.Width, HeaderHeight);
             using (SolidBrush brush = new SolidBrush(GearheadTheme.Header)) g.FillRectangle(brush, header);
+            // A light banner is parted from the tabs under it by a line
+            if (!GearheadTheme.IsDark)
+                using (Pen pen = new Pen(GearheadTheme.DarkBorder))
+                    g.DrawLine(pen, 0, HeaderHeight - 1, ClientSize.Width, HeaderHeight - 1);
             int mid = HeaderHeight / 2;
             int x = S(10);
             if (Logo != null) g.DrawImage(Logo, new Rectangle(x, mid - S(10), S(20), S(20)));
@@ -522,7 +615,7 @@ namespace UserControls
                 bool enabled;
                 if (!_headerEnabled.TryGetValue(item, out enabled)) enabled = IsUsable(item);
                 if (enabled) PaintHeaderHover(g, bounds, HitKind.HeaderCommand, item);
-                Image image = item.Image != null ? ThemeImages.Scaled(item.Image, S(18), true) : ThemeImages.Glyph(RibbonGlyph.Generic, S(18));
+                Image image = item.Image != null ? ThemeImages.Scaled(item.Image, S(18), GearheadTheme.IsDark) : ThemeImages.Glyph(RibbonGlyph.Generic, S(18));
                 if (!enabled) image = ThemeImages.Disabled(image);
                 g.DrawImage(image, new Rectangle(bounds.X + (bounds.Width - S(18)) / 2, bounds.Y + (bounds.Height - S(18)) / 2, S(18), S(18)));
             }
@@ -533,12 +626,60 @@ namespace UserControls
             using (Pen pen = new Pen(GearheadTheme.DarkBorder))
                 g.DrawLine(pen, _documentBounds.X - S(6), mid - S(9), _documentBounds.X - S(6), mid + S(9));
             using (GraphicsPath path = GearheadTheme.RoundedRectangle(_documentBounds, S(4)))
-            using (SolidBrush brush = new SolidBrush(GearheadTheme.DocumentTab))
-                g.FillPath(brush, path);
+            {
+                using (SolidBrush brush = new SolidBrush(GearheadTheme.DocumentTab)) g.FillPath(brush, path);
+                // A white tab on the light banner has an outline
+                if (!GearheadTheme.IsDark) using (Pen pen = new Pen(GearheadTheme.DarkBorder)) g.DrawPath(pen, path);
+            }
             Size document = TextRenderer.MeasureText(g, _documentName, _fontHeader, Size.Empty, TextFlags);
             TextRenderer.DrawText(g, _documentName, _fontHeader,
                                   new Point(_documentBounds.X + (_documentBounds.Width - document.Width) / 2, mid - document.Height / 2),
                                   GearheadTheme.HeaderText, TextFlags);
+            PaintAccount(g, mid);
+        }
+        private void PaintAccount(Graphics g, int mid)
+        {
+            if (_accountBounds.IsEmpty) return;
+            PaintHeaderHover(g, _accountBounds, HitKind.Account, null);
+            SmoothingMode smoothing = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            Rectangle disc = new Rectangle(_accountBounds.X + S(6), mid - S(12), S(24), S(24));
+            using (SolidBrush brush = new SolidBrush(GearheadTheme.Accent)) g.FillEllipse(brush, disc);
+            g.SmoothingMode = smoothing;
+            using (Font font = new Font("Segoe UI Semibold", 8f))
+                TextRenderer.DrawText(g, _accountInitials ?? "", font, disc, Color.White,
+                                      TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFlags);
+            if (_accountCompact) return;
+            Size name = TextRenderer.MeasureText(g, _accountName, _fontHeader, Size.Empty, TextFlags);
+            int x = disc.Right + S(8);
+            TextRenderer.DrawText(g, _accountName, _fontHeader, new Point(x, mid - name.Height / 2), GearheadTheme.HeaderText, TextFlags);
+            DrawChevron(g, new Point(x + name.Width + S(9), mid), GearheadTheme.HeaderText, S(3));
+        }
+        private void ShowAccountMenu()
+        {
+            ToolStripDropDownMenu menu = NewDropDown();
+            menu.ShowImageMargin = false;
+            ToolStripLabel name = new ToolStripLabel(_accountName) { Font = new Font("Segoe UI Semibold", 9.75f), Padding = new Padding(4, 4, 12, 0) };
+            menu.Items.Add(name);
+            if (!string.IsNullOrEmpty(_accountEmail))
+                menu.Items.Add(new ToolStripLabel(_accountEmail) { ForeColor = GearheadTheme.DarkTextDim, Padding = new Padding(4, 0, 12, 2) });
+            string status = null;
+            try { status = GetAccountStatus?.Invoke(); } catch (Exception) { }
+            if (!string.IsNullOrEmpty(status))
+                menu.Items.Add(new ToolStripLabel(status) { ForeColor = GearheadTheme.Accent, Padding = new Padding(4, 0, 12, 4) });
+            menu.Items.Add(new ToolStripSeparator());
+            ToolStripMenuItem signOut = new ToolStripMenuItem("Sign Out");
+            signOut.Click += (s, e) =>
+            {
+                if (Blocked()) return;
+                SignOutRequested?.Invoke(this, EventArgs.Empty);
+            };
+            menu.Items.Add(signOut);
+            menu.Disposed += (s, e) => name.Font.Dispose();
+            // Under the right end of the chip, so that the drop down stays inside the window
+            Size size = menu.GetPreferredSize(Size.Empty);
+            int x = Math.Max(0, _accountBounds.Right - size.Width);
+            ShowDropDown(menu, new Rectangle(x, _accountBounds.Y, size.Width, _accountBounds.Height));
         }
         private void PaintHeaderHover(Graphics g, Rectangle bounds, HitKind kind, object tag)
         {
@@ -643,6 +784,12 @@ namespace UserControls
                 TextRenderer.DrawText(g, tab.Text, font,
                                       new Point(tab.Bounds.X + (tab.Bounds.Width - size.Width) / 2, tab.Bounds.Y + (tab.Bounds.Height - size.Height) / 2),
                                       color, TextFlags);
+            }
+            if (_hiddenTabs.Count > 0)
+            {
+                PaintHoverBack(g, _moreTabsBounds, HitKind.MoreTabs, null, false);
+                DrawChevron(g, new Point(_moreTabsBounds.X + _moreTabsBounds.Width / 2, _moreTabsBounds.Y + _moreTabsBounds.Height / 2),
+                            GearheadTheme.DarkText, S(4));
             }
             // The line under the tabs
             int lineY = panel.Y + TabRowHeight;
@@ -813,8 +960,10 @@ namespace UserControls
                         return CleanText(item.Text) + (keys.Length > 0 ? " (" + keys + ")" : "");
                     }
                 case HitKind.Caption: return "All " + ((RibbonGroup)hit.Tag).Caption + " commands";
+                case HitKind.MoreTabs: return "More tabs";
                 case HitKind.Workspace: return "Switch workspace";
                 case HitKind.ThemeToggle: return GearheadTheme.IsDark ? "Switch to the light mode" : "Switch to the dark mode";
+                case HitKind.Account: return _accountEmail != null ? "Signed in as " + _accountEmail : "Account";
                 default: return null;
             }
         }
@@ -830,9 +979,10 @@ namespace UserControls
             switch (hit.Kind)
             {
                 case HitKind.Tab:
-                    _selectedTab = (RibbonTab)hit.Tag;
-                    InvalidateLayout();
-                    RefreshState();
+                    SelectTab((RibbonTab)hit.Tag);
+                    return;
+                case HitKind.MoreTabs:
+                    ShowMoreTabsMenu();
                     return;
                 case HitKind.Workspace:
                     if (Blocked()) return;
@@ -840,6 +990,10 @@ namespace UserControls
                     return;
                 case HitKind.ThemeToggle:
                     GearheadTheme.Mode = GearheadTheme.IsDark ? ThemeMode.Light : ThemeMode.Dark;
+                    return;
+                case HitKind.Account:
+                    if (Blocked()) return;
+                    ShowAccountMenu();
                     return;
                 case HitKind.File:
                     if (Blocked() || FileMenu == null || !FileMenu.Enabled) return;
@@ -883,23 +1037,43 @@ namespace UserControls
                     }
             }
         }
-        private void ShowWorkspaceMenu()
+        private void SelectTab(RibbonTab tab)
+        {
+            _selectedTab = tab;
+            InvalidateLayout();
+            RefreshState();
+        }
+        // The tabs a narrow ribbon has no room for
+        private void ShowMoreTabsMenu()
         {
             ToolStripDropDownMenu menu = NewDropDown();
-            for (int i = 0; i < _workspaces.Count; i++)
+            menu.ShowImageMargin = false;
+            foreach (RibbonTab tab in _hiddenTabs)
             {
-                int index = i;
-                ToolStripMenuItem item = new ToolStripMenuItem(_workspaces[i].Text, ThemeImages.Glyph(_workspaces[i].Glyph, 16));
-                item.Checked = i == _lastWorkspace;
-                item.Click += (s, e) =>
-                {
-                    if (Blocked()) return;
-                    SetWorkspace?.Invoke(index);
-                    RefreshState();
-                };
+                RibbonTab picked = tab;
+                ToolStripMenuItem item = new ToolStripMenuItem(tab.Text.Replace("&", "&&"));
+                item.Enabled = tab.Source == null || tab.Source.Enabled;
+                item.Click += (s, e) => SelectTab(picked);
                 menu.Items.Add(item);
             }
-            ShowDropDown(menu, _workspaceBounds);
+            ShowDropDown(menu, _moreTabsBounds);
+        }
+        // A card with a row for each workspace, see WorkspaceMenuPanel
+        private void ShowWorkspaceMenu()
+        {
+            WorkspaceMenuPanel panel = new WorkspaceMenuPanel(_workspaces, _lastWorkspace, S);
+            ToolStripControlHost host = new ToolStripControlHost(panel) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = panel.Size };
+            ToolStripDropDown dropDown = new ToolStripDropDown { Padding = Padding.Empty, DropShadowEnabled = true, BackColor = panel.BackColor };
+            dropDown.Items.Add(host);
+            panel.WorkspacePicked += index =>
+            {
+                dropDown.Close(ToolStripDropDownCloseReason.ItemClicked);
+                if (Blocked()) return;
+                SetWorkspace?.Invoke(index);
+                RefreshState();
+            };
+            ShowDropDown(dropDown, _workspaceBounds);
+            panel.Focus();
         }
 
         // Drop downs                                                                                                            

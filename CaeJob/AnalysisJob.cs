@@ -406,11 +406,9 @@ namespace CaeJob
         private void bwStart_DoWork(object sender, DoWorkEventArgs e)
         {
             string fileName = Path.GetFileName(Name);
-            _outputFileName = Path.Combine(_workDirectory, "_output_" + fileName + ".txt");
-            _errorFileName = Path.Combine(_workDirectory, "_error_" + fileName + ".txt");
-            //
-            if (File.Exists(_outputFileName)) File.Delete(_outputFileName);
-            if (File.Exists(_errorFileName)) File.Delete(_errorFileName);
+            // A locked or read-only log of the previous run, as in a folder synchronized by OneDrive, does not stop it
+            _outputFileName = ExecutableJob.GetFreshLogFileName(_workDirectory, "_output_" + fileName);
+            _errorFileName = ExecutableJob.GetFreshLogFileName(_workDirectory, "_error_" + fileName);
             //
             if (Tools.IsWindows10orNewer() && !_compatibilityMode) Run_Win10();
             else Run_OldWin();
@@ -667,7 +665,8 @@ namespace CaeJob
                     }
                     else
                     {
-                        File.AppendAllText(_errorFileName, e.Data + Environment.NewLine);
+                        try { if (_errorFileName != null) File.AppendAllText(_errorFileName, e.Data + Environment.NewLine); }
+                        catch { }   // a log file that cannot be written only loses its text
                         AppendDataToOutput(e.Data);
                     }
                 };
@@ -798,7 +797,8 @@ namespace CaeJob
             {
                 string outputData = _sbOutput.ToString();
                 //
-                if (_outputFileName != null) File.AppendAllText(_outputFileName, outputData);
+                try { if (_outputFileName != null) File.AppendAllText(_outputFileName, outputData); }
+                catch { }   // the output window gets the text also when the log file cannot be written
                 //
                 GetDatFileContents();
                 GetStatusFileContents();

@@ -84,6 +84,12 @@ namespace GearheadMechPro
             // DPI
             //if (Environment.OSVersion.Version.Major >= 6) SetProcessDPIAware();
             AttachToParentConsole();
+            // A Gmsh run in place of GmshCaller.exe, which Windows or a virus scanner may refuse to start: no window
+            if (args != null && args.Length > 0 && args[0] == CaeMesh.GmshCallerCommand.Argument)
+            {
+                Environment.Exit(CaeMesh.GmshCallerCommand.Run(args.Skip(1).ToArray()));
+                return;
+            }
             Console.WriteLine("");
             //
             SetCultureAndLanguage();

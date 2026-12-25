@@ -12,6 +12,7 @@ using CaeMesh;
 using FileInOut.Output;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -91,7 +92,6 @@ namespace GearheadMechPro
                 return null;
             }
             //
-            string executable = Tools.GetStartupPath() + Globals.GmshCaller;
             string brepFileName = Path.Combine(workDirectory, Globals.BrepFileName);
             string gmshDataFileName = Path.Combine(workDirectory, Globals.GmshDataFileName);
             //
@@ -119,8 +119,7 @@ namespace GearheadMechPro
             }
             else
             {
-                JobStatus jobStatus = _controller.JobRunner.Run(part.Name, executable, argument, workDirectory,
-                                                     _controller.Form.WriteDataToOutput);
+                JobStatus jobStatus = RunGmshCaller(part.Name, argument, workDirectory);
                 // Job completed
                 jobCompleted = jobStatus == JobStatus.OK;
             }
@@ -149,7 +148,6 @@ namespace GearheadMechPro
             }
             //
             previewSweepSourceMesh &= gmshSetupItems.Length == 1 && gmshSetupItems[0] is SweepMesh;
-            string executable = Tools.GetStartupPath() + Globals.GmshCaller;
             string brepFileName = Path.Combine(workDirectory, Globals.BrepFileName);
             string inpFileName = Path.Combine(workDirectory, Globals.InpMeshFileName);
             string gmshDataFileName = Path.Combine(workDirectory, Globals.GmshDataFileName);
@@ -195,8 +193,7 @@ namespace GearheadMechPro
             }
             else
             {
-                JobStatus jobStatus = _controller.JobRunner.Run(part.Name, executable, argument, workDirectory,
-                                                     _controller.Form.WriteDataToOutput);
+                JobStatus jobStatus = RunGmshCaller(part.Name, argument, workDirectory);
                 // Job completed
                 jobCompleted = jobStatus == JobStatus.OK;
             }
@@ -295,7 +292,6 @@ namespace GearheadMechPro
                 return false;
             }
             // A tetrahedral setup item makes the existing Gmsh preview path stop after its 1D edge mesh.
-            string executable = Tools.GetStartupPath() + Globals.GmshCaller;
             string geometryFileName = Path.Combine(workDirectory,
                                                    part.IsCADPart ? Globals.BrepFileName : Globals.StlFileName);
             string inpFileName = Path.Combine(workDirectory, Globals.QuadWildGmshInpFileName);
@@ -343,8 +339,7 @@ namespace GearheadMechPro
             }
             else
             {
-                JobStatus jobStatus = _controller.JobRunner.Run(part.Name, executable, argument, workDirectory,
-                                                                 _controller.Form.WriteDataToOutput);
+                JobStatus jobStatus = RunGmshCaller(part.Name, argument, workDirectory);
                 jobCompleted = jobStatus == JobStatus.OK;
             }
             if (!jobCompleted) return false;
@@ -366,7 +361,6 @@ namespace GearheadMechPro
             if (String.IsNullOrWhiteSpace(workDirectory) || !Directory.Exists(workDirectory))
                 throw new CaeException("The QuadWild work directory does not exist.");
             //
-            string executable = Tools.GetStartupPath() + Globals.GmshCaller;
             string geometryFileName = Path.Combine(workDirectory,
                                                    part.IsCADPart ? Globals.BrepFileName : Globals.StlFileName);
             string inpFileName = Path.Combine(workDirectory, Globals.QuadWildGmshInpFileName);
@@ -418,8 +412,7 @@ namespace GearheadMechPro
             }
             else
             {
-                JobStatus jobStatus = _controller.JobRunner.Run(part.Name, executable, argument, workDirectory,
-                                                     _controller.Form.WriteDataToOutput);
+                JobStatus jobStatus = RunGmshCaller(part.Name, argument, workDirectory);
                 jobCompleted = jobStatus == JobStatus.OK;
             }
             //
@@ -481,7 +474,6 @@ namespace GearheadMechPro
         {
             _controller.Form.WriteDataToOutput("");
             //
-            string executable = Tools.GetStartupPath() + Globals.GmshCaller;
             string stlFileName = Path.Combine(workDirectory, Globals.StlFileName);
             string inpFileName = Path.Combine(workDirectory, Globals.InpMeshFileName);
             string gmshDataFileName = Path.Combine(workDirectory, Globals.GmshDataFileName);
@@ -523,8 +515,7 @@ namespace GearheadMechPro
             }
             else
             {
-                JobStatus jobStatus = _controller.JobRunner.Run(part.Name, executable, argument, workDirectory,
-                                                     _controller.Form.WriteDataToOutput);
+                JobStatus jobStatus = RunGmshCaller(part.Name, argument, workDirectory);
                 // Job completed
                 jobCompleted = jobStatus == JobStatus.OK;
             }
@@ -545,7 +536,6 @@ namespace GearheadMechPro
         {
             _controller.Form.WriteDataToOutput("");
             //
-            string executable = Tools.GetStartupPath() + Globals.GmshCaller;
             string brepFileName = Path.Combine(workDirectory, Globals.BrepFileName);
             string inpFileName = Path.Combine(workDirectory, Globals.InpMeshFileName);
             string gmshDataFileName = Path.Combine(workDirectory, Globals.GmshDataFileName);
@@ -597,8 +587,7 @@ namespace GearheadMechPro
             }
             else
             {
-                JobStatus jobStatus = _controller.JobRunner.Run(part.Name, executable, argument, workDirectory,
-                                                     _controller.Form.WriteDataToOutput);
+                JobStatus jobStatus = RunGmshCaller(part.Name, argument, workDirectory);
                 // Job completed
                 jobCompleted = jobStatus == JobStatus.OK;
                 // The mesher writes why it failed to its standard error, and the reason is kept with the part
@@ -709,6 +698,37 @@ namespace GearheadMechPro
                 return null;
             }
             return gmsh.GmshData.NodeIdProjectedCoor;
+        }
+        // GmshCaller.exe runs Gmsh in a process of its own. On some computers Windows, Smart App Control or a virus
+        // scanner refuses to start it (Access is denied), most often in a release downloaded from the internet, or
+        // removes it. The application itself was allowed to start, so it then runs the same work in a process of
+        // its own, started with the GmshCaller argument and without a window.
+        private JobStatus RunGmshCaller(string name, string argument, string workDirectory)
+        {
+            string gmshCaller = Tools.GetStartupPath() + Globals.GmshCaller;
+            string reason;
+            if (File.Exists(gmshCaller))
+            {
+                try
+                {
+                    return _controller.JobRunner.Run(name, gmshCaller, argument, workDirectory,
+                                                     _controller.Form.WriteDataToOutput);
+                }
+                catch (Win32Exception ex)
+                {
+                    reason = "could not be started: " + ex.Message;
+                }
+            }
+            else reason = "does not exist";
+            //
+            string application = Environment.ProcessPath;
+            if (application == null || !File.Exists(application))
+                throw new CaeException("The file '" + gmshCaller + "' " + reason);
+            //
+            _controller.Form.WriteDataToOutput("The file '" + gmshCaller + "' " + reason + Environment.NewLine +
+                                               "Gmsh is run by " + Path.GetFileName(application) + " instead.");
+            return _controller.JobRunner.Run(name, application, GmshCallerCommand.Argument + " " + argument,
+                                             workDirectory, _controller.Form.WriteDataToOutput, true);
         }
     }
 }
