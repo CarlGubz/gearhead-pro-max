@@ -483,15 +483,18 @@ namespace UserControls
         {
             using (Pen pen = new Pen(GearheadTheme.DarkBorder))
             {
-                if (e.Vertical)
+                // A strip with the flow layout calls its separators vertical, also the wide ones between its rows
+                if (e.Vertical && e.Item.Height >= e.Item.Width)
                 {
                     int x = e.Item.Width / 2;
                     e.Graphics.DrawLine(pen, x, 4, x, e.Item.Height - 4);
                 }
                 else
                 {
+                    // The line of a drop down starts after its image margin
+                    int left = e.ToolStrip is ToolStripDropDown ? 28 : 4;
                     int y = e.Item.Height / 2;
-                    e.Graphics.DrawLine(pen, 28, y, e.Item.Width - 4, y);
+                    e.Graphics.DrawLine(pen, left, y, e.Item.Width - 4, y);
                 }
             }
         }

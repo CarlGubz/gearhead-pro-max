@@ -294,20 +294,20 @@ namespace GearheadMechPro
         }
         public void ApplyFormSize(Form form)
         {
-            Rectangle resolution = Screen.FromControl(form).Bounds;
+            Rectangle resolution = Screen.PrimaryScreen.Bounds;
             //
             if (_formSize.Width <= form.MinimumSize.Width || _formSize.Height <= form.MinimumSize.Height)
                 ResetFormSize(); // also resets _formRelativeXLocation and _formRelativeYLocation
             //
             Point center = new Point((int)(resolution.Width * _formRelativeXLocation),
                                      (int)(resolution.Height * _formRelativeYLocation));
-            //
-            Rectangle bounds = new Rectangle(new Point(center.X - _formSize.Width / 2, center.Y - _formSize.Height / 2), _formSize);
-            // Limit it to the screen
-            if (bounds.Right > resolution.Width) bounds.X = resolution.Width - bounds.Width;
-            if (bounds.Left <= 0) bounds.X = 0;
-            if (bounds.Bottom > resolution.Bottom) bounds.Y = resolution.Height - bounds.Height;
-            if (bounds.Top <= 0) bounds.Y = 0;
+            // Limit it to the primary screen without the taskbar. A size saved at a smaller display scaling or on a larger
+            // screen can be larger than the screen, whose size in pixels is divided by the scaling
+            Rectangle workingArea = Screen.PrimaryScreen.WorkingArea;
+            Size size = new Size(Math.Min(_formSize.Width, workingArea.Width), Math.Min(_formSize.Height, workingArea.Height));
+            Rectangle bounds = new Rectangle(new Point(center.X - size.Width / 2, center.Y - size.Height / 2), size);
+            bounds.X = Math.Max(workingArea.Left, Math.Min(bounds.X, workingArea.Right - bounds.Width));
+            bounds.Y = Math.Max(workingArea.Top, Math.Min(bounds.Y, workingArea.Bottom - bounds.Height));
             // Set form size
             form.SetBounds(bounds.X, bounds.Y, bounds.Width, bounds.Height);    // also sets the restore bounds
             form.WindowState = _formWindowState;

@@ -77,7 +77,7 @@ namespace UserControls
     public class GearheadRibbon : Control
     {
         // Variables
-        private enum HitKind { None, Tab, Command, Caption, Workspace, File, HeaderCommand, ThemeToggle, Account }
+        private enum HitKind { None, Tab, MoreTabs, Command, Caption, Workspace, File, HeaderCommand, ThemeToggle, Account }
         private sealed class Hit
         {
             public HitKind Kind;
@@ -93,6 +93,9 @@ namespace UserControls
         private RibbonTab _selectedTab;
         private Hit _hot;
         private Hit _pressed;
+        private readonly List<RibbonTab> _hiddenTabs = new List<RibbonTab>();   // the tabs of a narrow ribbon's More tabs
+        private Rectangle _moreTabsBounds;
+        private string _tabsState = "";
         private int _lastWorkspace = int.MinValue;
         private bool _layoutValid;
         private ToolStripDropDown _openDropDown;
@@ -282,6 +285,10 @@ namespace UserControls
                         repaint = true;
                     }
                 }
+                // Tabs: which of them a narrow ribbon hides depends on the enabled ones
+                string tabsState = string.Concat(_tabs.Select(t => t.Source == null ? "2" :
+                                                                   (!t.Source.Available ? "0" : (t.Source.Enabled ? "2" : "1"))));
+                if (tabsState != _tabsState) { _tabsState = tabsState; relayout = true; }
                 // Tabs: the commands of the shown tab
                 if (_selectedTab != null)
                 {
@@ -410,17 +417,57 @@ namespace UserControls
             int panelLeft = _workspaceBounds.Right + S(4);
             _panelBounds = new Rectangle(panelLeft, top, Math.Max(S(100), width - panelLeft - S(4)), PanelHeight);
             // Tabs
-            x = _panelBounds.X + S(8);
-            foreach (RibbonTab tab in _tabs)
-            {
-                if (tab.Source != null && !tab.Source.Available) { tab.Bounds = Rectangle.Empty; continue; }
-                Size size = TextRenderer.MeasureText(g, tab.Text, _fontTabSelected, Size.Empty, TextFlags);
-                tab.Bounds = new Rectangle(x, _panelBounds.Y + S(4), size.Width + S(22), TabRowHeight - S(8));
-                _hits.Add(new Hit { Kind = HitKind.Tab, Tag = tab, Bounds = tab.Bounds });
-                x = tab.Bounds.Right + S(2);
-            }
+            LayoutTabs(g);
             // Groups of the selected tab
             if (_selectedTab != null) LayoutGroups(g, _selectedTab);
+        }
+        // A ribbon too narrow for the tabs first moves them closer to each other and then lists the last ones, those that
+        // are disabled in the workspace first, in the drop down of a chevron at the end of the row
+        private void LayoutTabs(Graphics g)
+        {
+            _hiddenTabs.Clear();
+            _moreTabsBounds = Rectangle.Empty;
+            List<RibbonTab> shown = new List<RibbonTab>();
+            foreach (RibbonTab tab in _tabs)
+            {
+                tab.Bounds = Rectangle.Empty;
+                if (tab.Source == null || tab.Source.Available) shown.Add(tab);
+            }
+            if (shown.Count == 0) return;
+            //
+            Dictionary<RibbonTab, int> textWidths = shown.ToDictionary(tab => tab,
+                tab => TextRenderer.MeasureText(g, tab.Text, _fontTabSelected, Size.Empty, TextFlags).Width);
+            int gap = S(2);
+            int available = _panelBounds.Width - S(16);
+            int free = available - textWidths.Values.Sum() - (shown.Count - 1) * gap;
+            int padding = Math.Max(S(10), Math.Min(S(22), free / shown.Count));
+            Func<int> tabsWidth = () => shown.Sum(tab => textWidths[tab] + padding) + (shown.Count - 1) * gap;
+            if (tabsWidth() > available)
+            {
+                available -= S(24) + gap;
+                foreach (RibbonTab tab in shown.AsEnumerable().Reverse()
+                                               .OrderBy(tab => tab.Source == null || tab.Source.Enabled).ToArray())
+                {
+                    if (tabsWidth() <= available) break;
+                    if (tab != _selectedTab) shown.Remove(tab);
+                }
+                _hiddenTabs.AddRange(textWidths.Keys.Where(tab => !shown.Contains(tab)).OrderBy(tab => _tabs.IndexOf(tab)));
+            }
+            //
+            int x = _panelBounds.X + S(8);
+            int y = _panelBounds.Y + S(4);
+            int height = TabRowHeight - S(8);
+            foreach (RibbonTab tab in shown)
+            {
+                tab.Bounds = new Rectangle(x, y, textWidths[tab] + padding, height);
+                _hits.Add(new Hit { Kind = HitKind.Tab, Tag = tab, Bounds = tab.Bounds });
+                x = tab.Bounds.Right + gap;
+            }
+            if (_hiddenTabs.Count > 0)
+            {
+                _moreTabsBounds = new Rectangle(x, y, S(24), height);
+                _hits.Add(new Hit { Kind = HitKind.MoreTabs, Bounds = _moreTabsBounds });
+            }
         }
         private void LayoutGroups(Graphics g, RibbonTab tab)
         {
@@ -738,6 +785,12 @@ namespace UserControls
                                       new Point(tab.Bounds.X + (tab.Bounds.Width - size.Width) / 2, tab.Bounds.Y + (tab.Bounds.Height - size.Height) / 2),
                                       color, TextFlags);
             }
+            if (_hiddenTabs.Count > 0)
+            {
+                PaintHoverBack(g, _moreTabsBounds, HitKind.MoreTabs, null, false);
+                DrawChevron(g, new Point(_moreTabsBounds.X + _moreTabsBounds.Width / 2, _moreTabsBounds.Y + _moreTabsBounds.Height / 2),
+                            GearheadTheme.DarkText, S(4));
+            }
             // The line under the tabs
             int lineY = panel.Y + TabRowHeight;
             using (Pen pen = new Pen(GearheadTheme.DarkDivider)) g.DrawLine(pen, panel.X + 1, lineY, panel.Right - 2, lineY);
@@ -907,6 +960,7 @@ namespace UserControls
                         return CleanText(item.Text) + (keys.Length > 0 ? " (" + keys + ")" : "");
                     }
                 case HitKind.Caption: return "All " + ((RibbonGroup)hit.Tag).Caption + " commands";
+                case HitKind.MoreTabs: return "More tabs";
                 case HitKind.Workspace: return "Switch workspace";
                 case HitKind.ThemeToggle: return GearheadTheme.IsDark ? "Switch to the light mode" : "Switch to the dark mode";
                 case HitKind.Account: return _accountEmail != null ? "Signed in as " + _accountEmail : "Account";
@@ -925,9 +979,10 @@ namespace UserControls
             switch (hit.Kind)
             {
                 case HitKind.Tab:
-                    _selectedTab = (RibbonTab)hit.Tag;
-                    InvalidateLayout();
-                    RefreshState();
+                    SelectTab((RibbonTab)hit.Tag);
+                    return;
+                case HitKind.MoreTabs:
+                    ShowMoreTabsMenu();
                     return;
                 case HitKind.Workspace:
                     if (Blocked()) return;
@@ -981,6 +1036,27 @@ namespace UserControls
                         return;
                     }
             }
+        }
+        private void SelectTab(RibbonTab tab)
+        {
+            _selectedTab = tab;
+            InvalidateLayout();
+            RefreshState();
+        }
+        // The tabs a narrow ribbon has no room for
+        private void ShowMoreTabsMenu()
+        {
+            ToolStripDropDownMenu menu = NewDropDown();
+            menu.ShowImageMargin = false;
+            foreach (RibbonTab tab in _hiddenTabs)
+            {
+                RibbonTab picked = tab;
+                ToolStripMenuItem item = new ToolStripMenuItem(tab.Text.Replace("&", "&&"));
+                item.Enabled = tab.Source == null || tab.Source.Enabled;
+                item.Click += (s, e) => SelectTab(picked);
+                menu.Items.Add(item);
+            }
+            ShowDropDown(menu, _moreTabsBounds);
         }
         // A card with a row for each workspace, see WorkspaceMenuPanel
         private void ShowWorkspaceMenu()

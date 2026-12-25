@@ -6,6 +6,7 @@
 //
 // Contributors:
 
+using CaeGlobals;
 using CaeResults;
 using System;
 using System.Collections.Generic;
@@ -111,16 +112,26 @@ namespace GearheadMechPro.Forms
             {
                 btnMoreLess.Text = "Less";
                 size = _expandedSize;
+                // A form higher than the screen is scrolled
+                int maximumHeight = Screen.FromControl(this).WorkingArea.Height;
+                if (size.Height > maximumHeight)
+                {
+                    size = new Size(size.Width + SystemInformation.VerticalScrollBarWidth, maximumHeight);
+                    AutoScroll = true;
+                }
             }
             else
             {
                 btnMoreLess.Text = "More";
                 size = new Size(320, 118);
+                AutoScroll = false;
             }
 
             this.MaximumSize = size;
             this.MinimumSize = size;
             this.Size = size;
+            // The options opened near the bottom of the screen stay on it
+            if (Visible) this.SetLocationInsideWorkingArea(Location);
         }
         private void tbarFrameSelector_ValueChanged(object sender, EventArgs e)
         {

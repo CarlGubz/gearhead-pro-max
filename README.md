@@ -449,10 +449,15 @@ item is. The menu bar is still in the form, hidden, so every keyboard shortcut w
 ### The tool bars
 
 * **View bar**: zoom, standard views, edges, section view, visibility and capture. It floats as a column over the right
-  side of the 3D view. Buttons that do not fit the height are behind its overflow button.
+  side of the 3D view. Buttons that do not fit the height go on in a second column.
 * **Result controls**: the deformation boxes and the result buttons, in a row under the ribbon.
-* **Color by** and **Symbols**: at the right of the result controls, or in a row of their own below them when the window
-  is too narrow for both.
+* **Color by** and **Symbols**: at the right of the result controls, or in a row below them when the window is too narrow
+  for all of them.
+
+The window follows the display scaling of Windows. At 125 % and more it has fewer pixels to lay itself out in: the boxes
+of the tool bars that hold names get shorter first, then the tool bars take another row, so the step and animation
+buttons stay visible. A ribbon too narrow for its tabs lists the last ones behind a chevron, and the color legend gets a
+smaller font in a 3D view too low for it.
 
 ### Light and dark modes
 

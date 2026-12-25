@@ -94,6 +94,7 @@ namespace GearheadMechPro
         private bool _startupCompleted;
         private bool _formsCreated;
         private bool _viewportTextEditorFontPending;
+        private int _viewportTextEditorFontSize;
         private Queue<Action> _dialogCreations;
         private System.Windows.Forms.Timer _dialogCreationTimer;
         private bool _dialogCreationFailed;
@@ -107,6 +108,10 @@ namespace GearheadMechPro
         private KeyboardHook _keyboardHook;
         private Dictionary<ViewGeometryModelResults, int> _selectedSymbolIndex;
         private GearheadRibbon _ribbon;
+        private ResponsiveToolStripPanel _toolBarPanel;
+        private const int MinimumOutputHeight = 48;
+        private int _defaultOutputHeight;
+        private bool _outputHeightSetByUser;
         private Stack<bool[]> _prevMenuStates;
         private bool _closeAfterRegeneration;
         // The error a script or a regeneration started with -g Yes -x No failed with, which leaves the window open
@@ -518,14 +523,6 @@ namespace GearheadMechPro
                 _modelTree.RenderingOff += () => _vtk.RenderingOn = false;
                 _modelTree.RenderingOn += () => _vtk.RenderingOn = true;
                 // Strip menus
-                tsFile.Location = new Point(0, 0);
-                tsResultDeformation.Location = new Point(0, tsFile.Height);
-                tsResults.Location = new Point(tsResultDeformation.Left + tsResultDeformation.Width, tsFile.Height);
-                // Color by and Symbols share the row of the result tool bars, or have a row of their own under it
-                // when the window is too narrow for both
-                tsSymbols.Location = new Point(tsResults.Left + tsResults.Width, tsFile.Height);
-                toolStripContainer1.TopToolStripPanel.SizeChanged += (sender, e) => PlaceSymbolsToolStrip();
-                PlaceSymbolsToolStrip();
                 tscbSymbols.SelectedIndexChanged += tscbSymbols_SelectedIndexChanged;
                 tscbColorBy.SelectedIndex = 0;
                 tscbColorBy.SelectedIndexChanged += tscbColorBy_SelectedIndexChanged;
@@ -561,6 +558,7 @@ namespace GearheadMechPro
                 _vtk.Form_WidgetPicked = AnnotationPicked;
                 _vtk.Form_BoxZoomEnded = BoxZoomEnded;
                 // Output
+                InitializeOutputHeight();
                 tbOutput.Dock = DockStyle.Fill;
                 tbOutput.LinkFinder = FindOutputLinks;
                 // Forms
@@ -1647,12 +1645,41 @@ namespace GearheadMechPro
             if (_vtk.Bounds != bounds) _vtk.Bounds = bounds;
             PositionViewsToolStrip();
         }
+        // The output under the 3D view takes a quarter of the height at most, so that a small window leaves the room to
+        // the 3D view, until the user drags the splitter
+        private void InitializeOutputHeight()
+        {
+            _defaultOutputHeight = splitContainer2.Panel2.Height;
+            splitContainer2.SplitterMoving += (sender, e) => _outputHeightSetByUser = true;
+            splitContainer2.SizeChanged += (sender, e) => UpdateOutputHeight();
+            UpdateOutputHeight();
+        }
+        private void UpdateOutputHeight()
+        {
+            if (_outputHeightSetByUser || splitContainer2.Panel2Collapsed) return;
+            //
+            int height = Math.Max(MinimumOutputHeight, Math.Min(_defaultOutputHeight, splitContainer2.Height / 4));
+            int distance = splitContainer2.Height - splitContainer2.SplitterWidth - height;
+            // A minimized window has no room for the panels
+            if (distance <= splitContainer2.Panel1MinSize || height < splitContainer2.Panel2MinSize) return;
+            if (splitContainer2.SplitterDistance != distance) splitContainer2.SplitterDistance = distance;
+        }
         // The view tool bar leaves the tool bars under the ribbon and floats, as a column, over the right side of the
-        // 3D view. Above the 3D view in the z-order, it stays drawn over it.
+        // 3D view. Above the 3D view in the z-order, it stays drawn over it. Its buttons go on in a second column where
+        // the 3D view is too low for all of them.
         private void InitializeFloatingViewsToolStrip()
         {
             toolStripContainer1.TopToolStripPanel.Controls.Remove(tsViews);
-            tsViews.LayoutStyle = ToolStripLayoutStyle.VerticalStackWithOverflow;
+            tsViews.LayoutStyle = ToolStripLayoutStyle.Flow;
+            FlowLayoutSettings layoutSettings = (FlowLayoutSettings)tsViews.LayoutSettings;
+            layoutSettings.FlowDirection = FlowDirection.TopDown;
+            layoutSettings.WrapContents = true;
+            // A strip with the flow layout gives its separators the size they have between the buttons of a row
+            foreach (ToolStripSeparator separator in tsViews.Items.OfType<ToolStripSeparator>())
+            {
+                separator.AutoSize = false;
+                separator.Size = new Size(23, 6);
+            }
             tsViews.GripStyle = ToolStripGripStyle.Hidden;
             tsViews.AutoSize = false;
             tsViews.Padding = new Padding(2);
@@ -1666,27 +1693,6 @@ namespace GearheadMechPro
             tsViews.Layout += (sender, e) => PositionViewsToolStrip();
             PositionViewsToolStrip();
         }
-        private bool _placingSymbolsToolStrip;
-        private void PlaceSymbolsToolStrip()
-        {
-            if (_placingSymbolsToolStrip) return;
-            _placingSymbolsToolStrip = true;
-            try
-            {
-                ToolStripPanel panel = toolStripContainer1.TopToolStripPanel;
-                int width = tsSymbols.GetPreferredSize(Size.Empty).Width + tsSymbols.Margin.Horizontal;
-                bool fits = tsResults.Right + tsResults.Margin.Right + width <= panel.ClientSize.Width;
-                bool inResultsRow = tsSymbols.Top == tsResults.Top;
-                if (fits && !inResultsRow)
-                    panel.Join(tsSymbols, new Point(tsResults.Right + tsResults.Margin.Right, tsResults.Top));
-                else if (!fits && inResultsRow)
-                    panel.Join(tsSymbols, new Point(0, tsResults.Bottom + tsResults.Margin.Bottom));
-            }
-            finally
-            {
-                _placingSymbolsToolStrip = false;
-            }
-        }
         private bool _positioningViewsToolStrip;
         private void PositionViewsToolStrip()
         {
@@ -1696,17 +1702,48 @@ namespace GearheadMechPro
             {
                 const int margin = 8;
                 Rectangle view = panelControl.Bounds;
-                // As tall as its buttons, or as the view allows: the buttons that do not fit go to its overflow button
-                Size preferred = tsViews.GetPreferredSize(Size.Empty);
-                int height = Math.Max(48, Math.Min(preferred.Height, view.Height - 2 * margin));
-                Rectangle bounds = new Rectangle(view.Right - preferred.Width - margin, view.Top + margin,
-                                                 preferred.Width, height);
+                Size size = GetViewsToolStripSize(view.Height - 2 * margin);
+                Rectangle bounds = new Rectangle(view.Right - size.Width - margin, view.Top + margin, size.Width, size.Height);
                 if (tsViews.Bounds != bounds) tsViews.Bounds = bounds;
+                // The status block and the coordinate system stay clear of the tool bar
+                if (_vtk != null) _vtk.RightOverlayWidth = size.Width + margin;
             }
             finally
             {
                 _positioningViewsToolStrip = false;
             }
+        }
+        // The size of the view tool bar with as few columns as the height allows, and as low as these columns can be
+        private Size GetViewsToolStripSize(int maximumHeight)
+        {
+            Size[] sizes = tsViews.Items.OfType<ToolStripItem>().Where(item => item.Available)
+                                  .Select(item => (item.AutoSize ? item.GetPreferredSize(Size.Empty) : item.Size) +
+                                                  item.Margin.Size).ToArray();
+            if (sizes.Length == 0) return new Size(28, 48);
+            //
+            int columnWidth = sizes.Max(size => size.Width);
+            int tallest = sizes.Max(size => size.Height);
+            Func<int, int> countColumns = columnHeight =>
+            {
+                int columns = 1;
+                int used = 0;
+                foreach (Size size in sizes)
+                {
+                    if (used > 0 && used + size.Height > columnHeight)
+                    {
+                        columns++;
+                        used = 0;
+                    }
+                    used += size.Height;
+                }
+                return columns;
+            };
+            int height = Math.Max(tallest, maximumHeight - tsViews.Padding.Vertical);
+            int numberOfColumns = countColumns(height);
+            height = Math.Min(height, sizes.Sum(size => size.Height));
+            while (height > tallest && countColumns(height - 1) == numberOfColumns) height--;
+            //
+            return new Size(numberOfColumns * columnWidth + tsViews.Padding.Horizontal, height + tsViews.Padding.Vertical);
         }
         private bool TestWriteAccess()
         {
@@ -9794,7 +9831,7 @@ namespace GearheadMechPro
             menuStripMain.Visible = false;
             tsFile.Visible = false;
             // The tool bars under the ribbon
-            toolStripContainer1.TopToolStripPanel.BackColor = GearheadTheme.Frame;
+            InitializeToolBarPanel();
             GearheadTheme.ApplyDark(tsViews);
             GearheadTheme.ApplyDark(tsSymbols);
             GearheadTheme.ApplyDark(tsResultDeformation);
@@ -9803,9 +9840,29 @@ namespace GearheadMechPro
             TextChanged += (s, e) => _ribbon.RefreshState();
             GearheadTheme.ModeChanged += (s, e) =>
             {
-                toolStripContainer1.TopToolStripPanel.BackColor = GearheadTheme.Frame;
+                _toolBarPanel.BackColor = GearheadTheme.Frame;
                 SaveThemeMode(GearheadTheme.Mode);
             };
+        }
+        // The result tool bars and Color by and Symbols share as few rows as the window is wide enough for. The combo boxes
+        // that hold names are shortened before a button is hidden
+        private void InitializeToolBarPanel()
+        {
+            _toolBarPanel = new ResponsiveToolStripPanel();
+            _toolBarPanel.Name = "toolBarPanel";
+            _toolBarPanel.BackColor = GearheadTheme.Frame;
+            _toolBarPanel.AddStrip(tsResultDeformation);
+            _toolBarPanel.AddStrip(tsResults);
+            _toolBarPanel.AddStrip(tsSymbols);
+            _toolBarPanel.SetFlexibleWidth(tscbDeformationVariable, 100);
+            _toolBarPanel.SetFlexibleWidth(tscbDeformationType, 90);
+            _toolBarPanel.SetFlexibleWidth(tscbResultNames, 110);
+            _toolBarPanel.SetFlexibleWidth(tscbColorBy, 100);
+            _toolBarPanel.SetFlexibleWidth(tscbSymbols, 90);
+            // Docked after the ribbon, so under it
+            Controls.Add(_toolBarPanel);
+            Controls.SetChildIndex(_toolBarPanel, Controls.GetChildIndex(_ribbon));
+            toolStripContainer1.TopToolStripPanelVisible = false;
         }
         // The mode is kept in a file of its own beside settings.json, so that the stored settings keep their format
         private static string ThemeModeFileName
@@ -10164,7 +10221,10 @@ namespace GearheadMechPro
                                        Point? textOrigin)
         {
             if (viewportTextEditor.Visible && !CommitViewportEdit()) return;
-            if (_viewportTextEditorFontPending) SetViewportTextEditorFont();
+            // The legend of a low view has a smaller font than the other texts
+            bool isLegendEdit = editMode == ViewportEditModeEnum.LegendMinimum || editMode == ViewportEditModeEnum.LegendMaximum;
+            int fontSize = isLegendEdit ? _vtk.GetScalarBarFontSize() : _vtk.GetTextFontSize();
+            if (_viewportTextEditorFontPending || fontSize != _viewportTextEditorFontSize) SetViewportTextEditorFont(fontSize);
             //
             if (textOrigin.HasValue)
             {
@@ -12780,7 +12840,7 @@ namespace GearheadMechPro
             currentWidth += 20; // to account for the drop down arrow
             if (currentWidth < 125) currentWidth = 125;
             else if (currentWidth > 400) currentWidth = 400;
-            tscbResultNames.Size = new Size(currentWidth, tscbResultNames.Height);
+            _toolBarPanel.SetPreferredWidth(tscbResultNames, currentWidth);
             //
             Application.DoEvents();
         }
@@ -13401,7 +13461,7 @@ namespace GearheadMechPro
             InvokeIfRequired(() =>
             {
                 tscbResultNames.Items.Clear();
-                tscbResultNames.Size = new Size(125, tscbResultNames.Height);
+                _toolBarPanel.SetPreferredWidth(tscbResultNames, 125);
                 tscbStepAndIncrement.Items.Clear();
                 _modelTree.ClearResults();
                 //
@@ -13882,13 +13942,13 @@ namespace GearheadMechPro
             _viewportTextEditorFontPending = true;
             InvokeIfRequired(() =>
             {
-                if (viewportTextEditor.Visible) SetViewportTextEditorFont();
+                if (viewportTextEditor.Visible) SetViewportTextEditorFont(_vtk.GetTextFontSize());
             });
         }
-        private void SetViewportTextEditorFont()
+        private void SetViewportTextEditorFont(int fontSize)
         {
             _viewportTextEditorFontPending = false;
-            int fontSize = _vtk.GetTextFontSize();
+            _viewportTextEditorFontSize = fontSize;
             viewportTextEditor.SetTextFont(vtkControl.Native.VtkNativeViewFont.FamilyName, fontSize,
                                            vtkControl.Native.VtkNativeViewFont.GetLinePitch(fontSize));
         }
