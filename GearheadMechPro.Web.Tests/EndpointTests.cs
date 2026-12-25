@@ -109,7 +109,7 @@ public sealed class EndpointTests : IDisposable
     [Fact]
     public async Task Registration_answers_403_while_it_is_off_and_the_page_is_told()
     {
-        HttpClient client = Browser(Start(("Authentication:AllowRegistration", "false")));
+        HttpClient client = Browser(Start(("Authentication:AllowRegistration", "true")));
         Assert.Equal(HttpStatusCode.Forbidden, (await Register(client)).StatusCode);
         JsonNode info = await Json(await client.GetAsync("/api/info", TestContext.Current.CancellationToken));
         Assert.False(info["registrationEnabled"]!.GetValue<bool>());
